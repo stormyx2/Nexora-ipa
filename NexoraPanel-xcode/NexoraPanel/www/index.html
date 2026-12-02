@@ -7,403 +7,185 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=STIX+Two+Text:wght@700&display=swap" rel="stylesheet">
-<style>
-  :root, .dark {
-    box-sizing: border-box;
-    --fg: #ffffff; --bg: #000000; --mut: #a3a3a3; --line: #2a2a2a; --card: #0b0b0b;
-  }
-  :root {
-    padding-top: env(safe-area-inset-top, 0px);
-    padding-bottom: env(safe-area-inset-bottom, 0px);
-  }
-  .light { --fg: #000000; --bg: #ffffff; --mut: #525252; --line: #dcdcdc; --card: #f7f7f7; }
-  html { scroll-padding-top: env(safe-area-inset-top, 0px); scroll-behavior: smooth; }
-  * { box-sizing: border-box; }
-  body {
-    margin: 0; background: #000; color: #fff;
-    font-family: "STIX Two Text", "Times New Roman", Times, serif; font-weight: 700; font-size: 18px; line-height: 1.5;
-  }
-  button, input, select { font: inherit; color: inherit; }
-  a { color: inherit; text-decoration: none; }
-  .wrap { max-width: 1060px; margin: 0 auto; padding: 0 22px; }
-  [hidden] { display: none !important; }
-
-  /* ---------- custom star cursor ---------- */
-  html.cursor-on, html.cursor-on * { cursor: none !important; }
-  #cursor { position: fixed; inset: 0; pointer-events: none; z-index: 99999; mix-blend-mode: difference; opacity: 0; transition: opacity .2s; }
-  #cursor .star { position: absolute; left: 0; top: 0; will-change: transform; }
-
-  /* ---------- nav ---------- */
-  nav { position: relative; z-index: 5; display: flex; align-items: center; justify-content: space-between; padding: 20px 0; }
-  .logo { display: flex; align-items: center; gap: 10px; font-size: 26px; letter-spacing: 2px; }
-  .logo svg { width: 22px; height: 22px; }
-  .links { display: flex; align-items: center; gap: 22px; font-size: 17px; }
-  .links a.t { color: var(--mut); } .links a.t:hover { color: var(--fg); }
-  .chip { display: inline-flex; align-items: center; gap: 8px; color: var(--mut); font-size: 16px; }
-  .chip .av { width: 28px; height: 28px; font-size: 14px; }
-
-  /* ---------- buttons ---------- */
-  .btn {
-    display: inline-flex; align-items: center; justify-content: center; gap: 8px; cursor: pointer;
-    background: var(--fg); color: var(--bg); border: 2px solid var(--fg);
-    padding: 13px 26px; border-radius: 999px; font-size: 18px; transition: transform .15s ease, opacity .15s ease;
-  }
-  .btn:hover { transform: translateY(-2px); }
-  .btn.ghost { background: transparent; color: var(--fg); }
-  .btn.small { padding: 7px 16px; font-size: 15px; }
-  .btn.danger { background: transparent; color: var(--fg); border-color: var(--line); }
-  .btn[aria-disabled="true"] { opacity: .5; }
-
-  /* ---------- hero ---------- */
-  .hero {
-    text-align: center; padding: 84px 0 84px; background: #000;
-    background-image: radial-gradient(rgba(255,255,255,.16) 1px, transparent 1px); background-size: 30px 30px;
-  }
-  .pill { display: inline-block; border: 2px solid var(--line); border-radius: 999px; padding: 5px 16px; font-size: 15px; color: var(--mut); margin-bottom: 22px; background: #000; }
-  h1 { font-size: clamp(64px, 16vw, 168px); line-height: 1; margin: 0 0 14px; letter-spacing: 6px; }
-  .sub { color: var(--mut); font-size: clamp(18px, 2.4vw, 22px); max-width: 620px; margin: 0 auto 34px; }
-  .cta { display: flex; gap: 12px; justify-content: center; flex-wrap: wrap; }
-  .note { color: var(--mut); font-size: 15px; margin-top: 16px; }
-
-  /* ---------- sections ---------- */
-  .sec { background: var(--bg); color: var(--fg); padding: 72px 0; }
-  .sec.dark { border-top: 1px solid var(--line); }
-  h2 { font-size: clamp(30px, 5vw, 46px); margin: 0 0 10px; letter-spacing: 1px; line-height: 1.1; }
-  .lead { color: var(--mut); margin: 0 0 34px; max-width: 640px; }
-  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(270px, 1fr)); gap: 16px; }
-  .card { background: var(--card); color: var(--fg); border: 2px solid var(--line); border-radius: 18px; padding: 24px; transition: border-color .2s; }
-  .card:hover { border-color: var(--fg); }
-  .card .ic { font-size: 26px; margin-bottom: 8px; }
-  .card h3 { margin: 0 0 6px; font-size: 22px; }
-  .card p { margin: 0; color: var(--mut); font-size: 17px; }
-  .steps { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 20px; }
-  .num { width: 42px; height: 42px; border-radius: 50%; background: var(--fg); color: var(--bg); display: grid; place-items: center; font-size: 20px; margin-bottom: 12px; }
-  .step h3 { margin: 0 0 4px; font-size: 22px; } .step p { margin: 0; color: var(--mut); font-size: 17px; }
-  .group { margin-bottom: 26px; }
-  .group h3 { margin: 0 0 10px; font-size: 15px; letter-spacing: 3px; text-transform: uppercase; color: var(--mut); }
-  .cmds { display: flex; flex-wrap: wrap; gap: 8px; }
-  .cmd { border: 2px solid var(--line); border-radius: 10px; padding: 4px 12px; font-size: 16px; background: var(--card); }
-  .final .box { border: 2px solid var(--line); border-radius: 28px; padding: 64px 20px; text-align: center; }
-  footer { text-align: center; color: var(--mut); font-size: 15px; padding: 30px 0 40px; background: #000; border-top: 1px solid var(--line); }
-
-  /* ---------- login ---------- */
-  .center { min-height: 60vh; display: grid; place-items: center; padding: 40px 0; }
-  .login { max-width: 440px; width: 100%; text-align: center; padding: 40px 28px; }
-  .login h2 { font-size: 34px; }
-
-  /* ---------- dashboard ---------- */
-  .dash { padding-top: 10px; padding-bottom: 60px; }
-  .banner { border: 2px dashed var(--line); border-radius: 14px; padding: 10px 16px; color: var(--mut); font-size: 15px; margin-bottom: 24px; }
-  .dash h2 { font-size: 34px; }
-  .guild { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
-  .gl { display: flex; align-items: center; gap: 12px; min-width: 0; }
-  .av { width: 46px; height: 46px; flex: none; border-radius: 50%; background: var(--fg); color: var(--bg); display: grid; place-items: center; font-size: 20px; }
-  .gname { font-size: 20px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-  .muted { color: var(--mut); font-size: 15px; }
-  .head { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; margin-bottom: 20px; }
-  .stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 12px; margin-bottom: 20px; }
-  .stat b { display: block; font-size: 32px; line-height: 1.1; }
-  .two { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 16px; margin-bottom: 20px; }
-  select {
-    width: 100%; padding: 11px 12px; border-radius: 12px; background: #000; color: #fff; border: 2px solid var(--line);
-    margin: 10px 0 14px; font-size: 17px;
-  }
-  .row { display: flex; gap: 8px; flex-wrap: wrap; }
-  .status { display: inline-block; padding: 2px 12px; border-radius: 999px; border: 2px solid var(--line); font-size: 14px; color: var(--mut); }
-  .status.on { border-color: #fff; color: #fff; }
-  table { width: 100%; border-collapse: collapse; }
-  th, td { padding: 12px 8px; text-align: left; border-bottom: 1px solid var(--line); font-size: 16px; }
-  th { color: var(--mut); font-size: 13px; letter-spacing: 2px; text-transform: uppercase; }
-  .tscroll { overflow-x: auto; }
-  .toast {
-    position: fixed; left: 50%; bottom: calc(24px + env(safe-area-inset-bottom, 0px)); transform: translate(-50%, 20px);
-    background: #fff; color: #000; padding: 12px 22px; border-radius: 999px; opacity: 0; pointer-events: none;
-    transition: all .25s ease; z-index: 9000; font-size: 16px;
-  }
-  .toast.show { opacity: 1; transform: translate(-50%, 0); }
-  @media (max-width: 640px) { .links .hide { display: none; } .hero { padding: 48px 0; } }
-  @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } .btn:hover { transform: none; } }
-</style>
+<style>:root,.zxak{box-sizing:border-box;--irf:#ffffff;--hmk:#000000;--iyw:#a3a3a3;--ysr:#2a2a2a;--ofc:#0b0b0b;}:root{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);}.xygf{--irf:#000000;--hmk:#ffffff;--iyw:#525252;--ysr:#dcdcdc;--ofc:#f7f7f7;}html{scroll-padding-top:env(safe-area-inset-top,0px);scroll-behavior:smooth;}*{box-sizing:border-box;}body{margin:0;background:#000;color:#fff;font-family:"STIX Two Text","Times New Roman",Times,serif;font-weight:700;font-size:18px;line-height:1.5;}button,input,select{font:inherit;color:inherit;}a{color:inherit;text-decoration:none;}.kqpw{max-width:1060px;margin:0 auto;padding:0 22px;}[hidden]{display:none !important;}html.cursor-on,html.cursor-on *{cursor:none !important;}#cursor{position:fixed;inset:0;pointer-events:none;z-index:99999;mix-blend-mode:difference;opacity:0;transition:opacity .2s;}#cursor .hltr{position:absolute;left:0;top:0;will-change:transform;}nav{position:relative;z-index:5;display:flex;align-items:center;justify-content:space-between;padding:20px 0;}.pbvc{display:flex;align-items:center;gap:10px;font-size:26px;letter-spacing:2px;}.pbvc svg{width:22px;height:22px;}.nvub{display:flex;align-items:center;gap:22px;font-size:17px;}.nvub a.iwqi{color:var(--iyw);}.nvub a.iwqi:hover{color:var(--irf);}.mlzc{display:inline-flex;align-items:center;gap:8px;color:var(--iyw);font-size:16px;}.mlzc .rudc{width:28px;height:28px;font-size:14px;}.http{display:inline-flex;align-items:center;justify-content:center;gap:8px;cursor:pointer;background:var(--irf);color:var(--hmk);border:2px solid var(--irf);padding:13px 26px;border-radius:999px;font-size:18px;transition:transform .15s ease,opacity .15s ease;}.http:hover{transform:translateY(-2px);}.http.fwbe{background:transparent;color:var(--irf);}.http.rqvz{padding:7px 16px;font-size:15px;}.http.nztk{background:transparent;color:var(--irf);border-color:var(--ysr);}.http[aria-disabled="true"]{opacity:.5;}.oqml{text-align:center;padding:84px 0 84px;background:#000;background-image:radial-gradient(rgba(255,255,255,.16) 1px,transparent 1px);background-size:30px 30px;}.rfmw{display:inline-block;border:2px solid var(--ysr);border-radius:999px;padding:5px 16px;font-size:15px;color:var(--iyw);margin-bottom:22px;background:#000;}h1{font-size:clamp(64px,16vw,168px);line-height:1;margin:0 0 14px;letter-spacing:6px;}.wbth{color:var(--iyw);font-size:clamp(18px,2.4vw,22px);max-width:620px;margin:0 auto 34px;}.ezxl{display:flex;gap:12px;justify-content:center;flex-wrap:wrap;}.pqwu{color:var(--iyw);font-size:15px;margin-top:16px;}.xfjv{background:var(--hmk);color:var(--irf);padding:72px 0;}.xfjv.zxak{border-top:1px solid var(--ysr);}h2{font-size:clamp(30px,5vw,46px);margin:0 0 10px;letter-spacing:1px;line-height:1.1;}.zrnp{color:var(--iyw);margin:0 0 34px;max-width:640px;}.elby{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:16px;}.qmqw{background:var(--ofc);color:var(--irf);border:2px solid var(--ysr);border-radius:18px;padding:24px;transition:border-color .2s;}.qmqw:hover{border-color:var(--irf);}.qmqw .ymko{font-size:26px;margin-bottom:8px;}.qmqw h3{margin:0 0 6px;font-size:22px;}.qmqw p{margin:0;color:var(--iyw);font-size:17px;}.evoa{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:20px;}.gtzi{width:42px;height:42px;border-radius:50%;background:var(--irf);color:var(--hmk);display:grid;place-items:center;font-size:20px;margin-bottom:12px;}.vgkf h3{margin:0 0 4px;font-size:22px;}.vgkf p{margin:0;color:var(--iyw);font-size:17px;}.nlgs{margin-bottom:26px;}.nlgs h3{margin:0 0 10px;font-size:15px;letter-spacing:3px;text-transform:uppercase;color:var(--iyw);}.utni{display:flex;flex-wrap:wrap;gap:8px;}.vprn{border:2px solid var(--ysr);border-radius:10px;padding:4px 12px;font-size:16px;background:var(--ofc);}.easl .pmrp{border:2px solid var(--ysr);border-radius:28px;padding:64px 20px;text-align:center;}footer{text-align:center;color:var(--iyw);font-size:15px;padding:30px 0 40px;background:#000;border-top:1px solid var(--ysr);}.garv{min-height:60vh;display:grid;place-items:center;padding:40px 0;}.mdei{max-width:440px;width:100%;text-align:center;padding:40px 28px;}.mdei h2{font-size:34px;}.iscv{padding-top:10px;padding-bottom:60px;}.ygey{border:2px dashed var(--ysr);border-radius:14px;padding:10px 16px;color:var(--iyw);font-size:15px;margin-bottom:24px;}.iscv h2{font-size:34px;}.wcvm{display:flex;align-items:center;justify-content:space-between;gap:12px;}.getc{display:flex;align-items:center;gap:12px;min-width:0;}.rudc{width:46px;height:46px;flex:none;border-radius:50%;background:var(--irf);color:var(--hmk);display:grid;place-items:center;font-size:20px;}.isee{font-size:20px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}.fbst{color:var(--iyw);font-size:15px;}.jubx{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:20px;}.lnat{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin-bottom:20px;}.tkqa b{display:block;font-size:32px;line-height:1.1;}.khiw{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:16px;margin-bottom:20px;}select{width:100%;padding:11px 12px;border-radius:12px;background:#000;color:#fff;border:2px solid var(--ysr);margin:10px 0 14px;font-size:17px;}.yhgf{display:flex;gap:8px;flex-wrap:wrap;}.kwdn{display:inline-block;padding:2px 12px;border-radius:999px;border:2px solid var(--ysr);font-size:14px;color:var(--iyw);}.kwdn.klyw{border-color:#fff;color:#fff;}table{width:100%;border-collapse:collapse;}th,td{padding:12px 8px;text-align:left;border-bottom:1px solid var(--ysr);font-size:16px;}th{color:var(--iyw);font-size:13px;letter-spacing:2px;text-transform:uppercase;}.wclq{overflow-x:auto;}.fxjg{position:fixed;left:50%;bottom:calc(24px+env(safe-area-inset-bottom,0px));transform:translate(-50%,20px);background:#fff;color:#000;padding:12px 22px;border-radius:999px;opacity:0;pointer-events:none;transition:all .25s ease;z-index:9000;font-size:16px;}.fxjg.nvxi{opacity:1;transform:translate(-50%,0);}@media (max-width:640px){.nvub .udgo{display:none;}.oqml{padding:48px 0;}}@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto;}.http:hover{transform:none;}}</style>
 </head>
 <body>
 <div id="cursor" aria-hidden="true"></div>
-<div id="toast" class="toast" role="status"></div>
-
-<div class="wrap"><nav id="nav"></nav></div>
-
-<!-- ================= LANDING ================= -->
-<div id="view-landing">
-  <header class="hero" id="top">
-    <div class="wrap">
-      <div class="pill">★ Free moderation bot for Discord</div>
-      <h1 aria-label="YAN">𝐘𝐀𝐍</h1>
-      <p class="sub">Moderation, warnings, logs, and a bot that stays in your voice channel 24/7. Add it, log in, and manage everything from one place.</p>
-      <div class="cta">
-        <a class="btn inviteLink" href="#" target="_blank" rel="noopener">★ Add to Discord</a>
-        <a class="btn ghost loginLink" href="#/login">Login to Dashboard</a>
-      </div>
-      <div class="note">Step 1: add the bot. Step 2: log in to open your dashboard.</div>
-    </div>
-  </header>
-
-  <section class="sec light" id="features">
-    <div class="wrap">
-      <h2>Everything a server needs</h2>
-      <p class="lead">Simple slash commands with permission checks built in, so nobody can abuse them.</p>
-      <div class="grid">
-        <div class="card"><div class="ic">★</div><h3>Moderation</h3><p>Kick, ban, unban, timeout, purge, lock channels, and set slowmode.</p></div>
-        <div class="card"><div class="ic">★</div><h3>Warning system</h3><p>Warn members, view history, remove one warning, or clear all. Members get a DM.</p></div>
-        <div class="card"><div class="ic">★</div><h3>Mod logs</h3><p>Send every kick, ban, timeout, and warning to the channel you choose.</p></div>
-        <div class="card"><div class="ic">★</div><h3>24/7 voice</h3><p>Run /join once and the bot stays, even after a restart. Works in every server.</p></div>
-        <div class="card"><div class="ic">★</div><h3>Safe by design</h3><p>Role checks stop moderators from acting on people above them.</p></div>
-        <div class="card"><div class="ic">★</div><h3>Web dashboard</h3><p>Manage logs, voice, and warnings from your browser after logging in.</p></div>
-      </div>
-    </div>
-  </section>
-
-  <section class="sec dark" id="how">
-    <div class="wrap">
-      <h2>Ready in a minute</h2>
-      <p class="lead">No setup files. No complicated config.</p>
-      <div class="steps">
-        <div class="step"><div class="num">1</div><h3>Add the bot</h3><p>Press Add to Discord and pick your server.</p></div>
-        <div class="step"><div class="num">2</div><h3>Move the role up</h3><p>Drag the bot's role above the roles it should moderate.</p></div>
-        <div class="step"><div class="num">3</div><h3>Log in</h3><p>Open the dashboard with Discord and set your logs and voice channel.</p></div>
-      </div>
-    </div>
-  </section>
-
-  <section class="sec light" id="commands">
-    <div class="wrap">
-      <h2>Commands</h2>
-      <p class="lead">Moderation commands only show for people with the right permissions.</p>
-      <div class="group"><h3>Moderation</h3><div class="cmds">
-        <span class="cmd">/kick</span><span class="cmd">/ban</span><span class="cmd">/unban</span><span class="cmd">/timeout</span><span class="cmd">/untimeout</span>
-        <span class="cmd">/warn</span><span class="cmd">/warnings</span><span class="cmd">/unwarn</span><span class="cmd">/clearwarnings</span>
-        <span class="cmd">/purge</span><span class="cmd">/slowmode</span><span class="cmd">/lock</span><span class="cmd">/unlock</span>
-        <span class="cmd">/nick</span><span class="cmd">/addrole</span><span class="cmd">/removerole</span><span class="cmd">/setlogs</span>
-      </div></div>
-      <div class="group"><h3>Voice</h3><div class="cmds"><span class="cmd">/join</span><span class="cmd">/leave</span></div></div>
-      <div class="group"><h3>Info &amp; fun</h3><div class="cmds">
-        <span class="cmd">/ping</span><span class="cmd">/avatar</span><span class="cmd">/userinfo</span><span class="cmd">/serverinfo</span>
-        <span class="cmd">/8ball</span><span class="cmd">/coinflip</span><span class="cmd">/roll</span><span class="cmd">/say</span><span class="cmd">/help</span>
-      </div></div>
-    </div>
-  </section>
-
-  <section class="sec dark final">
-    <div class="wrap"><div class="box">
-      <h2>Add 𝐘𝐀𝐍 to your server</h2>
-      <p class="lead" style="margin:0 auto 26px">Free, fast, and built for moderators.</p>
-      <a class="btn inviteLink" href="#" target="_blank" rel="noopener">★ Add to Discord</a>
-    </div></div>
-  </section>
-</div>
-
-<!-- ================= LOGIN ================= -->
-<div id="view-login" hidden>
-  <div class="wrap center">
-    <div class="card login">
-      <h2>Login</h2>
-      <p class="lead" style="margin:0 auto 24px">Sign in with Discord to see the servers you manage.</p>
-      <button class="btn" data-action="demo-login">Login with Discord</button>
-      <p class="note">Demo mode: this button opens a preview with sample data.</p>
-    </div>
-  </div>
-</div>
-
-<!-- ================= DASHBOARD ================= -->
-<div id="view-dash" hidden><div class="wrap dash" id="dashRoot"></div></div>
-
-<footer>© 𝐘𝐀𝐍 · Not affiliated with Discord Inc.</footer>
-
-<script>
+<div id="toast" class="fxjg" role="status"></div> <div class="kqpw"><nav id="nav"></nav></div> <div id="view-landing"> <header class="oqml" id="top"> <div class="kqpw"> <div class="rfmw">★ Free moderation bot for Discord</div> <h1 aria-label="YAN">𝐘𝐀𝐍</h1> <p class="wbth">Moderation, warnings, logs, and a bot that stays in your voice channel 24/7. Add it, log in, and manage everything from one place.</p> <div class="ezxl"> <a class="http wtsi" href="#" target="_blank" rel="noopener">★ Add to Discord</a> <a class="http fwbe ytgn" href="#/login">Login to Dashboard</a> </div> <div class="pqwu">Step 1: add the bot. Step 2: log in to open your dashboard.</div> </div> </header> <section class="xfjv xygf" id="features"> <div class="kqpw"> <h2>Everything a server needs</h2> <p class="zrnp">Simple slash commands with permission checks built in, so nobody can abuse them.</p> <div class="elby"> <div class="qmqw"><div class="ymko">★</div><h3>Moderation</h3><p>Kick, ban, unban, timeout, purge, lock channels, and set slowmode.</p></div> <div class="qmqw"><div class="ymko">★</div><h3>Warning system</h3><p>Warn members, view history, remove one warning, or clear all. Members get a DM.</p></div> <div class="qmqw"><div class="ymko">★</div><h3>Mod logs</h3><p>Send every kick, ban, timeout, and warning to the channel you choose.</p></div> <div class="qmqw"><div class="ymko">★</div><h3>24/7 voice</h3><p>Run /join once and the bot stays, even after a restart. Works in every server.</p></div> <div class="qmqw"><div class="ymko">★</div><h3>Safe by design</h3><p>Role checks stop moderators from acting on people above them.</p></div> <div class="qmqw"><div class="ymko">★</div><h3>Web dashboard</h3><p>Manage logs, voice, and warnings from your browser after logging in.</p></div> </div> </div> </section> <section class="xfjv zxak" id="how"> <div class="kqpw"> <h2>Ready in a minute</h2> <p class="zrnp">No setup files. No complicated config.</p> <div class="evoa"> <div class="vgkf"><div class="gtzi">1</div><h3>Add the bot</h3><p>Press Add to Discord and pick your server.</p></div> <div class="vgkf"><div class="gtzi">2</div><h3>Move the role up</h3><p>Drag the bot's role above the roles it should moderate.</p></div> <div class="vgkf"><div class="gtzi">3</div><h3>Log in</h3><p>Open the dashboard with Discord and set your logs and voice channel.</p></div> </div> </div> </section> <section class="xfjv xygf" id="commands"> <div class="kqpw"> <h2>Commands</h2> <p class="zrnp">Moderation commands only show for people with the right permissions.</p> <div class="nlgs"><h3>Moderation</h3><div class="utni"> <span class="vprn">/kick</span><span class="vprn">/ban</span><span class="vprn">/unban</span><span class="vprn">/timeout</span><span class="vprn">/untimeout</span> <span class="vprn">/warn</span><span class="vprn">/warnings</span><span class="vprn">/unwarn</span><span class="vprn">/clearwarnings</span> <span class="vprn">/purge</span><span class="vprn">/slowmode</span><span class="vprn">/lock</span><span class="vprn">/unlock</span> <span class="vprn">/nick</span><span class="vprn">/addrole</span><span class="vprn">/removerole</span><span class="vprn">/setlogs</span> </div></div> <div class="nlgs"><h3>Voice</h3><div class="utni"><span class="vprn">/join</span><span class="vprn">/leave</span></div></div> <div class="nlgs"><h3>Info &amp; fun</h3><div class="utni"> <span class="vprn">/ping</span><span class="vprn">/avatar</span><span class="vprn">/userinfo</span><span class="vprn">/serverinfo</span> <span class="vprn">/8ball</span><span class="vprn">/coinflip</span><span class="vprn">/roll</span><span class="vprn">/say</span><span class="vprn">/help</span> </div></div> </div> </section> <section class="xfjv zxak easl"> <div class="kqpw"><div class="pmrp"> <h2>Add 𝐘𝐀𝐍 to your server</h2> <p class="zrnp" style="margin:0 auto 26px">Free, fast, and built for moderators.</p> <a class="http wtsi" href="#" target="_blank" rel="noopener">★ Add to Discord</a> </div></div> </section>
+</div> <div id="view-login" hidden> <div class="kqpw garv"> <div class="qmqw mdei"> <h2>Login</h2> <p class="zrnp" style="margin:0 auto 24px">Sign in with Discord to see the servers you manage.</p> <button class="http" data-action="demo-login">Login with Discord</button> <p class="pqwu">Demo mode: this button opens a preview with sample data.</p> </div> </div>
+</div> <div id="view-dash" hidden><div class="kqpw iscv" id="dashRoot"></div></div> <footer>© 𝐘𝐀𝐍 · Not affiliated with Discord Inc.</footer> <script>!function(){var _S=function(_n){return _ST[_n]},_ST=JSON.parse(String.fromCharCode(91,34,49,53,53,48,56,53,52,50,55,52,53,53,53,48,54,48,51,48,53,34,44,34,104,116,116,112,115,58,47,47,100,105,115,99,111,114,100,46,99,111,109,47,111,97,117,116,104,50,47,97,117,116,104,111,114,105,122,101,63,99,108,105,101,110,116,95,105,100,61,34,44,34,38,115,99,111,112,101,61,98,111,116,37,50,48,97,112,112,108,105,99,97,116,105,111,110,115,46,99,111,109,109,97,110,100,115,38,112,101,114,109,105,115,115,105,111,110,115,61,56,34,44,34,60,115,118,103,32,118,105,101,119,66,111,120,61,92,34,48,32,48,32,50,52,32,50,52,92,34,32,97,114,105,97,45,104,105,100,100,101,110,61,92,34,116,114,117,101,92,34,62,60,112,111,108,121,103,111,110,32,102,105,108,108,61,92,34,99,117,114,114,101,110,116,67,111,108,111,114,92,34,32,112,111,105,110,116,115,61,92,34,49,50,44,49,46,53,32,49,53,46,50,44,56,46,51,32,50,50,46,53,44,57,46,50,32,49,55,46,49,44,49,52,46,51,32,49,56,46,53,44,50,49,46,55,32,49,50,44,49,56,46,49,32,53,46,53,44,50,49,46,55,32,54,46,57,44,49,52,46,51,32,49,46,53,44,57,46,50,32,56,46,56,44,56,46,51,92,34,47,62,60,47,115,118,103,62,34,44,34,39,93,47,103,44,32,102,117,110,99,116,105,111,110,32,40,99,41,32,123,32,114,101,116,117,114,110,32,123,32,34,44,34,58,32,34,44,34,44,32,34,44,34,44,32,39,34,44,34,58,32,92,34,38,113,117,111,116,59,92,34,44,32,92,34,34,44,34,49,34,44,34,89,65,78,32,72,81,34,44,34,103,101,110,101,114,97,108,34,44,34,109,111,100,45,108,111,103,115,34,44,34,97,110,110,111,117,110,99,101,109,101,110,116,115,34,44,34,98,111,116,45,99,111,109,109,97,110,100,115,34,44,34,76,111,117,110,103,101,34,44,34,77,117,115,105,99,34,44,34,83,116,97,102,102,32,86,67,34,44,34,110,111,105,115,121,95,117,115,101,114,34,44,34,51,56,52,57,50,48,49,49,55,34,44,34,83,112,97,109,109,105,110,103,32,105,110,32,35,103,101,110,101,114,97,108,34,44,34,114,97,105,100,101,114,57,57,34,44,34,53,53,50,48,48,49,57,51,56,34,44,34,65,100,118,101,114,116,105,115,105,110,103,34,44,34,110,101,119,98,105,101,95,50,50,34,44,34,55,55,49,56,52,53,50,48,51,34,44,34,76,97,110,103,117,97,103,101,34,44,34,115,112,97,109,109,101,114,95,98,111,116,57,57,34,44,34,57,48,49,50,51,52,53,54,55,34,44,34,82,97,105,100,32,97,116,116,101,109,112,116,34,44,34,116,111,120,49,99,95,103,97,109,101,114,34,44,34,56,49,50,51,52,53,48,57,56,34,44,34,72,97,116,101,32,115,112,101,101,99,104,34,44,34,50,34,44,34,71,97,109,105,110,103,32,72,117,98,34,44,34,99,104,97,116,34,44,34,108,111,103,115,34,44,34,99,108,105,112,115,34,44,34,83,113,117,97,100,32,49,34,44,34,83,113,117,97,100,32,50,34,44,34,34,44,34,51,34,44,34,77,121,32,84,101,115,116,32,83,101,114,118,101,114,34,44,34,35,47,109,100,101,105,34,44,34,60,97,32,99,108,97,115,115,61,92,34,105,119,113,105,92,34,32,104,114,101,102,61,92,34,35,47,100,97,115,104,98,111,97,114,100,92,34,62,68,97,115,104,98,111,97,114,100,60,47,97,62,60,115,112,97,110,32,99,108,97,115,115,61,92,34,109,108,122,99,92,34,62,60,115,112,97,110,32,99,108,97,115,115,61,92,34,114,117,100,99,92,34,62,68,60,47,115,112,97,110,62,34,44,34,60,47,115,112,97,110,62,60,97,32,99,108,97,115,115,61,92,34,104,116,116,112,32,102,119,98,101,32,114,113,118,122,92,34,32,104,114,101,102,61,92,34,35,92,34,32,100,97,116,97,45,97,99,116,105,111,110,61,92,34,108,111,103,111,117,116,92,34,62,76,111,103,111,117,116,60,47,97,62,34,44,34,60,97,32,99,108,97,115,115,61,92,34,105,119,113,105,32,117,100,103,111,92,34,32,104,114,101,102,61,92,34,35,102,101,97,116,117,114,101,115,92,34,62,70,101,97,116,117,114,101,115,60,47,97,62,60,97,32,99,108,97,115,115,61,92,34,105,119,113,105,32,117,100,103,111,92,34,32,104,114,101,102,61,92,34,35,99,111,109,109,97,110,100,115,92,34,62,67,111,109,109,97,110,100,115,60,47,97,62,60,97,32,99,108,97,115,115,61,92,34,105,119,113,105,32,117,100,103,111,92,34,32,104,114,101,102,61,92,34,35,104,111,119,92,34,62,72,111,119,32,105,116,32,119,111,114,107,115,60,47,97,62,60,97,32,99,108,97,115,115,61,92,34,104,116,116,112,32,114,113,118,122,92,34,32,104,114,101,102,61,92,34,34,44,34,92,34,62,76,111,103,105,110,60,47,97,62,34,44,34,110,97,118,34,44,34,60,97,32,99,108,97,115,115,61,92,34,112,98,118,99,92,34,32,104,114,101,102,61,92,34,35,116,111,112,92,34,32,97,114,105,97,45,108,97,98,101,108,61,92,34,89,65,78,32,104,111,109,101,92,34,62,34,44,34,60,115,112,97,110,62,240,157,144,152,240,157,144,128,240,157,144,141,60,47,115,112,97,110,62,60,47,97,62,60,100,105,118,32,99,108,97,115,115,61,92,34,110,118,117,98,92,34,62,34,44,34,60,47,100,105,118,62,34,44,34,60,100,105,118,32,99,108,97,115,115,61,92,34,121,103,101,121,92,34,62,226,152,133,32,80,114,101,118,105,101,119,32,119,105,116,104,32,115,97,109,112,108,101,32,100,97,116,97,46,32,84,104,101,32,108,105,118,101,32,100,97,115,104,98,111,97,114,100,32,99,111,110,110,101,99,116,115,32,116,111,32,121,111,117,114,32,98,111,116,46,60,47,100,105,118,62,60,104,50,62,89,111,117,114,32,115,101,114,118,101,114,115,60,47,104,50,62,60,100,105,118,32,99,108,97,115,115,61,92,34,101,108,98,121,92,34,62,34,44,34,60,97,32,99,108,97,115,115,61,92,34,104,116,116,112,32,114,113,118,122,92,34,32,104,114,101,102,61,92,34,35,47,100,97,115,104,98,111,97,114,100,47,34,44,34,92,34,62,77,97,110,97,103,101,60,47,97,62,34,44,34,60,97,32,99,108,97,115,115,61,92,34,104,116,116,112,32,114,113,118,122,32,102,119,98,101,32,119,116,115,105,92,34,32,104,114,101,102,61,92,34,34,44,34,38,103,117,105,108,100,95,105,100,61,34,44,34,92,34,32,116,97,114,103,101,116,61,92,34,95,98,108,97,110,107,92,34,32,114,101,108,61,92,34,110,111,111,112,101,110,101,114,92,34,62,73,110,118,105,116,101,60,47,97,62,34,44,34,60,100,105,118,32,99,108,97,115,115,61,92,34,113,109,113,119,32,119,99,118,109,92,34,62,60,100,105,118,32,99,108,97,115,115,61,92,34,103,101,116,99,92,34,62,60,100,105,118,32,99,108,97,115,115,61,92,34,114,117,100,99,92,34,62,34,44,34,60,47,100,105,118,62,60,100,105,118,62,60,100,105,118,32,99,108,97,115,115,61,92,34,105,115,101,101,92,34,62,34,44,34,60,47,100,105,118,62,60,100,105,118,32,99,108,97,115,115,61,92,34,102,98,115,116,92,34,62,34,44,34,32,109,101,109,98,101,114,115,34,44,34,66,111,116,32,110,111,116,32,97,100,100,101,100,34,44,34,60,47,100,105,118,62,60,47,100,105,118,62,60,47,100,105,118,62,34,44,34,60,111,112,116,105,111,110,32,118,97,108,117,101,61,92,34,92,34,62,34,44,34,60,47,111,112,116,105,111,110,62,34,44,34,60,111,112,116,105,111,110,32,118,97,108,117,101,61,92,34,34,44,34,92,34,34,44,34,32,115,101,108,101,99,116,101,100,34,44,34,62,34,44,34,60,116,114,62,60,116,100,62,34,44,34,60,100,105,118,32,99,108,97,115,115,61,92,34,102,98,115,116,92,34,62,34,44,34,60,47,100,105,118,62,60,47,116,100,62,60,116,100,62,34,44,34,60,47,116,100,62,60,116,100,62,34,44,34,60,47,116,100,62,60,116,100,62,60,98,117,116,116,111,110,32,99,108,97,115,115,61,92,34,104,116,116,112,32,114,113,118,122,32,110,122,116,107,92,34,32,100,97,116,97,45,97,99,116,105,111,110,61,92,34,99,108,101,97,114,45,119,97,114,110,92,34,32,100,97,116,97,45,105,61,92,34,34,44,34,92,34,62,67,108,101,97,114,60,47,98,117,116,116,111,110,62,60,47,116,100,62,60,47,116,114,62,34,44,34,60,47,116,100,62,60,116,100,62,60,98,117,116,116,111,110,32,99,108,97,115,115,61,92,34,104,116,116,112,32,114,113,118,122,32,110,122,116,107,92,34,32,100,97,116,97,45,97,99,116,105,111,110,61,92,34,117,110,98,97,110,92,34,32,100,97,116,97,45,105,61,92,34,34,44,34,92,34,62,85,110,98,97,110,60,47,98,117,116,116,111,110,62,60,47,116,100,62,60,47,116,114,62,34,44,34,60,100,105,118,32,99,108,97,115,115,61,92,34,121,103,101,121,92,34,62,226,152,133,32,80,114,101,118,105,101,119,32,119,105,116,104,32,115,97,109,112,108,101,32,100,97,116,97,46,60,47,100,105,118,62,34,44,34,60,100,105,118,32,99,108,97,115,115,61,92,34,106,117,98,120,92,34,62,60,100,105,118,32,99,108,97,115,115,61,92,34,103,101,116,99,92,34,62,60,100,105,118,32,99,108,97,115,115,61,92,34,114,117,100,99,92,34,62,34,44,34,60,47,100,105,118,62,60,100,105,118,62,60,104,50,32,115,116,121,108,101,61,92,34,109,97,114,103,105,110,58,48,92,34,62,34,44,34,60,47,104,50,62,60,47,100,105,118,62,60,47,100,105,118,62,60,97,32,99,108,97,115,115,61,92,34,104,116,116,112,32,102,119,98,101,32,114,113,118,122,92,34,32,104,114,101,102,61,92,34,35,47,100,97,115,104,98,111,97,114,100,92,34,62,226,134,144,32,83,101,114,118,101,114,115,60,47,97,62,60,47,100,105,118,62,34,44,34,60,100,105,118,32,99,108,97,115,115,61,92,34,108,110,97,116,92,34,62,34,44,34,60,100,105,118,32,99,108,97,115,115,61,92,34,113,109,113,119,32,116,107,113,97,92,34,62,60,115,112,97,110,32,99,108,97,115,115,61,92,34,102,98,115,116,92,34,62,77,101,109,98,101,114,115,60,47,115,112,97,110,62,60,98,62,34,44,34,60,47,98,62,60,47,100,105,118,62,34,44,34,60,100,105,118,32,99,108,97,115,115,61,92,34,113,109,113,119,32,116,107,113,97,92,34,62,60,115,112,97,110,32,99,108,97,115,115,61,92,34,102,98,115,116,92,34,62,84,101,120,116,32,99,104,97,110,110,101,108,115,60,47,115,112,97,110,62,60,98,62,34,44,34,60,100,105,118,32,99,108,97,115,115,61,92,34,113,109,113,119,32,116,107,113,97,92,34,62,60,115,112,97,110,32,99,108,97,115,115,61,92,34,102,98,115,116,92,34,62,86,111,105,99,101,32,99,104,97,110,110,101,108,115,60,47,115,112,97,110,62,60,98,62,34,44,34,60,100,105,118,32,99,108,97,115,115,61,92,34,113,109,113,119,32,116,107,113,97,92,34,62,60,115,112,97,110,32,99,108,97,115,115,61,92,34,102,98,115,116,92,34,62,84,111,116,97,108,32,119,97,114,110,105,110,103,115,60,47,115,112,97,110,62,60,98,62,34,44,34,60,100,105,118,32,99,108,97,115,115,61,92,34,113,109,113,119,32,116,107,113,97,92,34,62,60,115,112,97,110,32,99,108,97,115,115,61,92,34,102,98,115,116,92,34,62,66,97,110,110,101,100,32,117,115,101,114,115,60,47,115,112,97,110,62,60,98,62,34,44,34,60,47,98,62,60,47,100,105,118,62,60,47,100,105,118,62,34,44,34,60,100,105,118,32,99,108,97,115,115,61,92,34,107,104,105,119,92,34,62,34,44,34,60,100,105,118,32,99,108,97,115,115,61,92,34,113,109,113,119,92,34,62,60,104,51,32,115,116,121,108,101,61,92,34,109,97,114,103,105,110,58,48,32,48,32,52,112,120,59,102,111,110,116,45,115,105,122,101,58,50,50,112,120,92,34,62,77,111,100,32,108,111,103,115,60,47,104,51,62,60,115,112,97,110,32,99,108,97,115,115,61,92,34,102,98,115,116,92,34,62,87,104,101,114,101,32,107,105,99,107,115,44,32,98,97,110,115,44,32,116,105,109,101,111,117,116,115,32,97,110,100,32,119,97,114,110,115,32,97,114,101,32,108,111,103,103,101,100,46,60,47,115,112,97,110,62,34,44,34,60,115,101,108,101,99,116,32,105,100,61,92,34,108,111,103,83,101,108,92,34,62,34,44,34,78,111,110,101,32,40,111,102,102,41,34,44,34,35,32,34,44,34,60,47,115,101,108,101,99,116,62,60,98,117,116,116,111,110,32,99,108,97,115,115,61,92,34,104,116,116,112,32,114,113,118,122,92,34,32,100,97,116,97,45,97,99,116,105,111,110,61,92,34,115,97,118,101,45,108,111,103,92,34,62,83,97,118,101,60,47,98,117,116,116,111,110,62,60,47,100,105,118,62,34,44,34,60,100,105,118,32,99,108,97,115,115,61,92,34,113,109,113,119,92,34,62,60,104,51,32,115,116,121,108,101,61,92,34,109,97,114,103,105,110,58,48,32,48,32,52,112,120,59,102,111,110,116,45,115,105,122,101,58,50,50,112,120,92,34,62,50,52,47,55,32,118,111,105,99,101,60,47,104,51,62,60,115,112,97,110,32,99,108,97,115,115,61,92,34,107,119,100,110,32,34,44,34,107,108,121,119,34,44,34,92,34,62,34,44,34,67,111,110,110,101,99,116,101,100,32,116,111,32,34,44,34,78,111,116,32,99,111,110,110,101,99,116,101,100,34,44,34,60,47,115,112,97,110,62,34,44,34,60,115,101,108,101,99,116,32,105,100,61,92,34,118,99,83,101,108,92,34,62,34,44,34,240,159,148,138,32,34,44,34,60,47,115,101,108,101,99,116,62,60,100,105,118,32,99,108,97,115,115,61,92,34,121,104,103,102,92,34,62,60,98,117,116,116,111,110,32,99,108,97,115,115,61,92,34,104,116,116,112,32,114,113,118,122,92,34,32,100,97,116,97,45,97,99,116,105,111,110,61,92,34,106,111,105,110,45,118,99,92,34,62,74,111,105,110,32,38,97,109,112,59,32,115,97,118,101,60,47,98,117,116,116,111,110,62,34,44,34,60,98,117,116,116,111,110,32,99,108,97,115,115,61,92,34,104,116,116,112,32,114,113,118,122,32,110,122,116,107,92,34,32,100,97,116,97,45,97,99,116,105,111,110,61,92,34,108,101,97,118,101,45,118,99,92,34,62,76,101,97,118,101,60,47,98,117,116,116,111,110,62,34,44,34,60,100,105,118,32,99,108,97,115,115,61,92,34,113,109,113,119,92,34,32,115,116,121,108,101,61,92,34,109,97,114,103,105,110,45,98,111,116,116,111,109,58,49,54,112,120,92,34,62,60,104,51,32,115,116,121,108,101,61,92,34,109,97,114,103,105,110,58,48,32,48,32,52,112,120,59,102,111,110,116,45,115,105,122,101,58,50,50,112,120,92,34,62,87,97,114,110,32,97,32,117,115,101,114,60,47,104,51,62,60,115,112,97,110,32,99,108,97,115,115,61,92,34,102,98,115,116,92,34,62,69,110,116,101,114,32,119,104,111,32,116,111,32,119,97,114,110,32,97,110,100,32,119,104,97,116,32,116,111,32,115,97,121,46,60,47,115,112,97,110,62,34,44,34,60,105,110,112,117,116,32,105,100,61,92,34,119,97,114,110,78,97,109,101,92,34,32,112,108,97,99,101,104,111,108,100,101,114,61,92,34,85,115,101,114,110,97,109,101,92,34,32,115,116,121,108,101,61,92,34,119,105,100,116,104,58,49,48,48,37,59,112,97,100,100,105,110,103,58,49,49,112,120,32,49,50,112,120,59,98,111,114,100,101,114,45,114,97,100,105,117,115,58,49,50,112,120,59,98,97,99,107,103,114,111,117,110,100,58,35,48,48,48,59,99,111,108,111,114,58,35,102,102,102,59,98,111,114,100,101,114,58,50,112,120,32,115,111,108,105,100,32,118,97,114,40,45,45,121,115,114,41,59,109,97,114,103,105,110,58,49,48,112,120,32,48,92,34,62,34,44,34,60,105,110,112,117,116,32,105,100,61,92,34,119,97,114,110,82,101,97,115,111,110,92,34,32,112,108,97,99,101,104,111,108,100,101,114,61,92,34,82,101,97,115,111,110,92,34,32,115,116,121,108,101,61,92,34,119,105,100,116,104,58,49,48,48,37,59,112,97,100,100,105,110,103,58,49,49,112,120,32,49,50,112,120,59,98,111,114,100,101,114,45,114,97,100,105,117,115,58,49,50,112,120,59,98,97,99,107,103,114,111,117,110,100,58,35,48,48,48,59,99,111,108,111,114,58,35,102,102,102,59,98,111,114,100,101,114,58,50,112,120,32,115,111,108,105,100,32,118,97,114,40,45,45,121,115,114,41,59,109,97,114,103,105,110,58,48,32,48,32,49,52,112,120,92,34,62,34,44,34,60,98,117,116,116,111,110,32,99,108,97,115,115,61,92,34,104,116,116,112,32,114,113,118,122,92,34,32,100,97,116,97,45,97,99,116,105,111,110,61,92,34,97,100,100,45,119,97,114,110,92,34,62,87,97,114,110,60,47,98,117,116,116,111,110,62,60,47,100,105,118,62,34,44,34,60,100,105,118,32,99,108,97,115,115,61,92,34,113,109,113,119,92,34,32,115,116,121,108,101,61,92,34,109,97,114,103,105,110,45,98,111,116,116,111,109,58,49,54,112,120,92,34,62,60,104,51,32,115,116,121,108,101,61,92,34,109,97,114,103,105,110,58,48,32,48,32,49,48,112,120,59,102,111,110,116,45,115,105,122,101,58,50,50,112,120,92,34,62,87,97,114,110,105,110,103,115,60,47,104,51,62,34,44,34,60,100,105,118,32,99,108,97,115,115,61,92,34,119,99,108,113,92,34,62,60,116,97,98,108,101,62,60,116,114,62,60,116,104,62,85,115,101,114,60,47,116,104,62,60,116,104,62,67,111,117,110,116,60,47,116,104,62,60,116,104,62,76,97,115,116,32,114,101,97,115,111,110,60,47,116,104,62,60,116,104,62,60,47,116,104,62,60,47,116,114,62,34,44,34,60,47,116,97,98,108,101,62,60,47,100,105,118,62,34,44,34,60,115,112,97,110,32,99,108,97,115,115,61,92,34,102,98,115,116,92,34,62,78,111,32,119,97,114,110,105,110,103,115,32,105,110,32,116,104,105,115,32,115,101,114,118,101,114,32,121,101,116,46,60,47,115,112,97,110,62,34,44,34,60,100,105,118,32,99,108,97,115,115,61,92,34,113,109,113,119,92,34,62,60,104,51,32,115,116,121,108,101,61,92,34,109,97,114,103,105,110,58,48,32,48,32,49,48,112,120,59,102,111,110,116,45,115,105,122,101,58,50,50,112,120,92,34,62,66,97,110,110,101,100,32,117,115,101,114,115,60,47,104,51,62,34,44,34,60,100,105,118,32,99,108,97,115,115,61,92,34,119,99,108,113,92,34,62,60,116,97,98,108,101,62,60,116,114,62,60,116,104,62,85,115,101,114,60,47,116,104,62,60,116,104,62,82,101,97,115,111,110,60,47,116,104,62,60,116,104,62,60,47,116,104,62,60,47,116,114,62,34,44,34,60,115,112,97,110,32,99,108,97,115,115,61,92,34,102,98,115,116,92,34,62,78,111,32,98,97,110,110,101,100,32,117,115,101,114,115,32,105,110,32,116,104,105,115,32,115,101,114,118,101,114,32,121,101,116,46,60,47,115,112,97,110,62,34,44,34,47,34,44,34,108,97,110,100,105,110,103,34,44,34,109,100,101,105,34,44,34,105,115,99,118,34,44,34,118,105,101,119,45,34,44,34,35,47,100,97,115,104,98,111,97,114,100,34,44,34,100,97,115,104,82,111,111,116,34,44,34,46,119,116,115,105,34,44,34,104,114,101,102,34,44,34,35,34,44,34,46,121,116,103,110,34,44,34,102,120,106,103,34,44,34,110,118,120,105,34,44,34,99,108,105,99,107,34,44,34,91,100,97,116,97,45,97,99,116,105,111,110,93,34,44,34,100,97,116,97,45,97,99,116,105,111,110,34,44,34,100,101,109,111,45,109,100,101,105,34,44,34,68,101,109,111,32,85,115,101,114,34,44,34,108,111,103,111,117,116,34,44,34,35,47,34,44,34,115,97,118,101,45,108,111,103,34,44,34,108,111,103,83,101,108,34,44,34,76,111,103,32,99,104,97,110,110,101,108,32,115,97,118,101,100,58,32,35,34,44,34,77,111,100,32,108,111,103,115,32,116,117,114,110,101,100,32,111,102,102,46,34,44,34,106,111,105,110,45,118,99,34,44,34,118,99,83,101,108,34,44,34,74,111,105,110,101,100,32,34,44,34,46,34,44,34,108,101,97,118,101,45,118,99,34,44,34,76,101,102,116,32,116,104,101,32,118,111,105,99,101,32,99,104,97,110,110,101,108,46,34,44,34,99,108,101,97,114,45,119,97,114,110,34,44,34,100,97,116,97,45,105,34,44,34,87,97,114,110,105,110,103,115,32,99,108,101,97,114,101,100,46,34,44,34,117,110,98,97,110,34,44,34,32,104,97,115,32,98,101,101,110,32,117,110,98,97,110,110,101,100,46,34,44,34,97,100,100,45,119,97,114,110,34,44,34,119,97,114,110,78,97,109,101,34,44,34,119,97,114,110,82,101,97,115,111,110,34,44,34,69,110,116,101,114,32,97,32,117,115,101,114,110,97,109,101,32,97,110,100,32,97,32,114,101,97,115,111,110,46,34,44,34,87,97,114,110,101,100,32,34,44,34,104,97,115,104,99,104,97,110,103,101,34,44,34,40,112,111,105,110,116,101,114,58,32,102,105,110,101,41,34,44,34,40,112,114,101,102,101,114,115,45,114,101,100,117,99,101,100,45,109,111,116,105,111,110,58,32,114,101,100,117,99,101,41,34,44,34,99,117,114,115,111,114,45,107,108,121,119,34,44,34,99,117,114,115,111,114,34,44,34,60,115,118,103,32,118,105,101,119,66,111,120,61,92,34,48,32,48,32,50,52,32,50,52,92,34,32,119,105,100,116,104,61,92,34,49,48,48,37,92,34,32,104,101,105,103,104,116,61,92,34,49,48,48,37,92,34,62,60,112,111,108,121,103,111,110,32,102,105,108,108,61,92,34,35,102,102,102,92,34,32,112,111,105,110,116,115,61,92,34,49,50,44,49,46,53,32,49,53,46,50,44,56,46,51,32,50,50,46,53,44,57,46,50,32,49,55,46,49,44,49,52,46,51,32,49,56,46,53,44,50,49,46,55,32,49,50,44,49,56,46,49,32,53,46,53,44,50,49,46,55,32,54,46,57,44,49,52,46,51,32,49,46,53,44,57,46,50,32,56,46,56,44,56,46,51,92,34,47,62,60,47,115,118,103,62,34,44,34,100,105,118,34,44,34,104,108,116,114,34,44,34,112,120,34,44,34,109,111,117,115,101,109,111,118,101,34,44,34,97,44,98,117,116,116,111,110,44,115,101,108,101,99,116,44,105,110,112,117,116,44,46,113,109,113,119,34,44,34,109,111,117,115,101,108,101,97,118,101,34,44,34,109,111,117,115,101,101,110,116,101,114,34,44,34,116,114,97,110,115,108,97,116,101,51,100,40,34,44,34,112,120,44,34,44,34,112,120,44,48,41,32,114,111,116,97,116,101,40,34,44,34,100,101,103,41,32,115,99,97,108,101,40,34,44,34,41,34,93));
   // ====== EDIT THESE ======
-  var CLIENT_ID = "1550854274555060305";  // bot Application ID
+  var _0x1a2b = _S(0);  // bot Application ID
   // Login and the dashboard now run entirely on this page — nothing redirects offsite.
   // ========================
-
-  var INVITE = "https://discord.com/oauth2/authorize?client_id=" + CLIENT_ID + "&scope=bot%20applications.commands&permissions=8";
-  var STAR = '<svg viewBox="0 0 24 24" aria-hidden="true"><polygon fill="currentColor" points="12,1.5 15.2,8.3 22.5,9.2 17.1,14.3 18.5,21.7 12,18.1 5.5,21.7 6.9,14.3 1.5,9.2 8.8,8.3"/></svg>';
-
-  function esc(s) { return String(s).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); }
-
+  var _0x3c4d = _S(1) + _0x1a2b + _S(2);
+  var _0x5e6f = _S(3);
+  function _0x7a8b(s) { return String(s).replace(/[&<>_S(4)&_S(5)&amp;_S(6)<_S(5)&lt;_S(6)>_S(5)&gt;_S(7)_S(8)_S(5)&#39;" }[c]; }); }
   // ---------- demo data (sample only) ----------
-  var state = {
+  var _0x9c0d = {
     user: null,
-    guilds: [
-      { id: "1", name: "YAN HQ", members: 1284, bot: true, text: ["general", "mod-logs", "announcements", "bot-commands"], voice: ["Lounge", "Music", "Staff VC"], log: "mod-logs", vc: "Lounge",
-        warns: [{ name: "noisy_user", id: "384920117", count: 3, last: "Spamming in #general" }, { name: "raider99", id: "552001938", count: 2, last: "Advertising" }, { name: "newbie_22", id: "771845203", count: 1, last: "Language" }],
-        banned: [{ name: "spammer_bot99", id: "901234567", reason: "Raid attempt" }, { name: "tox1c_gamer", id: "812345098", reason: "Hate speech" }] },
-      { id: "2", name: "Gaming Hub", members: 532, bot: true, text: ["chat", "logs", "clips"], voice: ["Squad 1", "Squad 2"], log: "", vc: "",
+    _0x1e2f: [
+      { id: _S(9), name: _S(10), members: 1284, bot: true, text: [_S(11), _S(12), _S(13), _S(14)], voice: [_S(15), _S(16), _S(17)], log: _S(12), vc: _S(15),
+        warns: [{ name: _S(18), id: _S(19), count: 3, last: _S(20) }, { name: _S(21), id: _S(22), count: 2, last: _S(23) }, { name: _S(24), id: _S(25), count: 1, last: _S(26) }],
+        banned: [{ name: _S(27), id: _S(28), reason: _S(29) }, { name: _S(30), id: _S(31), reason: _S(32) }] },
+      { id: _S(33), name: _S(34), members: 532, bot: true, text: [_S(35), _S(36), _S(37)], voice: [_S(38), _S(39)], log: _S(40), vc: _S(40),
         warns: [], banned: [] },
-      { id: "3", name: "My Test Server", members: 0, bot: false, text: [], voice: [], log: "", vc: "", warns: [], banned: [] }
+      { id: _S(41), name: _S(42), members: 0, bot: false, text: [], voice: [], log: _S(40), vc: _S(40), warns: [], banned: [] }
     ]
   };
-
   // ---------- nav ----------
-  function loginHref() { return "#/login"; }
-  function renderNav() {
-    var right = state.user
-      ? '<a class="t" href="#/dashboard">Dashboard</a><span class="chip"><span class="av">D</span>' + esc(state.user) + '</span><a class="btn ghost small" href="#" data-action="logout">Logout</a>'
-      : '<a class="t hide" href="#features">Features</a><a class="t hide" href="#commands">Commands</a><a class="t hide" href="#how">How it works</a><a class="btn small" href="' + loginHref() + '">Login</a>';
-    document.getElementById("nav").innerHTML =
-      '<a class="logo" href="#top" aria-label="YAN home">' + STAR + '<span>𝐘𝐀𝐍</span></a><div class="links">' + right + "</div>";
+  function _0x9e0f() { return _S(43); }
+  function _0x3a4b() {
+    var right = _0x9c0d.user
+      ? _S(44) + _0x7a8b(_0x9c0d.user) + _S(45)
+      : _S(46) + _0x9e0f() + _S(47);
+    document.getElementById(_S(48)).innerHTML =
+      _S(49) + _0x5e6f + _S(50) + right + _S(51);
   }
-
   // ---------- dashboard views ----------
-  function totalWarns(g) { return g.warns.reduce(function (n, w) { return n + w.count; }, 0); }
-
-  function dashList() {
-    return '<div class="banner">★ Preview with sample data. The live dashboard connects to your bot.</div><h2>Your servers</h2><div class="grid">' +
-      state.guilds.map(function (g) {
+  function _0x1a3c(g) { return g.warns.reduce(function (n, w) { return n + w.count; }, 0); }
+  function _0x5c6d() {
+    return _S(52) +
+      _0x9c0d._0x1e2f.map(function (g) {
         var act = g.bot
-          ? '<a class="btn small" href="#/dashboard/' + g.id + '">Manage</a>'
-          : '<a class="btn small ghost inviteLink" href="' + INVITE + '&guild_id=' + g.id + '" target="_blank" rel="noopener">Invite</a>';
-        return '<div class="card guild"><div class="gl"><div class="av">' + esc(g.name[0]) + '</div><div><div class="gname">' + esc(g.name) + '</div><div class="muted">' +
-          (g.bot ? g.members.toLocaleString() + " members" : "Bot not added") + "</div></div></div>" + act + "</div>";
-      }).join("") + "</div>";
+          ? _S(53) + g.id + _S(54)
+          : _S(55) + _0x3c4d + _S(56) + g.id + _S(57);
+        return _S(58) + _0x7a8b(g.name[0]) + _S(59) + _0x7a8b(g.name) + _S(60) +
+          (g.bot ? g.members.toLocaleString() + _S(61) : _S(62)) + _S(63) + act + _S(51);
+      }).join(_S(40)) + _S(51);
   }
-
-  function options(list, cur, emptyLabel, prefix) {
-    return (emptyLabel ? '<option value="">' + emptyLabel + "</option>" : "") +
-      list.map(function (n) { return '<option value="' + esc(n) + '"' + (n === cur ? " selected" : "") + ">" + prefix + esc(n) + "</option>"; }).join("");
+  function _0x2b4d(list, cur, emptyLabel, prefix) {
+    return (emptyLabel ? _S(64) + emptyLabel + _S(65) : _S(40)) +
+      list.map(function (n) { return _S(66) + _0x7a8b(n) + _S(67) + (n === cur ? _S(68) : _S(40)) + _S(69) + prefix + _0x7a8b(n) + _S(65); }).join(_S(40));
   }
-
-  function dashGuild(g) {
+  function _0x7e8f(g) {
     var rows = g.warns.map(function (w, i) {
-      return "<tr><td>" + esc(w.name) + '<div class="muted">' + esc(w.id) + "</div></td><td>" + w.count + "</td><td>" + esc(w.last) +
-        '</td><td><button class="btn small danger" data-action="clear-warn" data-i="' + i + '">Clear</button></td></tr>';
-    }).join("");
+      return _S(70) + _0x7a8b(w.name) + _S(71) + _0x7a8b(w.id) + _S(72) + w.count + _S(73) + _0x7a8b(w.last) +
+        _S(74) + i + _S(75);
+    }).join(_S(40));
     var bannedRows = g.banned.map(function (u, i) {
-      return "<tr><td>" + esc(u.name) + '<div class="muted">' + esc(u.id) + "</div></td><td>" + esc(u.reason) +
-        '</td><td><button class="btn small danger" data-action="unban" data-i="' + i + '">Unban</button></td></tr>';
-    }).join("");
-    return '<div class="banner">★ Preview with sample data.</div>' +
-      '<div class="head"><div class="gl"><div class="av">' + esc(g.name[0]) + '</div><div><h2 style="margin:0">' + esc(g.name) + '</h2></div></div><a class="btn ghost small" href="#/dashboard">← Servers</a></div>' +
-      '<div class="stats">' +
-        '<div class="card stat"><span class="muted">Members</span><b>' + g.members.toLocaleString() + "</b></div>" +
-        '<div class="card stat"><span class="muted">Text channels</span><b>' + g.text.length + "</b></div>" +
-        '<div class="card stat"><span class="muted">Voice channels</span><b>' + g.voice.length + "</b></div>" +
-        '<div class="card stat"><span class="muted">Total warnings</span><b>' + totalWarns(g) + "</b></div>" +
-        '<div class="card stat"><span class="muted">Banned users</span><b>' + g.banned.length + "</b></div></div>" +
-      '<div class="two">' +
-        '<div class="card"><h3 style="margin:0 0 4px;font-size:22px">Mod logs</h3><span class="muted">Where kicks, bans, timeouts and warns are logged.</span>' +
-          '<select id="logSel">' + options(g.text, g.log, "None (off)", "# ") + '</select><button class="btn small" data-action="save-log">Save</button></div>' +
-        '<div class="card"><h3 style="margin:0 0 4px;font-size:22px">24/7 voice</h3><span class="status ' + (g.vc ? "on" : "") + '">' + (g.vc ? "Connected to " + esc(g.vc) : "Not connected") + "</span>" +
-          '<select id="vcSel">' + options(g.voice, g.vc || g.voice[0], "", "🔊 ") + '</select><div class="row"><button class="btn small" data-action="join-vc">Join &amp; save</button>' +
-          (g.vc ? '<button class="btn small danger" data-action="leave-vc">Leave</button>' : "") + "</div></div></div>" +
-      '<div class="card" style="margin-bottom:16px"><h3 style="margin:0 0 4px;font-size:22px">Warn a user</h3><span class="muted">Enter who to warn and what to say.</span>' +
-        '<input id="warnName" placeholder="Username" style="width:100%;padding:11px 12px;border-radius:12px;background:#000;color:#fff;border:2px solid var(--line);margin:10px 0">' +
-        '<input id="warnReason" placeholder="Reason" style="width:100%;padding:11px 12px;border-radius:12px;background:#000;color:#fff;border:2px solid var(--line);margin:0 0 14px">' +
-        '<button class="btn small" data-action="add-warn">Warn</button></div>' +
-      '<div class="card" style="margin-bottom:16px"><h3 style="margin:0 0 10px;font-size:22px">Warnings</h3>' +
-        (rows ? '<div class="tscroll"><table><tr><th>User</th><th>Count</th><th>Last reason</th><th></th></tr>' + rows + "</table></div>" : '<span class="muted">No warnings in this server yet.</span>') + "</div>" +
-      '<div class="card"><h3 style="margin:0 0 10px;font-size:22px">Banned users</h3>' +
-        (bannedRows ? '<div class="tscroll"><table><tr><th>User</th><th>Reason</th><th></th></tr>' + bannedRows + "</table></div>" : '<span class="muted">No banned users in this server.</span>') + "</div>";
+      return _S(70) + _0x7a8b(u.name) + _S(71) + _0x7a8b(u.id) + _S(72) + _0x7a8b(u.reason) +
+        _S(76) + i + _S(77);
+    }).join(_S(40));
+    return _S(78) +
+      _S(79) + _0x7a8b(g.name[0]) + _S(80) + _0x7a8b(g.name) + _S(81) +
+      _S(82) +
+        _S(83) + g.members.toLocaleString() + _S(84) +
+        _S(85) + g.text.length + _S(84) +
+        _S(86) + g.voice.length + _S(84) +
+        _S(87) + _0x1a3c(g) + _S(84) +
+        _S(88) + g.banned.length + _S(89) +
+      _S(90) +
+        _S(91) +
+          _S(92) + _0x2b4d(g.text, g.log, _S(93), _S(94)) + _S(95) +
+        _S(96) + (g.vc ?_S(97) : _S(40)) + _S(98) + (g.vc ? _S(99) + _0x7a8b(g.vc) : _S(100)) + _S(101) +
+          _S(102) + _0x2b4d(g.voice, g.vc || g.voice[0], _S(40), _S(103)) + _S(104) +
+          (g.vc ? _S(105) : _S(40)) + _S(63) +
+      _S(106) +
+        _S(107) +
+        _S(108) +
+        _S(109) +
+      _S(110) +
+        (rows ? _S(111) + rows + _S(112) : _S(113)) + _S(51) +
+      _S(114) +
+        (bannedRows ? _S(115) + bannedRows + _S(112) : _S(116)) + _S(51);
   }
-
-  function currentGuild() {
-    var id = location.hash.split("/")[2];
-    return state.guilds.filter(function (g) { return g.id === id && g.bot; })[0];
+  function _0x9a0b() {
+    var id = location.hash.split(_S(117))[2];
+    return _0x9c0d._0x1e2f.filter(function (g) { return g.id === id && g.bot; })[0];
   }
-
   // ---------- router ----------
-  function show(name) {
-    ["landing", "login", "dash"].forEach(function (v) { document.getElementById("view-" + v).hidden = v !== name; });
+  function _0x3c5e(name) {
+    [_S(118), _S(119), _S(120)].forEach(function (v) { document.getElementById(_S(121) + v).hidden = v !== name; });
   }
-  function route() {
-    var h = location.hash || "";
-    renderNav();
-    if (h.indexOf("#/login") === 0) {
-      if (state.user) { location.hash = "#/dashboard"; return; }
-      show("login"); window.scrollTo(0, 0);
-    } else if (h.indexOf("#/dashboard") === 0) {
-      if (!state.user) { location.hash = "#/login"; return; }
-      show("dash");
-      var g = h.split("/")[2] ? currentGuild() : null;
-      document.getElementById("dashRoot").innerHTML = g ? dashGuild(g) : dashList();
+  function _0x1c2d() {
+    var h = location.hash || _S(40);
+    _0x3a4b();
+    if (h.indexOf(_S(43)) === 0) {
+      if (_0x9c0d.user) { location.hash = _S(122); return; }
+      _0x3c5e(_S(119)); window.scrollTo(0, 0);
+    } else if (h.indexOf(_S(122)) === 0) {
+      if (!_0x9c0d.user) { location.hash = _S(43); return; }
+      _0x3c5e(_S(120));
+      var g = h.split(_S(117))[2] ? _0x9a0b() : null;
+      document.getElementById(_S(123)).innerHTML = g ? _0x7e8f(g) : _0x5c6d();
       window.scrollTo(0, 0);
     } else {
-      show("landing");
+      _0x3c5e(_S(118));
       if (h.length > 1) { var el = document.getElementById(h.slice(1)); if (el) el.scrollIntoView(); }
       else window.scrollTo(0, 0);
     }
-    var links = document.querySelectorAll(".inviteLink");
-    for (var i = 0; i < links.length; i++) if (links[i].getAttribute("href") === "#") links[i].href = INVITE;
-    var ll = document.querySelectorAll(".loginLink");
-    for (var j = 0; j < ll.length; j++) ll[j].href = loginHref();
+    var links = document.querySelectorAll(_S(124));
+    for (var i = 0; i < links.length; i++) if (links[i].getAttribute(_S(125)) === _S(126)) links[i].href = _0x3c4d;
+    var ll = document.querySelectorAll(_S(127));
+    for (var j = 0; j < ll.length; j++) ll[j].href = _0x9e0f();
   }
-
-  var toastTimer;
-  function toast(msg) {
-    var t = document.getElementById("toast");
-    t.textContent = msg; t.classList.add("show");
-    clearTimeout(toastTimer); toastTimer = setTimeout(function () { t.classList.remove("show"); }, 2200);
+  var _0x5a6b;
+  function _0x3e4f(msg) {
+    var t = document.getElementById(_S(128));
+    t.textContent = msg; t.classList.add(_S(129));
+    clearTimeout(_0x5a6b); _0x5a6b = setTimeout(function () { t.classList.remove(_S(129)); }, 2200);
   }
-
-  document.addEventListener("click", function (e) {
-    var b = e.target.closest("[data-action]");
+  document.addEventListener(_S(130), function (e) {
+    var b = e._0xd0fc.closest(_S(131));
     if (!b) return;
-    var a = b.getAttribute("data-action");
-    if (a === "demo-login") { state.user = "Demo User"; location.hash = "#/dashboard"; if (location.hash === "#/dashboard") route(); return; }
-    if (a === "logout") { e.preventDefault(); state.user = null; location.hash = "#/"; route(); return; }
-    var g = currentGuild();
+    var a = b.getAttribute(_S(132));
+    if (a === _S(133)) { _0x9c0d.user = _S(134); location.hash = _S(122); if (location.hash === _S(122)) _0x1c2d(); return; }
+    if (a === _S(135)) { e.preventDefault(); _0x9c0d.user = null; location.hash = _S(136); _0x1c2d(); return; }
+    var g = _0x9a0b();
     if (!g) return;
-    if (a === "save-log") { g.log = document.getElementById("logSel").value; toast(g.log ? "Log channel saved: #" + g.log : "Mod logs turned off."); }
-    if (a === "join-vc") { g.vc = document.getElementById("vcSel").value; toast("Joined " + g.vc + "."); }
-    if (a === "leave-vc") { g.vc = ""; toast("Left the voice channel."); }
-    if (a === "clear-warn") { g.warns.splice(Number(b.getAttribute("data-i")), 1); toast("Warnings cleared."); }
-    if (a === "unban") { var u = g.banned.splice(Number(b.getAttribute("data-i")), 1)[0]; toast(u.name + " has been unbanned."); }
-    if (a === "add-warn") {
-      var nameEl = document.getElementById("warnName"), reasonEl = document.getElementById("warnReason");
+    if (a === _S(137)) { g.log = document.getElementById(_S(138)).value; _0x3e4f(g.log ? _S(139) + g.log : _S(140)); }
+    if (a === _S(141)) { g.vc = document.getElementById(_S(142)).value; _0x3e4f(_S(143) + g.vc + _S(144)); }
+    if (a === _S(145)) { g.vc = _S(40); _0x3e4f(_S(146)); }
+    if (a === _S(147)) { g.warns.splice(Number(b.getAttribute(_S(148))), 1); _0x3e4f(_S(149)); }
+    if (a === _S(150)) { var u = g.banned.splice(Number(b.getAttribute(_S(148))), 1)[0]; _0x3e4f(u.name + _S(151)); }
+    if (a === _S(152)) {
+      var nameEl = document.getElementById(_S(153)), reasonEl = document.getElementById(_S(154));
       var name = nameEl.value.trim(), reason = reasonEl.value.trim();
-      if (!name || !reason) { toast("Enter a username and a reason."); return; }
+      if (!name || !reason) { _0x3e4f(_S(155)); return; }
       var existing = g.warns.filter(function (w) { return w.name === name; })[0];
       if (existing) { existing.count += 1; existing.last = reason; }
       else { g.warns.push({ name: name, id: String(Math.floor(100000000 + Math.random() * 900000000)), count: 1, last: reason }); }
-      toast("Warned " + name + ".");
+      _0x3e4f(_S(156) + name + _S(144));
     }
-    document.getElementById("dashRoot").innerHTML = dashGuild(g);
+    document.getElementById(_S(123)).innerHTML = _0x7e8f(g);
   });
-
-  window.addEventListener("hashchange", route);
-  route();
-
+  window.addEventListener(_S(157), _0x1c2d);
+  _0x1c2d();
   // ---------- white star cursor ----------
   (function () {
-    var fine = window.matchMedia("(pointer: fine)").matches && !window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    if (!fine) return;
-    document.documentElement.classList.add("cursor-on");
-    var wrap = document.getElementById("cursor");
-    var svg = '<svg viewBox="0 0 24 24" width="100%" height="100%"><polygon fill="#fff" points="12,1.5 15.2,8.3 22.5,9.2 17.1,14.3 18.5,21.7 12,18.1 5.5,21.7 6.9,14.3 1.5,9.2 8.8,8.3"/></svg>';
-    var N = 7, stars = [];
+    var _0x4d6f = window.matchMedia(_S(158)).matches && !window.matchMedia(_S(159)).matches;
+    if (!_0x4d6f) return;
+    document.documentElement.classList.add(_S(160));
+    var _0x5e7a = document.getElementById(_S(161));
+    var _0x6f8b = _S(162);
+    var N = 7, _0x7a9c = [];
     for (var i = 0; i < N; i++) {
-      var el = document.createElement("div"); el.className = "star"; el.innerHTML = svg;
+      var el = document.createElement(_S(163)); el.className = _S(164); el.innerHTML = _0x6f8b;
       var size = i === 0 ? 14 : Math.max(3, 9 - i);
-      el.style.width = el.style.height = size + "px";
+      el.style.width = el.style.height = size + _S(165);
       el.style.opacity = i === 0 ? 1 : Math.max(0.1, 0.6 - i * 0.08);
-      wrap.appendChild(el); stars.push({ el: el, x: -100, y: -100, size: size });
+      _0x5e7a.appendChild(el); _0x7a9c.push({ el: el, x: -100, y: -100, size: size });
     }
-    var mx = -100, my = -100, seen = false, rot = 0, scale = 1, target = 1;
-    window.addEventListener("mousemove", function (e) {
-      mx = e.clientX; my = e.clientY;
-      if (!seen) { seen = true; stars.forEach(function (s) { s.x = mx; s.y = my; }); wrap.style.opacity = 1; }
-      target = e.target.closest && e.target.closest("a,button,select,input,.card") ? 1.6 : 1;
+    var _0x8bad = -100, _0x9cbe = -100, _0xadcf = false, _0xbeda = 0, _0xcfeb = 1, _0xd0fc = 1;
+    window.addEventListener(_S(166), function (e) {
+      _0x8bad = e.clientX; _0x9cbe = e.clientY;
+      if (!_0xadcf) { _0xadcf = true; _0x7a9c.forEach(function (s) { s.x = _0x8bad; s.y = _0x9cbe; }); _0x5e7a.style.opacity = 1; }
+      _0xd0fc = e._0xd0fc.closest && e._0xd0fc.closest(_S(167)) ? 1.6 : 1;
     });
-    document.addEventListener("mouseleave", function () { wrap.style.opacity = 0; });
-    document.addEventListener("mouseenter", function () { if (seen) wrap.style.opacity = 1; });
-    (function tick() {
-      rot += 1.2; scale += (target - scale) * 0.2;
-      var px = mx, py = my;
-      stars.forEach(function (s, i) {
+    document.addEventListener(_S(168), function () { _0x5e7a.style.opacity = 0; });
+    document.addEventListener(_S(169), function () { if (_0xadcf) _0x5e7a.style.opacity = 1; });
+    (function _0x7c8d() {
+      _0xbeda += 1.2; _0xcfeb += (_0xd0fc - _0xcfeb) * 0.2;
+      var _0xe10d = _0x8bad, _0xf21e = _0x9cbe;
+      _0x7a9c.forEach(function (s, i) {
         var k = i === 0 ? 0.5 : 0.34;
-        s.x += (px - s.x) * k; s.y += (py - s.y) * k; px = s.x; py = s.y;
-        s.el.style.transform = "translate3d(" + (s.x - s.size / 2) + "px," + (s.y - s.size / 2) + "px,0) rotate(" + (i === 0 ? rot : -rot) + "deg) scale(" + (i === 0 ? scale : 1) + ")";
+        s.x += (_0xe10d - s.x) * k; s.y += (_0xf21e - s.y) * k; _0xe10d = s.x; _0xf21e = s.y;
+        s.el.style.transform = _S(170) + (s.x - s.size / 2) + _S(171) + (s.y - s.size / 2) + _S(172) + (i === 0 ? _0xbeda : -_0xbeda) + _S(173) + (i === 0 ? _0xcfeb : 1) + _S(174);
       });
-      requestAnimationFrame(tick);
+      requestAnimationFrame(_0x7c8d);
     })();
   })();
-</script>
+}();</script>
 </body>
 </html>
