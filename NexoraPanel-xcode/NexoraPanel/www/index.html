@@ -2,1043 +2,592 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
-<title>Nexora</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<title>FF Panel</title>
 <style>
-  :root {
-    --bg:       #0a0a0f;
-    --surface:  #111118;
-    --card:     #16161f;
-    --border:   #22223a;
-    --accent:   #6c63ff;
-    --accent2:  #ff6584;
-    --green:    #2ecc71;
-    --red:      #e74c3c;
-    --yellow:   #f39c12;
-    --text:     #e0e0ef;
-    --muted:    #666688;
-    --radius:   12px;
-  }
-  * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
-  body {
-    background: var(--bg);
-    color: var(--text);
-    font-family: -apple-system, 'SF Pro Display', sans-serif;
-    min-height: 100vh;
-    overflow-x: hidden;
-  }
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent;touch-action:manipulation;}
+html,body{height:100%;background:#111;color:#fff;font-family:-apple-system,'SF Pro Display','Helvetica Neue',sans-serif;overflow:hidden;-webkit-text-size-adjust:100%;}
 
-  /* ── ACTIVATE SCREEN ── */
-  #view-activate {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
-    min-height: 100vh;
-    padding: 32px 24px;
-    background: radial-gradient(ellipse at 50% 0%, #1a1030 0%, var(--bg) 70%);
-  }
-  .logo-ring {
-    width: 90px; height: 90px;
-    border-radius: 50%;
-    border: 2px solid var(--accent);
-    display: flex; align-items: center; justify-content: center;
-    margin-bottom: 24px;
-    box-shadow: 0 0 32px #6c63ff55;
-    animation: pulse 3s ease-in-out infinite;
-  }
-  @keyframes pulse { 0%,100% { box-shadow: 0 0 24px #6c63ff44; } 50% { box-shadow: 0 0 48px #6c63ff99; } }
-  .logo-text { font-size: 36px; font-weight: 900; letter-spacing: -1px; background: linear-gradient(135deg, var(--accent), var(--accent2)); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
-  #view-activate h1 { font-size: 26px; font-weight: 700; margin-bottom: 6px; }
-  #view-activate p  { color: var(--muted); font-size: 13px; margin-bottom: 36px; }
-  #key-input {
-    width: 100%; max-width: 320px;
-    background: var(--surface);
-    border: 1px solid var(--border);
-    border-radius: 10px;
-    color: var(--text);
-    font-size: 15px;
-    padding: 14px 16px;
-    outline: none;
-    text-align: center;
-    letter-spacing: 1px;
-    margin-bottom: 14px;
-    transition: border-color .2s;
-  }
-  #key-input:focus { border-color: var(--accent); }
-  #activate-btn {
-    width: 100%; max-width: 320px;
-    background: linear-gradient(135deg, var(--accent), #9d8dff);
-    border: none;
-    border-radius: 10px;
-    color: #fff;
-    font-size: 15px;
-    font-weight: 700;
-    padding: 15px;
-    cursor: pointer;
-    transition: opacity .15s;
-    letter-spacing: .5px;
-  }
-  #activate-btn:active { opacity: .8; }
-  #activate-btn:disabled { opacity: .45; }
-  #activate-msg { margin-top: 16px; font-size: 13px; min-height: 20px; text-align: center; }
-  .err { color: var(--red); }
-  .ok  { color: var(--green); }
+:root{
+  --bg:#111111;
+  --surface:#1a1a1a;
+  --card:#1e1e1e;
+  --border:#2a2a2a;
+  --accent:#c084fc;
+  --accent-dim:#3b1f6b;
+  --green:#22c55e;
+  --red:#ef4444;
+  --muted:#666;
+  --subtext:#888;
+  --text:#fff;
+}
 
-  /* ── MAIN PANEL ── */
-  #view-main { display: none; min-height: 100vh; padding-bottom: 24px; }
+#app{display:flex;flex-direction:column;height:100vh;max-height:100vh;height:100dvh;max-height:100dvh;}
 
-  /* header */
-  .header {
-    background: var(--surface);
-    border-bottom: 1px solid var(--border);
-    padding: 14px 18px;
-    display: flex; align-items: center; justify-content: space-between;
-    position: sticky; top: 0; z-index: 100;
-  }
-  .header-left { display: flex; align-items: center; gap: 10px; }
-  .header-logo { font-size: 18px; font-weight: 900; background: linear-gradient(135deg, var(--accent), var(--accent2)); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
-  .status-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--green); box-shadow: 0 0 6px var(--green); }
-  .user-name { font-size: 13px; color: var(--muted); }
-  .back-btn {
-    background: var(--card); border: 1px solid var(--border);
-    border-radius: 8px; padding: 7px 13px;
-    color: var(--muted); font-size: 12px; cursor: pointer;
-    transition: color .15s, border-color .15s;
-  }
-  .back-btn:active { color: var(--text); border-color: var(--accent); }
+/* ── HEADER ── */
+.app-header{padding:14px 18px 10px;background:var(--bg);flex-shrink:0;}
+.app-title{font-size:22px;font-weight:800;color:var(--accent);letter-spacing:-.5px;}
+.app-subtitle{font-size:13px;color:var(--text);font-weight:400;margin-top:1px;}
 
-  /* ticker */
-  .ticker-wrap { background: #0d0d1a; border-bottom: 1px solid var(--border); padding: 7px 0; overflow: hidden; }
-  .ticker { display: inline-flex; gap: 60px; white-space: nowrap; animation: scroll 24s linear infinite; }
-  @keyframes scroll { from { transform: translateX(0); } to { transform: translateX(-50%); } }
-  .ticker span { font-size: 11px; color: var(--accent); letter-spacing: .5px; }
-  .ticker b { color: var(--accent2); }
+/* ── VIEWS ── */
+.view{display:none;flex-direction:column;flex:1;overflow:hidden;}
+.view.active{display:flex;}
 
-  /* tab bar */
-  .tab-bar {
-    display: flex; gap: 2px;
-    padding: 12px 16px 0;
-    background: var(--bg);
-    border-bottom: 1px solid var(--border);
-    overflow-x: auto;
-    scrollbar-width: none;
-  }
-  .tab-bar::-webkit-scrollbar { display: none; }
-  .tab {
-    flex-shrink: 0;
-    padding: 9px 16px;
-    font-size: 13px; font-weight: 600;
-    color: var(--muted);
-    border-radius: 8px 8px 0 0;
-    cursor: pointer;
-    transition: color .15s, background .15s;
-    border-bottom: 2px solid transparent;
-  }
-  .tab.active { color: var(--accent); border-bottom-color: var(--accent); background: #6c63ff11; }
+/* ── GAME TABS ── */
+.game-tabs{display:flex;border-bottom:1px solid var(--border);background:var(--bg);flex-shrink:0;}
+.game-tab{flex:1;padding:11px 0;text-align:center;font-size:14px;font-weight:600;color:var(--muted);cursor:pointer;border-bottom:2px solid transparent;transition:color .15s;}
+.game-tab.active{color:var(--accent);border-bottom-color:var(--accent);}
 
-  /* content */
-  .tab-content { display: none; padding: 18px 16px; }
-  .tab-content.active { display: block; }
+/* ── SCROLL AREA ── */
+.content-scroll{flex:1;overflow-y:auto;overflow-x:hidden;-webkit-overflow-scrolling:touch;}
+.content-scroll::-webkit-scrollbar{display:none;}
 
-  /* section */
-  .section-title { font-size: 11px; font-weight: 700; color: var(--muted); letter-spacing: 1.2px; text-transform: uppercase; margin-bottom: 10px; margin-top: 20px; }
-  .section-title:first-child { margin-top: 0; }
+/* ── GAME PANELS ── */
+.game-panel{display:none;}
+.game-panel.active{display:block;}
 
-  /* card */
-  .card { background: var(--card); border: 1px solid var(--border); border-radius: var(--radius); overflow: hidden; margin-bottom: 12px; }
+/* ── SECTION LABEL ── */
+.section-label{padding:14px 16px 8px;font-size:11px;font-weight:700;color:var(--muted);letter-spacing:1px;text-transform:uppercase;}
 
-  /* toggle row */
-  .row {
-    display: flex; align-items: center; justify-content: space-between;
-    padding: 13px 15px;
-    border-bottom: 1px solid #1e1e2e;
-    transition: background .1s;
-  }
-  .row:last-child { border-bottom: none; }
-  .row:active { background: #ffffff08; }
-  .row-info { flex: 1; min-width: 0; }
-  .row-label { font-size: 14px; font-weight: 500; }
-  .row-desc  { font-size: 11px; color: var(--muted); margin-top: 2px; }
-  .row-badge { font-size: 10px; font-weight: 700; padding: 2px 7px; border-radius: 4px; margin-left: 8px; }
-  .badge-hot { background: #ff658422; color: var(--accent2); }
-  .badge-new { background: #6c63ff22; color: var(--accent); }
+/* ── TOGGLE ROW ── */
+.toggle-row{display:flex;align-items:center;padding:14px 16px;background:var(--card);margin:0 12px 2px;border-radius:10px;cursor:pointer;user-select:none;transition:background .1s;}
+.toggle-row:active{background:#252525;}
+.toggle-info{flex:1;}
+.toggle-name{font-size:15px;font-weight:600;color:var(--text);}
+.toggle-desc{font-size:12px;color:var(--subtext);margin-top:2px;}
+.toggle-switch{width:46px;height:26px;border-radius:13px;background:#333;position:relative;flex-shrink:0;transition:background .2s;}
+.toggle-switch::after{content:'';position:absolute;top:3px;left:3px;width:20px;height:20px;border-radius:50%;background:#555;transition:transform .2s,background .2s;}
+.toggle-row.on .toggle-switch{background:var(--accent-dim);}
+.toggle-row.on .toggle-switch::after{background:var(--accent);transform:translateX(20px);}
 
-  /* toggle switch */
-  .toggle { position: relative; width: 46px; height: 26px; flex-shrink: 0; }
-  .toggle input { opacity: 0; width: 0; height: 0; position: absolute; }
-  .slider {
-    position: absolute; inset: 0;
-    background: #2a2a3e;
-    border-radius: 13px;
-    cursor: pointer;
-    transition: background .25s;
-  }
-  .slider::before {
-    content: '';
-    position: absolute;
-    width: 20px; height: 20px;
-    border-radius: 50%;
-    background: #fff;
-    left: 3px; top: 3px;
-    transition: transform .25s;
-    box-shadow: 0 1px 4px #0004;
-  }
-  .toggle input:checked + .slider { background: var(--accent); }
-  .toggle input:checked + .slider::before { transform: translateX(20px); }
+/* ── BOTTOM NAV ── */
+.bottom-nav{display:flex;background:var(--surface);border-top:1px solid var(--border);flex-shrink:0;padding-bottom:env(safe-area-inset-bottom,0);}
+.nav-item{flex:1;padding:9px 0 8px;text-align:center;cursor:pointer;color:var(--muted);transition:color .15s;}
+.nav-item.active{color:var(--accent);}
+.nav-icon{font-size:21px;display:block;margin-bottom:2px;}
+.nav-label{font-size:11px;font-weight:600;}
 
-  /* slider row */
-  .slider-row { padding: 13px 15px; border-bottom: 1px solid #1e1e2e; }
-  .slider-row:last-child { border-bottom: none; }
-  .slider-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; }
-  .slider-label { font-size: 14px; font-weight: 500; }
-  .slider-value { font-size: 13px; color: var(--accent); font-weight: 700; min-width: 40px; text-align: right; }
-  input[type=range] {
-    width: 100%; height: 4px;
-    -webkit-appearance: none;
-    background: #2a2a3e;
-    border-radius: 2px;
-    outline: none;
-    cursor: pointer;
-  }
-  input[type=range]::-webkit-slider-thumb {
-    -webkit-appearance: none;
-    width: 18px; height: 18px;
-    border-radius: 50%;
-    background: var(--accent);
-    box-shadow: 0 1px 6px #6c63ff66;
-  }
+/* ── SETTINGS ── */
+.settings-scroll{flex:1;overflow-y:auto;overflow-x:hidden;-webkit-overflow-scrolling:touch;}
+.settings-scroll::-webkit-scrollbar{display:none;}
+.settings-wrap{padding:16px;}
+.settings-section{margin-bottom:20px;}
+.settings-section-title{font-size:11px;font-weight:700;color:var(--muted);letter-spacing:1px;text-transform:uppercase;margin-bottom:10px;}
+.settings-card{background:var(--card);border-radius:12px;overflow:hidden;}
+.settings-row{padding:14px 16px;border-bottom:1px solid var(--border);}
+.settings-row:last-child{border-bottom:none;}
+.settings-row-label{font-size:12px;color:var(--muted);margin-bottom:4px;}
+.settings-row-value{font-size:14px;color:var(--text);font-family:'SF Mono','Courier New',monospace;}
 
-  /* color selector */
-  .color-row { padding: 13px 15px; border-bottom: 1px solid #1e1e2e; }
-  .color-row:last-child { border-bottom: none; }
-  .color-row .row-label { font-size: 14px; font-weight: 500; margin-bottom: 10px; }
-  .color-swatches { display: flex; gap: 8px; flex-wrap: wrap; }
-  .swatch {
-    width: 28px; height: 28px; border-radius: 50%; border: 2px solid transparent;
-    cursor: pointer; transition: transform .15s, border-color .15s;
-  }
-  .swatch.active { border-color: #fff; transform: scale(1.2); }
-  .swatch:active { transform: scale(.9); }
+.key-input-field{width:100%;background:#0d0d0d;border:1px solid var(--border);border-radius:10px;color:var(--text);font-size:14px;padding:14px 16px;outline:none;font-family:'SF Mono','Courier New',monospace;letter-spacing:1px;transition:border-color .2s;margin-bottom:10px;}
+.key-input-field:focus{border-color:var(--accent);}
+.key-activate-btn{width:100%;padding:14px;background:var(--accent);border:none;border-radius:10px;color:#fff;font-size:15px;font-weight:700;cursor:pointer;letter-spacing:.5px;transition:opacity .15s;}
+.key-activate-btn:disabled{opacity:.5;}
+.key-activate-btn:active{opacity:.85;}
+.key-msg{font-size:13px;min-height:18px;text-align:center;margin-top:8px;}
+.err{color:var(--red);}
+.ok{color:var(--green);}
+.key-status-badge{display:inline-block;padding:4px 10px;border-radius:6px;font-size:12px;font-weight:700;background:#1a3a1a;color:var(--green);}
+.key-status-badge.inactive{background:#3a1a1a;color:var(--red);}
+.settings-card-pad{padding:14px;}
 
-  /* select row */
-  .select-row { padding: 13px 15px; border-bottom: 1px solid #1e1e2e; display: flex; align-items: center; justify-content: space-between; }
-  .select-row:last-child { border-bottom: none; }
-  select {
-    background: #1e1e2e;
-    color: var(--text);
-    border: 1px solid var(--border);
-    border-radius: 8px;
-    padding: 6px 10px;
-    font-size: 13px;
-    outline: none;
-    cursor: pointer;
-  }
+/* ── SKIN ── */
+.skin-scroll{flex:1;overflow-y:auto;overflow-x:hidden;-webkit-overflow-scrolling:touch;}
+.skin-scroll::-webkit-scrollbar{display:none;}
+.skin-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;padding:14px;}
+.skin-card{background:var(--card);border-radius:12px;overflow:hidden;cursor:pointer;transition:transform .1s;border:2px solid transparent;}
+.skin-card:active{transform:scale(.97);}
+.skin-card.selected{border-color:var(--accent);}
+.skin-img{width:100%;aspect-ratio:1;object-fit:cover;display:block;background:#1a1a2a;}
+.skin-info{padding:8px 10px;}
+.skin-name{font-size:13px;font-weight:700;color:var(--text);}
+.skin-char{font-size:11px;color:var(--muted);margin-top:2px;}
+.skin-apply-wrap{padding:0 14px 14px;}
+.skin-apply-btn{width:100%;padding:13px;background:var(--accent);border:none;border-radius:10px;color:#fff;font-size:14px;font-weight:700;cursor:pointer;display:none;}
+.skin-apply-btn.visible{display:block;}
 
-  /* key info */
-  .key-info-row { padding: 13px 15px; display: flex; align-items: center; justify-content: space-between; border-bottom: 1px solid #1e1e2e; }
-  .key-info-row:last-child { border-bottom: none; }
-  .info-label { font-size: 12px; color: var(--muted); }
-  .info-value { font-size: 13px; font-weight: 600; }
-  .info-green { color: var(--green); }
-  .info-yellow { color: var(--yellow); }
+/* ── AIMBOT ── */
+.aimbot-scroll{flex:1;overflow-y:auto;overflow-x:hidden;-webkit-overflow-scrolling:touch;}
+.aimbot-scroll::-webkit-scrollbar{display:none;}
+.aimbot-wrap{padding:16px;}
+.slider-row{margin-bottom:10px;background:var(--card);border-radius:10px;padding:14px 16px;}
+.slider-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;}
+.slider-label{font-size:14px;font-weight:600;}
+.slider-val{font-size:14px;color:var(--accent);font-weight:700;font-family:'SF Mono',monospace;}
+input[type=range]{width:100%;-webkit-appearance:none;height:4px;background:#333;border-radius:2px;outline:none;}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:20px;height:20px;border-radius:50%;background:var(--accent);cursor:pointer;}
 
-  /* action button */
-  .action-btn {
-    width: 100%; padding: 13px; border-radius: 10px;
-    font-size: 14px; font-weight: 700; cursor: pointer;
-    border: none; transition: opacity .15s;
-    margin-bottom: 10px;
-    letter-spacing: .3px;
-  }
-  .action-btn:active { opacity: .8; }
-  .btn-primary { background: linear-gradient(135deg, var(--accent), #9d8dff); color: #fff; }
-  .btn-danger  { background: #e74c3c22; color: var(--red); border: 1px solid #e74c3c44; }
-  .btn-warn    { background: #f39c1222; color: var(--yellow); border: 1px solid #f39c1244; }
+/* FPS */
+#fps-counter{position:fixed;bottom:calc(env(safe-area-inset-bottom,0px) + 58px);left:12px;font-size:11px;color:var(--muted);z-index:999;pointer-events:none;}
 
-  /* ESP preview canvas */
-  .esp-preview {
-    width: 100%; aspect-ratio: 16/9;
-    background: #0a0a0a;
-    border-radius: 8px;
-    border: 1px solid var(--border);
-    margin-bottom: 12px;
-    overflow: hidden;
-    position: relative;
-  }
-  canvas.esp-canvas { width: 100%; height: 100%; display: block; }
-
-  /* hotkey chip */
-  .hotkey { display: inline-block; background: #1e1e2e; border: 1px solid var(--border); border-radius: 5px; padding: 2px 7px; font-size: 11px; color: var(--muted); font-family: monospace; }
+.spacer{height:16px;}
 </style>
 </head>
 <body>
 
-<!-- ══════════════ ACTIVATE SCREEN ══════════════ -->
-<div id="view-activate">
-  <div class="logo-ring">
-    <span class="logo-text">N</span>
-  </div>
-  <h1>Nexora Panel</h1>
-  <p>Free Fire Enhancement Suite — Enter your license key</p>
-  <input id="key-input" type="text" placeholder="XXXX-XXXX-XXXX-XXXX" autocomplete="off" autocorrect="off" spellcheck="false">
-  <button id="activate-btn" onclick="doActivate()">Activate</button>
-  <div id="activate-msg"></div>
-</div>
+<div id="app">
 
-<!-- ══════════════ MAIN PANEL ══════════════ -->
-<div id="view-main">
-
-  <!-- Header -->
-  <div class="header">
-    <div class="header-left">
-      <div class="status-dot"></div>
-      <span class="header-logo">NEXORA</span>
-      <span class="user-name" id="hdr-name"></span>
-    </div>
-    <button class="back-btn" onclick="goBack()">◀ Exit</button>
+  <!-- HEADER -->
+  <div class="app-header">
+    <div class="app-title">FF PANEL</div>
+    <div class="app-subtitle" id="hdr-subtitle">Premium</div>
   </div>
 
-  <!-- Ticker -->
-  <div class="ticker-wrap">
-    <div class="ticker" id="ticker">
-      <span>NEXORA PANEL &nbsp;|&nbsp; <b>FREE FIRE</b> SUITE &nbsp;|&nbsp; ESP &nbsp;•&nbsp; AIMBOT &nbsp;•&nbsp; NO RECOIL &nbsp;•&nbsp; SPEED HACK &nbsp;|&nbsp; KEY: <span id="ticker-key"></span> &nbsp;|&nbsp; STATUS: <b>ACTIVE</b> &nbsp;|&nbsp;</span>
-      <span>NEXORA PANEL &nbsp;|&nbsp; <b>FREE FIRE</b> SUITE &nbsp;|&nbsp; ESP &nbsp;•&nbsp; AIMBOT &nbsp;•&nbsp; NO RECOIL &nbsp;•&nbsp; SPEED HACK &nbsp;|&nbsp; KEY: <span id="ticker-key2"></span> &nbsp;|&nbsp; STATUS: <b>ACTIVE</b> &nbsp;|&nbsp;</span>
+  <!-- HOME VIEW -->
+  <div class="view active" id="view-home">
+    <div class="game-tabs">
+      <div class="game-tab active" onclick="switchGame('ff',this)">Free Fire</div>
+      <div class="game-tab" onclick="switchGame('ffmax',this)">FF MAX</div>
+    </div>
+    <div class="content-scroll">
+
+      <!-- FREE FIRE PANEL -->
+      <div class="game-panel active" id="panel-ff">
+        <div style="height:8px"></div>
+        <div class="toggle-row" onclick="toggleHack('autoAim',this)">
+          <div class="toggle-info"><div class="toggle-name">AUTO AIM</div><div class="toggle-desc">Automatic headshot lock</div></div>
+          <div class="toggle-switch"></div>
+        </div>
+        <div class="toggle-row" onclick="toggleHack('inject',this)">
+          <div class="toggle-info"><div class="toggle-name">INJECT</div><div class="toggle-desc">Auto-inject on launch</div></div>
+          <div class="toggle-switch"></div>
+        </div>
+        <div class="toggle-row" onclick="toggleHack('autoAdd',this)">
+          <div class="toggle-info"><div class="toggle-name">AUTO ADD</div><div class="toggle-desc">Auto join squad</div></div>
+          <div class="toggle-switch"></div>
+        </div>
+
+        <div class="section-label">HITBOX</div>
+        <div class="toggle-row" onclick="toggleHack('neckHit',this)">
+          <div class="toggle-info"><div class="toggle-name">NECK HITBOX</div><div class="toggle-desc">Expand neck hitbox</div></div>
+          <div class="toggle-switch"></div>
+        </div>
+        <div class="toggle-row" onclick="toggleHack('neckAnt',this)">
+          <div class="toggle-info"><div class="toggle-name">NECK + ANTENNA</div><div class="toggle-desc">Neck with antenna expand</div></div>
+          <div class="toggle-switch"></div>
+        </div>
+        <div class="toggle-row" onclick="toggleHack('highHit',this)">
+          <div class="toggle-info"><div class="toggle-name">HIGH HITBOX</div><div class="toggle-desc">High body hitbox</div></div>
+          <div class="toggle-switch"></div>
+        </div>
+        <div class="toggle-row" onclick="toggleHack('highAnt',this)">
+          <div class="toggle-info"><div class="toggle-name">HIGH + ANTENNA</div><div class="toggle-desc">High body + antenna</div></div>
+          <div class="toggle-switch"></div>
+        </div>
+        <div class="toggle-row" onclick="toggleHack('chestHit',this)">
+          <div class="toggle-info"><div class="toggle-name">CHEST HITBOX</div><div class="toggle-desc">Chest area expand</div></div>
+          <div class="toggle-switch"></div>
+        </div>
+
+        <div class="section-label">CACHE MODE</div>
+        <div class="toggle-row" onclick="toggleHack('neckCache',this)">
+          <div class="toggle-info"><div class="toggle-name">NECK (CACHE)</div><div class="toggle-desc">Neck bypass via cache</div></div>
+          <div class="toggle-switch"></div>
+        </div>
+        <div class="toggle-row" onclick="toggleHack('chestNeckCache',this)">
+          <div class="toggle-info"><div class="toggle-name">CHEST+NECK (CACHE)</div><div class="toggle-desc">Combo cache bypass</div></div>
+          <div class="toggle-switch"></div>
+        </div>
+        <div class="toggle-row" onclick="toggleHack('chestCache',this)">
+          <div class="toggle-info"><div class="toggle-name">CHEST (CACHE)</div><div class="toggle-desc">Chest bypass via cache</div></div>
+          <div class="toggle-switch"></div>
+        </div>
+
+        <div class="section-label">ESP / CHAMS</div>
+        <div class="toggle-row" onclick="toggleHack('chams',this)">
+          <div class="toggle-info"><div class="toggle-name">CHAMS</div><div class="toggle-desc">3D player highlight through walls</div></div>
+          <div class="toggle-switch"></div>
+        </div>
+        <div class="toggle-row" onclick="toggleHack('streamMode',this)">
+          <div class="toggle-info"><div class="toggle-name">STREAM MODE</div><div class="toggle-desc">Hide from screen capture</div></div>
+          <div class="toggle-switch"></div>
+        </div>
+        <div class="spacer"></div>
+      </div>
+
+      <!-- FF MAX PANEL -->
+      <div class="game-panel" id="panel-ffmax">
+        <div style="height:8px"></div>
+        <div class="toggle-row" onclick="toggleHack('mx_autoAim',this)">
+          <div class="toggle-info"><div class="toggle-name">AUTO AIM</div><div class="toggle-desc">Automatic headshot lock</div></div>
+          <div class="toggle-switch"></div>
+        </div>
+        <div class="toggle-row" onclick="toggleHack('mx_inject',this)">
+          <div class="toggle-info"><div class="toggle-name">INJECT</div><div class="toggle-desc">Auto-inject on launch</div></div>
+          <div class="toggle-switch"></div>
+        </div>
+        <div class="toggle-row" onclick="toggleHack('mx_autoAdd',this)">
+          <div class="toggle-info"><div class="toggle-name">AUTO ADD</div><div class="toggle-desc">Auto join squad</div></div>
+          <div class="toggle-switch"></div>
+        </div>
+        <div class="section-label">HITBOX</div>
+        <div class="toggle-row" onclick="toggleHack('mx_neckHit',this)">
+          <div class="toggle-info"><div class="toggle-name">NECK HITBOX</div><div class="toggle-desc">Expand neck hitbox</div></div>
+          <div class="toggle-switch"></div>
+        </div>
+        <div class="toggle-row" onclick="toggleHack('mx_neckAnt',this)">
+          <div class="toggle-info"><div class="toggle-name">NECK + ANTENNA</div><div class="toggle-desc">Neck with antenna expand</div></div>
+          <div class="toggle-switch"></div>
+        </div>
+        <div class="toggle-row" onclick="toggleHack('mx_highHit',this)">
+          <div class="toggle-info"><div class="toggle-name">HIGH HITBOX</div><div class="toggle-desc">High body hitbox</div></div>
+          <div class="toggle-switch"></div>
+        </div>
+        <div class="toggle-row" onclick="toggleHack('mx_highAnt',this)">
+          <div class="toggle-info"><div class="toggle-name">HIGH + ANTENNA</div><div class="toggle-desc">High body + antenna</div></div>
+          <div class="toggle-switch"></div>
+        </div>
+        <div class="toggle-row" onclick="toggleHack('mx_chestHit',this)">
+          <div class="toggle-info"><div class="toggle-name">CHEST HITBOX</div><div class="toggle-desc">Chest area expand</div></div>
+          <div class="toggle-switch"></div>
+        </div>
+        <div class="section-label">CACHE MODE</div>
+        <div class="toggle-row" onclick="toggleHack('mx_neckCache',this)">
+          <div class="toggle-info"><div class="toggle-name">NECK (CACHE)</div><div class="toggle-desc">Neck bypass via cache</div></div>
+          <div class="toggle-switch"></div>
+        </div>
+        <div class="toggle-row" onclick="toggleHack('mx_chestNeckCache',this)">
+          <div class="toggle-info"><div class="toggle-name">CHEST+NECK (CACHE)</div><div class="toggle-desc">Combo cache bypass</div></div>
+          <div class="toggle-switch"></div>
+        </div>
+        <div class="toggle-row" onclick="toggleHack('mx_chestCache',this)">
+          <div class="toggle-info"><div class="toggle-name">CHEST (CACHE)</div><div class="toggle-desc">Chest bypass via cache</div></div>
+          <div class="toggle-switch"></div>
+        </div>
+        <div class="section-label">ESP / CHAMS</div>
+        <div class="toggle-row" onclick="toggleHack('mx_chams',this)">
+          <div class="toggle-info"><div class="toggle-name">CHAMS</div><div class="toggle-desc">3D player highlight through walls</div></div>
+          <div class="toggle-switch"></div>
+        </div>
+        <div class="toggle-row" onclick="toggleHack('mx_streamMode',this)">
+          <div class="toggle-info"><div class="toggle-name">STREAM MODE</div><div class="toggle-desc">Hide from screen capture</div></div>
+          <div class="toggle-switch"></div>
+        </div>
+        <div class="spacer"></div>
+      </div>
+
+    </div><!-- end content-scroll -->
+  </div><!-- end view-home -->
+
+  <!-- SKIN VIEW -->
+  <div class="view" id="view-skin">
+    <div class="skin-scroll">
+      <div class="skin-grid" id="skin-grid"></div>
+    </div>
+    <div class="skin-apply-wrap">
+      <button class="skin-apply-btn" id="skin-apply-btn" onclick="applySkin()">Apply Skin</button>
     </div>
   </div>
 
-  <!-- Tabs -->
-  <div class="tab-bar">
-    <div class="tab active" onclick="switchTab('esp')">ESP</div>
-    <div class="tab" onclick="switchTab('aimbot')">Aimbot</div>
-    <div class="tab" onclick="switchTab('misc')">Misc</div>
-    <div class="tab" onclick="switchTab('visuals')">Visuals</div>
-    <div class="tab" onclick="switchTab('account')">Account</div>
-  </div>
-
-  <!-- ── ESP TAB ── -->
-  <div class="tab-content active" id="tab-esp">
-
-    <div class="esp-preview">
-      <canvas class="esp-canvas" id="esp-canvas"></canvas>
-    </div>
-
-    <div class="section-title">Wall ESP</div>
-    <div class="card">
-      <div class="row">
-        <div class="row-info">
-          <div class="row-label">Box ESP <span class="row-badge badge-hot">HOT</span></div>
-          <div class="row-desc">Draw boxes around enemies through walls</div>
+  <!-- AIMBOT VIEW -->
+  <div class="view" id="view-aimbot">
+    <div class="aimbot-scroll">
+      <div class="aimbot-wrap">
+        <div class="slider-row">
+          <div class="slider-header"><span class="slider-label">FOV Size</span><span class="slider-val" id="val-fov">120</span></div>
+          <input type="range" min="30" max="300" value="120" oninput="updateSlider('fov',this.value)">
         </div>
-        <label class="toggle"><input type="checkbox" id="t-boxesp" checked onchange="sync()"><span class="slider"></span></label>
-      </div>
-      <div class="row">
-        <div class="row-info">
-          <div class="row-label">Skeleton ESP</div>
-          <div class="row-desc">Show enemy bone structure</div>
+        <div class="slider-row">
+          <div class="slider-header"><span class="slider-label">Aim Speed</span><span class="slider-val" id="val-speed">5</span></div>
+          <input type="range" min="1" max="10" value="5" oninput="updateSlider('speed',this.value)">
         </div>
-        <label class="toggle"><input type="checkbox" id="t-skeleton" onchange="sync()"><span class="slider"></span></label>
-      </div>
-      <div class="row">
-        <div class="row-info">
-          <div class="row-label">Health Bars</div>
-          <div class="row-desc">HP bar next to each enemy</div>
+        <div class="slider-row">
+          <div class="slider-header"><span class="slider-label">Smooth Factor</span><span class="slider-val" id="val-smooth">3</span></div>
+          <input type="range" min="1" max="10" value="3" oninput="updateSlider('smooth',this.value)">
         </div>
-        <label class="toggle"><input type="checkbox" id="t-healthbar" checked onchange="sync()"><span class="slider"></span></label>
-      </div>
-      <div class="row">
-        <div class="row-info">
-          <div class="row-label">Name Tags</div>
-          <div class="row-desc">Show enemy username above box</div>
+        <div class="slider-row">
+          <div class="slider-header"><span class="slider-label">Prediction</span><span class="slider-val" id="val-pred">2</span></div>
+          <input type="range" min="0" max="10" value="2" oninput="updateSlider('pred',this.value)">
         </div>
-        <label class="toggle"><input type="checkbox" id="t-nametag" checked onchange="sync()"><span class="slider"></span></label>
-      </div>
-      <div class="row">
-        <div class="row-info">
-          <div class="row-label">Distance</div>
-          <div class="row-desc">Show range to each enemy in meters</div>
+        <div class="section-label" style="padding:14px 0 8px;">BONE TARGET</div>
+        <div class="toggle-row" id="t-aim-head" onclick="setAimBone('head',this)" style="margin:0 0 2px">
+          <div class="toggle-info"><div class="toggle-name">HEAD</div><div class="toggle-desc">Target head bone</div></div>
+          <div class="toggle-switch"></div>
         </div>
-        <label class="toggle"><input type="checkbox" id="t-distance" checked onchange="sync()"><span class="slider"></span></label>
-      </div>
-      <div class="row">
-        <div class="row-info">
-          <div class="row-label">Head Dot</div>
-          <div class="row-desc">Circle on enemy head hitbox</div>
+        <div class="toggle-row" id="t-aim-neck" onclick="setAimBone('neck',this)" style="margin:0 0 2px">
+          <div class="toggle-info"><div class="toggle-name">NECK</div><div class="toggle-desc">Target neck bone</div></div>
+          <div class="toggle-switch"></div>
         </div>
-        <label class="toggle"><input type="checkbox" id="t-headdot" onchange="sync()"><span class="slider"></span></label>
-      </div>
-    </div>
-
-    <div class="section-title">Item ESP</div>
-    <div class="card">
-      <div class="row">
-        <div class="row-info">
-          <div class="row-label">Weapon ESP <span class="row-badge badge-new">NEW</span></div>
-          <div class="row-desc">Highlight loot weapons on the ground</div>
+        <div class="toggle-row" id="t-aim-chest" onclick="setAimBone('chest',this)" style="margin:0 0 2px">
+          <div class="toggle-info"><div class="toggle-name">CHEST</div><div class="toggle-desc">Target chest bone</div></div>
+          <div class="toggle-switch"></div>
         </div>
-        <label class="toggle"><input type="checkbox" id="t-weaponesp" onchange="sync()"><span class="slider"></span></label>
-      </div>
-      <div class="row">
-        <div class="row-info">
-          <div class="row-label">Vehicle ESP</div>
-          <div class="row-desc">Highlight vehicles and jeeps</div>
-        </div>
-        <label class="toggle"><input type="checkbox" id="t-vehicleesp" onchange="sync()"><span class="slider"></span></label>
-      </div>
-      <div class="row">
-        <div class="row-info">
-          <div class="row-label">Supply Crate ESP</div>
-          <div class="row-desc">Show airdrop boxes through terrain</div>
-        </div>
-        <label class="toggle"><input type="checkbox" id="t-crateesp" onchange="sync()"><span class="slider"></span></label>
-      </div>
-    </div>
-
-    <div class="section-title">Radar</div>
-    <div class="card">
-      <div class="row">
-        <div class="row-info">
-          <div class="row-label">Mini-Radar</div>
-          <div class="row-desc">2D radar overlay showing all enemies</div>
-        </div>
-        <label class="toggle"><input type="checkbox" id="t-radar" checked onchange="sync()"><span class="slider"></span></label>
-      </div>
-      <div class="slider-row">
-        <div class="slider-header">
-          <span class="slider-label">Radar Range</span>
-          <span class="slider-value" id="v-radarrange">150m</span>
-        </div>
-        <input type="range" min="50" max="500" value="150" oninput="this.previousElementSibling.previousElementSibling.nextElementSibling.textContent=this.value+'m'; sync()">
-      </div>
-    </div>
-  </div>
-
-  <!-- ── AIMBOT TAB ── -->
-  <div class="tab-content" id="tab-aimbot">
-
-    <div class="section-title">Aimbot</div>
-    <div class="card">
-      <div class="row">
-        <div class="row-info">
-          <div class="row-label">Aimbot <span class="row-badge badge-hot">HOT</span></div>
-          <div class="row-desc">Auto-aim to nearest enemy</div>
-        </div>
-        <label class="toggle"><input type="checkbox" id="t-aimbot" onchange="sync()"><span class="slider"></span></label>
-      </div>
-      <div class="row">
-        <div class="row-info">
-          <div class="row-label">Silent Aim</div>
-          <div class="row-desc">Bullets curve to target invisibly</div>
-        </div>
-        <label class="toggle"><input type="checkbox" id="t-silentaim" onchange="sync()"><span class="slider"></span></label>
-      </div>
-      <div class="row">
-        <div class="row-info">
-          <div class="row-label">Visible Only</div>
-          <div class="row-desc">Only aim at targets you can see</div>
-        </div>
-        <label class="toggle"><input type="checkbox" id="t-visonly" checked onchange="sync()"><span class="slider"></span></label>
-      </div>
-    </div>
-
-    <div class="section-title">Settings</div>
-    <div class="card">
-      <div class="slider-row">
-        <div class="slider-header">
-          <span class="slider-label">FOV Circle</span>
-          <span class="slider-value" id="v-fov">90°</span>
-        </div>
-        <input type="range" min="10" max="360" value="90" oninput="document.getElementById('v-fov').textContent=this.value+'°'; sync()">
-      </div>
-      <div class="slider-row">
-        <div class="slider-header">
-          <span class="slider-label">Smooth</span>
-          <span class="slider-value" id="v-smooth">40</span>
-        </div>
-        <input type="range" min="1" max="100" value="40" oninput="document.getElementById('v-smooth').textContent=this.value; sync()">
-      </div>
-      <div class="slider-row">
-        <div class="slider-header">
-          <span class="slider-label">Max Range</span>
-          <span class="slider-value" id="v-maxrange">300m</span>
-        </div>
-        <input type="range" min="50" max="800" value="300" oninput="document.getElementById('v-maxrange').textContent=this.value+'m'; sync()">
-      </div>
-      <div class="select-row">
-        <span class="row-label">Target Bone</span>
-        <select id="s-bone" onchange="sync()">
-          <option value="head">Head</option>
-          <option value="neck">Neck</option>
-          <option value="chest" selected>Chest</option>
-          <option value="pelvis">Pelvis</option>
-        </select>
-      </div>
-      <div class="select-row">
-        <span class="row-label">Priority</span>
-        <select id="s-priority" onchange="sync()">
-          <option value="nearest" selected>Nearest</option>
-          <option value="lowhp">Lowest HP</option>
-          <option value="crosshair">Closest to Crosshair</option>
-        </select>
+        <div class="spacer"></div>
       </div>
     </div>
   </div>
 
-  <!-- ── MISC TAB ── -->
-  <div class="tab-content" id="tab-misc">
+  <!-- SETTINGS VIEW -->
+  <div class="view" id="view-settings">
+    <div class="settings-scroll">
+      <div class="settings-wrap">
 
-    <div class="section-title">Combat</div>
-    <div class="card">
-      <div class="row">
-        <div class="row-info">
-          <div class="row-label">No Recoil <span class="row-badge badge-hot">HOT</span></div>
-          <div class="row-desc">Zero weapon recoil compensation</div>
+        <div class="settings-section">
+          <div class="settings-section-title">License Key</div>
+          <div class="settings-card settings-card-pad">
+            <input id="settings-key-input" class="key-input-field" type="text" placeholder="AND-XXXXXXXXXXXX" autocomplete="off" autocorrect="off" spellcheck="false">
+            <button id="settings-activate-btn" class="key-activate-btn" onclick="doActivate()">Activate</button>
+            <div id="settings-key-msg" class="key-msg"></div>
+          </div>
         </div>
-        <label class="toggle"><input type="checkbox" id="t-norecoil" checked onchange="sync()"><span class="slider"></span></label>
-      </div>
-      <div class="row">
-        <div class="row-info">
-          <div class="row-label">No Spread</div>
-          <div class="row-desc">Perfect bullet spread accuracy</div>
-        </div>
-        <label class="toggle"><input type="checkbox" id="t-nospread" onchange="sync()"><span class="slider"></span></label>
-      </div>
-      <div class="row">
-        <div class="row-info">
-          <div class="row-label">Rapid Fire</div>
-          <div class="row-desc">Maximum fire rate override</div>
-        </div>
-        <label class="toggle"><input type="checkbox" id="t-rapidfire" onchange="sync()"><span class="slider"></span></label>
-      </div>
-      <div class="row">
-        <div class="row-info">
-          <div class="row-label">Auto Fire</div>
-          <div class="row-desc">Fire automatically when enemy in FOV</div>
-        </div>
-        <label class="toggle"><input type="checkbox" id="t-autofire" onchange="sync()"><span class="slider"></span></label>
-      </div>
-    </div>
 
-    <div class="section-title">Movement</div>
-    <div class="card">
-      <div class="row">
-        <div class="row-info">
-          <div class="row-label">Speed Hack <span class="row-badge badge-new">NEW</span></div>
-          <div class="row-desc">Increase movement speed multiplier</div>
+        <div class="settings-section">
+          <div class="settings-section-title">Account</div>
+          <div class="settings-card">
+            <div class="settings-row">
+              <div class="settings-row-label">Status</div>
+              <div class="settings-row-value"><span id="key-status-badge" class="key-status-badge inactive">Inactive</span></div>
+            </div>
+            <div class="settings-row">
+              <div class="settings-row-label">License</div>
+              <div class="settings-row-value" id="settings-key-display">—</div>
+            </div>
+            <div class="settings-row">
+              <div class="settings-row-label">User</div>
+              <div class="settings-row-value" id="settings-user-display">—</div>
+            </div>
+            <div class="settings-row">
+              <div class="settings-row-label">Expires</div>
+              <div class="settings-row-value" id="settings-exp-display">—</div>
+            </div>
+          </div>
         </div>
-        <label class="toggle"><input type="checkbox" id="t-speed" onchange="sync()"><span class="slider"></span></label>
-      </div>
-      <div class="slider-row">
-        <div class="slider-header">
-          <span class="slider-label">Speed Multiplier</span>
-          <span class="slider-value" id="v-speed">1.5×</span>
-        </div>
-        <input type="range" min="10" max="40" value="15" oninput="document.getElementById('v-speed').textContent=(this.value/10).toFixed(1)+'×'; sync()">
-      </div>
-      <div class="row">
-        <div class="row-info">
-          <div class="row-label">Fly Hack</div>
-          <div class="row-desc">Enable vertical flight movement</div>
-        </div>
-        <label class="toggle"><input type="checkbox" id="t-fly" onchange="sync()"><span class="slider"></span></label>
-      </div>
-      <div class="row">
-        <div class="row-info">
-          <div class="row-label">Teleport</div>
-          <div class="row-desc">Click-to-teleport on minimap</div>
-        </div>
-        <label class="toggle"><input type="checkbox" id="t-tele" onchange="sync()"><span class="slider"></span></label>
-      </div>
-    </div>
 
-    <div class="section-title">Gameplay</div>
-    <div class="card">
-      <div class="row">
-        <div class="row-info">
-          <div class="row-label">Anti-AFK</div>
-          <div class="row-desc">Prevent auto-kick while idle</div>
+        <div class="settings-section">
+          <div class="settings-section-title">App Info</div>
+          <div class="settings-card">
+            <div class="settings-row">
+              <div class="settings-row-label">Version</div>
+              <div class="settings-row-value">v2.1</div>
+            </div>
+            <div class="settings-row">
+              <div class="settings-row-label">Build</div>
+              <div class="settings-row-value">FF PANEL</div>
+            </div>
+            <div class="settings-row">
+              <div class="settings-row-label">Platform</div>
+              <div class="settings-row-value" id="settings-platform">—</div>
+            </div>
+          </div>
         </div>
-        <label class="toggle"><input type="checkbox" id="t-antiafk" checked onchange="sync()"><span class="slider"></span></label>
-      </div>
-      <div class="row">
-        <div class="row-info">
-          <div class="row-label">Long Shot</div>
-          <div class="row-desc">Remove max bullet range limit</div>
-        </div>
-        <label class="toggle"><input type="checkbox" id="t-longshot" onchange="sync()"><span class="slider"></span></label>
-      </div>
-      <div class="row">
-        <div class="row-info">
-          <div class="row-label">Loot Magnet</div>
-          <div class="row-desc">Auto-collect nearby loot</div>
-        </div>
-        <label class="toggle"><input type="checkbox" id="t-loot" onchange="sync()"><span class="slider"></span></label>
+
+        <div class="spacer"></div>
       </div>
     </div>
   </div>
 
-  <!-- ── VISUALS TAB ── -->
-  <div class="tab-content" id="tab-visuals">
-
-    <div class="section-title">Colors</div>
-    <div class="card">
-      <div class="color-row">
-        <div class="row-label" style="margin-bottom:10px">Box ESP Color</div>
-        <div class="color-swatches">
-          <div class="swatch active" style="background:#ff0000" onclick="pickColor(this,'box')"></div>
-          <div class="swatch" style="background:#00ff00" onclick="pickColor(this,'box')"></div>
-          <div class="swatch" style="background:#0080ff" onclick="pickColor(this,'box')"></div>
-          <div class="swatch" style="background:#ff00ff" onclick="pickColor(this,'box')"></div>
-          <div class="swatch" style="background:#ffff00" onclick="pickColor(this,'box')"></div>
-          <div class="swatch" style="background:#ffffff" onclick="pickColor(this,'box')"></div>
-          <div class="swatch" style="background:#ff6600" onclick="pickColor(this,'box')"></div>
-          <div class="swatch" style="background:#00ffff" onclick="pickColor(this,'box')"></div>
-        </div>
-      </div>
-      <div class="color-row">
-        <div class="row-label" style="margin-bottom:10px">Skeleton Color</div>
-        <div class="color-swatches" id="cs-skeleton">
-          <div class="swatch" style="background:#ff0000" onclick="pickColor(this,'skeleton')"></div>
-          <div class="swatch active" style="background:#00ff00" onclick="pickColor(this,'skeleton')"></div>
-          <div class="swatch" style="background:#0080ff" onclick="pickColor(this,'skeleton')"></div>
-          <div class="swatch" style="background:#ff00ff" onclick="pickColor(this,'skeleton')"></div>
-          <div class="swatch" style="background:#ffff00" onclick="pickColor(this,'skeleton')"></div>
-          <div class="swatch" style="background:#ffffff" onclick="pickColor(this,'skeleton')"></div>
-          <div class="swatch" style="background:#ff6600" onclick="pickColor(this,'skeleton')"></div>
-          <div class="swatch" style="background:#00ffff" onclick="pickColor(this,'skeleton')"></div>
-        </div>
-      </div>
+  <!-- BOTTOM NAV -->
+  <div class="bottom-nav">
+    <div class="nav-item active" id="nav-home" onclick="switchView('home')">
+      <span class="nav-icon">🏠</span>
+      <span class="nav-label">Home</span>
     </div>
-
-    <div class="section-title">Rendering</div>
-    <div class="card">
-      <div class="slider-row">
-        <div class="slider-header">
-          <span class="slider-label">Box Thickness</span>
-          <span class="slider-value" id="v-thickness">2px</span>
-        </div>
-        <input type="range" min="1" max="6" value="2" oninput="document.getElementById('v-thickness').textContent=this.value+'px'; sync()">
-      </div>
-      <div class="slider-row">
-        <div class="slider-header">
-          <span class="slider-label">Text Size</span>
-          <span class="slider-value" id="v-fontsize">12px</span>
-        </div>
-        <input type="range" min="8" max="24" value="12" oninput="document.getElementById('v-fontsize').textContent=this.value+'px'; sync()">
-      </div>
-      <div class="slider-row">
-        <div class="slider-header">
-          <span class="slider-label">Overlay Opacity</span>
-          <span class="slider-value" id="v-opacity">85%</span>
-        </div>
-        <input type="range" min="20" max="100" value="85" oninput="document.getElementById('v-opacity').textContent=this.value+'%'; sync()">
-      </div>
+    <div class="nav-item" id="nav-skin" onclick="switchView('skin')">
+      <span class="nav-icon">👕</span>
+      <span class="nav-label">Skin</span>
     </div>
-
-    <div class="section-title">Crosshair</div>
-    <div class="card">
-      <div class="row">
-        <div class="row-info">
-          <div class="row-label">Custom Crosshair</div>
-          <div class="row-desc">Override default FF crosshair</div>
-        </div>
-        <label class="toggle"><input type="checkbox" id="t-crosshair" onchange="sync()"><span class="slider"></span></label>
-      </div>
-      <div class="select-row">
-        <span class="row-label">Style</span>
-        <select id="s-crosshair" onchange="sync()">
-          <option value="cross">Cross</option>
-          <option value="dot" selected>Dot</option>
-          <option value="circle">Circle</option>
-          <option value="tcross">T-Cross</option>
-        </select>
-      </div>
+    <div class="nav-item" id="nav-aimbot" onclick="switchView('aimbot')">
+      <span class="nav-icon">🎯</span>
+      <span class="nav-label">Aimbot</span>
+    </div>
+    <div class="nav-item" id="nav-settings" onclick="switchView('settings')">
+      <span class="nav-icon">⚙️</span>
+      <span class="nav-label">Settings</span>
     </div>
   </div>
 
-  <!-- ── ACCOUNT TAB ── -->
-  <div class="tab-content" id="tab-account">
+</div><!-- end #app -->
 
-    <div class="section-title">License Info</div>
-    <div class="card">
-      <div class="key-info-row">
-        <span class="info-label">Status</span>
-        <span class="info-value info-green">● Active</span>
-      </div>
-      <div class="key-info-row">
-        <span class="info-label">License Key</span>
-        <span class="info-value" id="ai-key" style="font-family:monospace; font-size:11px; color:var(--muted)"></span>
-      </div>
-      <div class="key-info-row">
-        <span class="info-label">Username</span>
-        <span class="info-value" id="ai-name"></span>
-      </div>
-      <div class="key-info-row">
-        <span class="info-label">Expires</span>
-        <span class="info-value info-yellow" id="ai-expires"></span>
-      </div>
-      <div class="key-info-row">
-        <span class="info-label">HWID</span>
-        <span class="info-value" id="ai-hwid" style="font-family:monospace; font-size:11px; color:var(--muted); word-break:break-all; text-align:right; max-width:65%"></span>
-      </div>
-    </div>
-
-    <div class="section-title">Actions</div>
-    <div class="card">
-      <div style="padding:14px 15px">
-        <button class="action-btn btn-warn" onclick="vibrate()">📳 Test Vibration</button>
-        <button class="action-btn btn-primary" onclick="copyHWID()">📋 Copy HWID</button>
-        <button class="action-btn btn-danger" onclick="doLogout()">🔒 Log Out &amp; Reset Key</button>
-      </div>
-    </div>
-
-    <div class="section-title">About</div>
-    <div class="card">
-      <div class="key-info-row">
-        <span class="info-label">Version</span>
-        <span class="info-value">2.4.1</span>
-      </div>
-      <div class="key-info-row">
-        <span class="info-label">Target</span>
-        <span class="info-value">Free Fire — BlueStacks 5</span>
-      </div>
-      <div class="key-info-row">
-        <span class="info-label">Build</span>
-        <span class="info-value" style="color:var(--muted); font-size:12px">2026.12.07-release</span>
-      </div>
-    </div>
-  </div>
-
-</div><!-- /view-main -->
+<div id="fps-counter">FPS <span id="fps-val">0</span></div>
 
 <script>
-/* ═══════════════════════════════════════
-   STATE
-═══════════════════════════════════════ */
-var _key = '', _name = '', _expires = '', _hwid = '';
-
-/* ═══════════════════════════════════════
-   BRIDGE helpers
-═══════════════════════════════════════ */
+// ═══════════════════════════════════════════
+// BRIDGE
+// ═══════════════════════════════════════════
 function bridge(msg) {
-  try { window.webkit.messageHandlers.nexoraBridge.postMessage(msg); } catch(e) {}
+  try { if (window.nexoraBridge) { window.nexoraBridge.postMessage(JSON.stringify(msg)); return; } } catch(e) {}
+  try { if (window.webkit && window.webkit.messageHandlers && window.webkit.messageHandlers.nexoraBridge) { window.webkit.messageHandlers.nexoraBridge.postMessage(msg); return; } } catch(e) {}
 }
 
-/* ═══════════════════════════════════════
-   ACTIVATE
-═══════════════════════════════════════ */
+// ═══════════════════════════════════════════
+// STATE
+// ═══════════════════════════════════════════
+var _key = '', _name = '', _activatePending = false;
+var _hackState = {};
+var _selectedSkin = null;
+var _aimBone = 'head';
+
+// ═══════════════════════════════════════════
+// INIT
+// ═══════════════════════════════════════════
+document.addEventListener('DOMContentLoaded', function() {
+  loadSavedKey();
+  buildSkins();
+  startFPS();
+  // default aimbot bone
+  document.getElementById('t-aim-head').classList.add('on');
+  // detect platform
+  var p = /iPhone|iPad|iPod/.test(navigator.userAgent) ? 'iOS' : 'Android';
+  var el = document.getElementById('settings-platform');
+  if (el) el.textContent = p;
+});
+
+// ═══════════════════════════════════════════
+// KEY SYSTEM
+// ═══════════════════════════════════════════
+function loadSavedKey() {
+  try {
+    var k = localStorage.getItem('ff_key');
+    var n = localStorage.getItem('ff_name');
+    var exp = localStorage.getItem('ff_exp');
+    if (k) { _key = k; _name = n || ''; updateKeyUI(k, n, exp, true); }
+  } catch(e) {}
+}
+
+function updateKeyUI(key, name, exp, active) {
+  var badge = document.getElementById('key-status-badge');
+  var disp  = document.getElementById('settings-key-display');
+  var user  = document.getElementById('settings-user-display');
+  var expEl = document.getElementById('settings-exp-display');
+  if (badge) { badge.textContent = active ? 'Active' : 'Inactive'; badge.className = 'key-status-badge' + (active ? '' : ' inactive'); }
+  if (disp)  disp.textContent = key ? (key.length > 12 ? key.substring(0,12) + '…' : key) : '—';
+  if (user)  user.textContent = name || '—';
+  if (expEl) expEl.textContent = exp || '—';
+  if (active && key) {
+    var inp = document.getElementById('settings-key-input');
+    if (inp && !inp.value) inp.value = key;
+  }
+}
+
 function doActivate() {
-  var key = document.getElementById('key-input').value.trim();
-  if (!key) return;
-  var btn = document.getElementById('activate-btn');
-  var msg = document.getElementById('activate-msg');
-  btn.disabled = true;
-  btn.textContent = 'Validating…';
-  msg.textContent = '';
-  bridge({ action:'validateKey', key: key });
+  var key = document.getElementById('settings-key-input').value.trim();
+  if (!key || _activatePending) return;
+  _activatePending = true;
+  var btn = document.getElementById('settings-activate-btn');
+  var msg = document.getElementById('settings-key-msg');
+  btn.disabled = true; btn.textContent = 'Validating…';
+  msg.textContent = ''; msg.className = 'key-msg';
+  bridge({ action: 'validateKey', key: key });
 }
 
 window._nexoraValidateResult = function(valid, name, status, expiresAt) {
-  var btn = document.getElementById('activate-btn');
-  var msg = document.getElementById('activate-msg');
-  btn.disabled = false;
-  btn.textContent = 'Activate';
-
+  _activatePending = false;
+  var btn = document.getElementById('settings-activate-btn');
+  var msg = document.getElementById('settings-key-msg');
+  if (btn) { btn.disabled = false; btn.textContent = 'Activate'; }
   if (!valid) {
-    var reasons = {
-      expired:      'Key has expired.',
-      banned:       'Key is banned.',
-      kicked:       'Session kicked by admin.',
-      disconnected: 'Server disconnected.',
-    };
-    msg.className = 'err';
-    msg.textContent = reasons[status] || 'Invalid key. Try again.';
-    bridge({ action:'vibrate' });
+    var reasons = { expired:'Key has expired.', banned:'Key is banned.', kicked:'Session kicked by admin.', disconnected:'Could not reach server.' };
+    if (msg) { msg.className = 'key-msg err'; msg.textContent = reasons[status] || 'Invalid key. Try again.'; }
+    bridge({ action: 'vibrate' });
     return;
   }
-
-  _key     = document.getElementById('key-input').value.trim();
-  _name    = name    || 'User';
-  _expires = expiresAt || 'Unknown';
-
-  bridge({ action:'getHWID' });
-  setTimeout(function() { openPanel(); }, 200);
+  var key = document.getElementById('settings-key-input').value.trim();
+  _key = key; _name = name || '';
+  try { localStorage.setItem('ff_key',_key); localStorage.setItem('ff_name',_name); if (expiresAt) localStorage.setItem('ff_exp',expiresAt); } catch(e) {}
+  updateKeyUI(_key, _name, expiresAt, true);
+  if (msg) { msg.className = 'key-msg ok'; msg.textContent = '✔ Activated successfully'; }
+  bridge({ action: 'heavyVibrate' });
+  document.getElementById('hdr-subtitle').textContent = _name ? _name : 'Premium';
 };
 
-window._nexoraHWID = function(hwid) {
-  _hwid = hwid || '';
-  document.getElementById('ai-hwid').textContent = hwid;
-};
-
-function openPanel() {
-  bridge({ action:'getHWID' });
-
-  document.getElementById('view-activate').style.display = 'none';
-  document.getElementById('view-main').style.display = 'block';
-
-  // populate header / ticker / account
-  document.getElementById('hdr-name').textContent = _name;
-  document.getElementById('ticker-key').textContent  = _key;
-  document.getElementById('ticker-key2').textContent = _key;
-  document.getElementById('ai-key').textContent     = _key;
-  document.getElementById('ai-name').textContent    = _name;
-  document.getElementById('ai-expires').textContent = _expires;
-
-  bridge({ action:'heavyVibrate' });
-  drawESPPreview();
+// ═══════════════════════════════════════════
+// NAVIGATION
+// ═══════════════════════════════════════════
+function switchView(view) {
+  document.querySelectorAll('.view').forEach(function(v){ v.classList.remove('active'); });
+  document.querySelectorAll('.nav-item').forEach(function(n){ n.classList.remove('active'); });
+  document.getElementById('view-' + view).classList.add('active');
+  document.getElementById('nav-' + view).classList.add('active');
 }
 
-/* ═══════════════════════════════════════
-   TAB SWITCHING
-═══════════════════════════════════════ */
-function switchTab(id) {
-  document.querySelectorAll('.tab').forEach(function(t) { t.classList.remove('active'); });
-  document.querySelectorAll('.tab-content').forEach(function(c) { c.classList.remove('active'); });
-  event.target.classList.add('active');
-  document.getElementById('tab-'+id).classList.add('active');
-  if (id === 'esp') drawESPPreview();
+function switchGame(game, tabEl) {
+  document.querySelectorAll('.game-tab').forEach(function(t){ t.classList.remove('active'); });
+  document.querySelectorAll('.game-panel').forEach(function(p){ p.classList.remove('active'); });
+  tabEl.classList.add('active');
+  document.getElementById('panel-' + game).classList.add('active');
 }
 
-/* ═══════════════════════════════════════
-   SYNC SETTINGS
-═══════════════════════════════════════ */
-function sync() {
-  var cfg = {
-    esp: {
-      box:      ck('t-boxesp'),
-      skeleton: ck('t-skeleton'),
-      health:   ck('t-healthbar'),
-      name:     ck('t-nametag'),
-      distance: ck('t-distance'),
-      headdot:  ck('t-headdot'),
-      weapon:   ck('t-weaponesp'),
-      vehicle:  ck('t-vehicleesp'),
-      crate:    ck('t-crateesp'),
-      radar:    ck('t-radar'),
-    },
-    aimbot: {
-      enabled:  ck('t-aimbot'),
-      silent:   ck('t-silentaim'),
-      visonly:  ck('t-visonly'),
-      bone:     sel('s-bone'),
-      priority: sel('s-priority'),
-    },
-    misc: {
-      norecoil: ck('t-norecoil'),
-      nospread: ck('t-nospread'),
-      rapid:    ck('t-rapidfire'),
-      autofire: ck('t-autofire'),
-      speed:    ck('t-speed'),
-      fly:      ck('t-fly'),
-      teleport: ck('t-tele'),
-      antiafk:  ck('t-antiafk'),
-      longshot: ck('t-longshot'),
-      loot:     ck('t-loot'),
-    }
-  };
-  bridge({ action: 'syncConfig', config: cfg });
-  drawESPPreview();
+// ═══════════════════════════════════════════
+// HACKS
+// ═══════════════════════════════════════════
+function toggleHack(id, el) {
+  var on = !_hackState[id];
+  _hackState[id] = on;
+  el.classList.toggle('on', on);
+  bridge({ action: 'toggleHack', id: id, enabled: on });
 }
 
-function ck(id) { var el = document.getElementById(id); return el ? el.checked : false; }
-function sel(id) { var el = document.getElementById(id); return el ? el.value : ''; }
-
-/* ═══════════════════════════════════════
-   COLOR SWATCHES
-═══════════════════════════════════════ */
-function pickColor(el, group) {
-  var parent = el.parentElement;
-  parent.querySelectorAll('.swatch').forEach(function(s) { s.classList.remove('active'); });
-  el.classList.add('active');
-  sync();
-  drawESPPreview();
+// ═══════════════════════════════════════════
+// AIMBOT
+// ═══════════════════════════════════════════
+function updateSlider(key, val) {
+  document.getElementById('val-' + key).textContent = val;
+  bridge({ action: 'aimbotSetting', key: key, value: parseInt(val) });
 }
 
-/* ═══════════════════════════════════════
-   BACK / LOGOUT
-═══════════════════════════════════════ */
-function goBack() {
-  bridge({ action: 'goBack' });
-  // native side dismisses; fallback for browser testing:
-  document.getElementById('view-main').style.display = 'none';
-  document.getElementById('view-activate').style.display = 'flex';
+function setAimBone(bone, el) {
+  _aimBone = bone;
+  document.querySelectorAll('[id^="t-aim-"]').forEach(function(r){ r.classList.remove('on'); });
+  el.classList.add('on');
+  bridge({ action: 'aimbotBone', bone: bone });
 }
 
-function doLogout() {
-  if (!confirm('Log out and reset key on this device?')) return;
-  localStorage.removeItem('nx_key');
-  _key = ''; _name = ''; _expires = '';
-  document.getElementById('view-main').style.display = 'none';
-  document.getElementById('view-activate').style.display = 'flex';
-  document.getElementById('key-input').value = '';
-  document.getElementById('activate-msg').textContent = '';
-}
+// ═══════════════════════════════════════════
+// SKINS
+// ═══════════════════════════════════════════
+var SKINS = [
+  { id:'iris',    name:'IRIS',       char:'IRIS',    img:'https://i.imgur.com/sYk6Yfe.png' },
+  { id:'maro',    name:'MARO',       char:'MARO',    img:'https://i.imgur.com/HbmBaWU.png' },
+  { id:'dimitri', name:'DIMITRI',    char:'DIMITRI', img:'https://i.imgur.com/4gBz9pI.png' },
+  { id:'kapella', name:'KAPELLA',    char:'KAPELLA', img:'https://i.imgur.com/3bZkxuM.png' },
+  { id:'shirou',  name:'SHIROU',     char:'SHIROU',  img:'https://i.imgur.com/UlPLbQe.png' },
+  { id:'alok',    name:'DJ ALOK',    char:'ALOK',    img:'https://i.imgur.com/0rIZNcK.png' },
+  { id:'skyler',  name:'SKYLER',     char:'SKYLER',  img:'https://i.imgur.com/pJTXhQS.png' },
+  { id:'k',       name:'CHARACTER K','char':'K',      img:'https://i.imgur.com/REoAvVw.png' },
+  { id:'luna',    name:'LUNA',       char:'LUNA',    img:'https://i.imgur.com/Z3fLBOW.png' },
+  { id:'steffie', name:'STEFFIE',    char:'STEFFIE', img:'https://i.imgur.com/7VcMxkB.png' }
+];
 
-/* ═══════════════════════════════════════
-   MISC ACTIONS
-═══════════════════════════════════════ */
-function vibrate()  { bridge({ action: 'vibrate' }); }
-function copyHWID() { bridge({ action: 'copyHWID', hwid: _hwid }); }
-
-/* ═══════════════════════════════════════
-   ESP PREVIEW CANVAS
-═══════════════════════════════════════ */
-function drawESPPreview() {
-  var canvas = document.getElementById('esp-canvas');
-  if (!canvas) return;
-  var w = canvas.offsetWidth, h = canvas.offsetHeight;
-  canvas.width = w; canvas.height = h;
-  var ctx = canvas.getContext('2d');
-  if (!ctx) return;
-
-  ctx.clearRect(0, 0, w, h);
-
-  // Sky gradient
-  var grd = ctx.createLinearGradient(0, 0, 0, h);
-  grd.addColorStop(0, '#0d1117');
-  grd.addColorStop(1, '#1a2030');
-  ctx.fillStyle = grd;
-  ctx.fillRect(0, 0, w, h);
-
-  // "Ground"
-  ctx.fillStyle = '#141c14';
-  ctx.fillRect(0, h * 0.65, w, h * 0.35);
-
-  // Active box color
-  var boxColor = '#ff0000';
-  var boxGroup = document.querySelectorAll('.color-swatches')[0];
-  if (boxGroup) {
-    var active = boxGroup.querySelector('.swatch.active');
-    if (active) boxColor = active.style.background;
-  }
-
-  // Draw 3 fake enemies
-  var enemies = [
-    { x: w * 0.22, y: h * 0.28, bw: w * 0.1, bh: h * 0.42, hp: 0.3, name: 'Enemy_1', dist: '47m' },
-    { x: w * 0.52, y: h * 0.18, bw: w * 0.08, bh: h * 0.5,  hp: 1.0, name: 'Bot_XZ',  dist: '23m' },
-    { x: w * 0.75, y: h * 0.30, bw: w * 0.09, bh: h * 0.4,  hp: 0.6, name: 'Player9', dist: '88m' },
-  ];
-
-  var thickness = parseInt(document.getElementById('v-thickness') ? document.getElementById('v-thickness').textContent : '2') || 2;
-  var fontSize  = parseInt(document.getElementById('v-fontsize')  ? document.getElementById('v-fontsize').textContent  : '12') || 12;
-  fontSize = Math.max(8, Math.min(fontSize, 18)); // clamp for preview
-
-  enemies.forEach(function(e) {
-    var bx = e.x - e.bw / 2, by = e.y, bw = e.bw, bh = e.bh;
-
-    // Box
-    if (ck('t-boxesp')) {
-      ctx.strokeStyle = boxColor;
-      ctx.lineWidth = thickness;
-      ctx.strokeRect(bx, by, bw, bh);
-
-      // Corner marks
-      var cs = Math.min(bw, bh) * 0.25;
-      ctx.strokeStyle = '#fff';
-      ctx.lineWidth = thickness + 1;
-      [[bx,by],[bx+bw,by],[bx,by+bh],[bx+bw,by+bh]].forEach(function(pt, i) {
-        ctx.beginPath();
-        ctx.moveTo(pt[0] + (i%2===0 ? cs : -cs), pt[1]);
-        ctx.lineTo(pt[0], pt[1]);
-        ctx.lineTo(pt[0], pt[1] + (i<2 ? cs : -cs));
-        ctx.stroke();
-      });
-    }
-
-    // Health bar
-    if (ck('t-healthbar')) {
-      var hbx = bx - 5, hby = by, hbh = bh;
-      ctx.fillStyle = '#1a1a1a';
-      ctx.fillRect(hbx - 2, hby, 4, hbh);
-      var col = e.hp > 0.6 ? '#2ecc71' : e.hp > 0.3 ? '#f39c12' : '#e74c3c';
-      ctx.fillStyle = col;
-      ctx.fillRect(hbx - 2, hby + hbh * (1 - e.hp), 4, hbh * e.hp);
-    }
-
-    // Name
-    if (ck('t-nametag')) {
-      ctx.fillStyle = '#fff';
-      ctx.font = 'bold ' + fontSize + 'px -apple-system, sans-serif';
-      ctx.textAlign = 'center';
-      ctx.shadowColor = '#000';
-      ctx.shadowBlur = 3;
-      ctx.fillText(e.name, bx + bw / 2, by - 3);
-      ctx.shadowBlur = 0;
-    }
-
-    // Distance
-    if (ck('t-distance')) {
-      ctx.fillStyle = '#aaa';
-      ctx.font = (fontSize - 1) + 'px -apple-system, sans-serif';
-      ctx.textAlign = 'center';
-      ctx.fillText(e.dist, bx + bw / 2, by + bh + fontSize + 2);
-    }
-
-    // Head dot
-    if (ck('t-headdot')) {
-      ctx.strokeStyle = boxColor;
-      ctx.lineWidth = 1.5;
-      ctx.beginPath();
-      ctx.arc(bx + bw / 2, by - e.bh * 0.1, e.bw * 0.14, 0, Math.PI * 2);
-      ctx.stroke();
-    }
-
-    // Skeleton (simple lines)
-    if (ck('t-skeleton')) {
-      var skelColor = '#00ff00';
-      var skelGroup = document.querySelectorAll('.color-swatches')[1];
-      if (skelGroup) {
-        var sa = skelGroup.querySelector('.swatch.active');
-        if (sa) skelColor = sa.style.background;
-      }
-      ctx.strokeStyle = skelColor;
-      ctx.lineWidth = 1;
-      var hx = bx + bw / 2, hy = by + bh * 0.08;
-      var nx = hx, ny = by + bh * 0.22;
-      var cx2 = hx, cy2 = by + bh * 0.55;
-      ctx.beginPath();
-      ctx.moveTo(hx, hy); ctx.lineTo(nx, ny);
-      ctx.moveTo(nx, ny); ctx.lineTo(cx2, cy2);
-      ctx.moveTo(nx, ny); ctx.lineTo(bx + bw * 0.1, ny + bh * 0.25);
-      ctx.moveTo(nx, ny); ctx.lineTo(bx + bw * 0.9, ny + bh * 0.25);
-      ctx.moveTo(cx2, cy2); ctx.lineTo(bx + bw * 0.25, by + bh * 0.95);
-      ctx.moveTo(cx2, cy2); ctx.lineTo(bx + bw * 0.75, by + bh * 0.95);
-      ctx.stroke();
-    }
-
-    ctx.textAlign = 'left';
+function buildSkins() {
+  var grid = document.getElementById('skin-grid');
+  SKINS.forEach(function(s) {
+    var div = document.createElement('div');
+    div.className = 'skin-card';
+    div.id = 'skin-' + s.id;
+    div.onclick = function(){ selectSkin(s.id); };
+    div.innerHTML = '<img class="skin-img" src="' + s.img + '" onerror="this.style.background=\'#1a1a2a\'" loading="lazy"><div class="skin-info"><div class="skin-name">' + s.name + '</div><div class="skin-char">' + s.char + '</div></div>';
+    grid.appendChild(div);
   });
-
-  // Radar overlay (top-left)
-  if (ck('t-radar')) {
-    var rx = 12, ry = 12, rr = Math.min(w, h) * 0.12;
-    ctx.strokeStyle = '#ffffff44';
-    ctx.lineWidth = 1;
-    ctx.beginPath();
-    ctx.arc(rx + rr, ry + rr, rr, 0, Math.PI * 2);
-    ctx.fillStyle = '#00000099';
-    ctx.fill();
-    ctx.stroke();
-    // Blips
-    [[0.2, 0.3],[0.7, 0.6],[0.5, 0.8]].forEach(function(pos) {
-      ctx.fillStyle = '#ff4444';
-      ctx.beginPath();
-      ctx.arc(rx + rr + (pos[0] - 0.5) * rr * 1.6, ry + rr + (pos[1] - 0.5) * rr * 1.6, 2.5, 0, Math.PI * 2);
-      ctx.fill();
-    });
-    // Self blip (green)
-    ctx.fillStyle = '#00ff00';
-    ctx.beginPath();
-    ctx.arc(rx + rr, ry + rr, 3, 0, Math.PI * 2);
-    ctx.fill();
-  }
 }
 
-// Auto-draw on load
-window.addEventListener('load', function() {
-  setTimeout(drawESPPreview, 100);
-});
-</script>
+function selectSkin(id) {
+  document.querySelectorAll('.skin-card').forEach(function(c){ c.classList.remove('selected'); });
+  document.getElementById('skin-' + id).classList.add('selected');
+  _selectedSkin = id;
+  document.getElementById('skin-apply-btn').classList.add('visible');
+}
 
+function applySkin() {
+  if (!_selectedSkin) return;
+  bridge({ action: 'applySkin', skinId: _selectedSkin });
+}
+
+// ═══════════════════════════════════════════
+// FPS COUNTER
+// ═══════════════════════════════════════════
+function startFPS() {
+  var frames = 0, last = performance.now();
+  function loop() {
+    frames++;
+    var now = performance.now();
+    if (now - last >= 1000) {
+      document.getElementById('fps-val').textContent = frames;
+      frames = 0; last = now;
+    }
+    requestAnimationFrame(loop);
+  }
+  requestAnimationFrame(loop);
+}
+</script>
 </body>
 </html>
