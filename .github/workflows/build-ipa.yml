@@ -23,35 +23,49 @@ jobs:
 
       - name: Fix actool simulator SDK version check
         run: |
-          # Xcode 16 actool bug: when compiling asset catalogs it validates that
-          # one of the installed simulator runtimes' DVTBuildVersion matches the
-          # iphonesimulator SDK's DTSDKBuild (22A3362 = iOS 18.0).
-          # The runner only has 15.x (22F77,22G86) and 17.x (23A8464,23B86,23C54).
-          #
-          # Fix: patch DTSDKBuild (and DTPlatformBuild) in the iphonesimulator
-          # SDKSettings.plist to 23C54 (iOS 17.4), which IS installed on this runner.
-          # actool will then find that runtime and proceed without error.
-          SDK_DIR="/Applications/Xcode_16.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/SDKs"
+          # actool compares installed runtime DVTBuildVersions against a build
+          # version it reads from the iphonesimulator SDK. We need to find where
+          # 22A3362 lives so we can patch it to 22F77 (iOS 18.5, which IS installed).
+          TARGET_BUILD="22F77"  # iOS 18.5 — present on this runner
+          PLATFORM="/Applications/Xcode_16.app/Contents/Developer/Platforms/iPhoneSimulator.platform"
+
+          echo "=== Searching for 22A3362 in platform ==="
+          grep -r "22A3362" "$PLATFORM" --include="*.plist" -l 2>/dev/null | head -20
+          grep -r "22A3362" "$PLATFORM" --include="*.json" -l 2>/dev/null | head -20
+
+          SDK_DIR="$PLATFORM/Developer/SDKs"
           SDK_NAME=$(ls "$SDK_DIR" | head -1)
-          SDK_PLIST="$SDK_DIR/$SDK_NAME/SDKSettings.plist"
-          echo "Patching: $SDK_PLIST"
-          echo "Keys before patch:"
-          /usr/libexec/PlistBuddy -c "Print" "$SDK_PLIST" 2>&1 | grep -iE "build|DTSDKBuild|DTPlatformBuild" | head -20
+          SYS_PLIST="$SDK_DIR/$SDK_NAME/System/Library/CoreServices/SystemVersion.plist"
+          echo "=== SystemVersion.plist ==="
+          cat "$SYS_PLIST" 2>/dev/null || echo "not found"
 
-          # 23C54 = iOS 17.4 simulator runtime, confirmed present on macos-15 runners
-          TARGET_BUILD="23C54"
-          sudo /usr/libexec/PlistBuddy -c "Set :DTSDKBuild $TARGET_BUILD" "$SDK_PLIST" \
-            && echo "Patched DTSDKBuild → $TARGET_BUILD" \
-            || echo "DTSDKBuild key not present, trying Add"
-          sudo /usr/libexec/PlistBuddy -c "Add :DTSDKBuild string $TARGET_BUILD" "$SDK_PLIST" 2>/dev/null || true
-          sudo /usr/libexec/PlistBuddy -c "Set :DTPlatformBuild $TARGET_BUILD" "$SDK_PLIST" 2>/dev/null \
-            && echo "Patched DTPlatformBuild → $TARGET_BUILD" || true
-          sudo /usr/libexec/PlistBuddy -c "Add :DTPlatformBuild string $TARGET_BUILD" "$SDK_PLIST" 2>/dev/null || true
+          echo "=== Platform Info.plist (build keys) ==="
+          /usr/libexec/PlistBuddy -c "Print" "$PLATFORM/Info.plist" 2>&1 | grep -iE "build|version" | head -20
 
-          echo "Keys after patch:"
-          /usr/libexec/PlistBuddy -c "Print" "$SDK_PLIST" 2>&1 | grep -iE "build|DTSDKBuild|DTPlatformBuild" | head -20
-          echo "Available simulator runtimes:"
-          xcrun simctl list runtimes 2>&1 | head -15
+          # Patch 1: SystemVersion.plist ProductBuildVersion inside the SDK
+          if [ -f "$SYS_PLIST" ]; then
+            sudo /usr/libexec/PlistBuddy -c "Set :ProductBuildVersion $TARGET_BUILD" "$SYS_PLIST" \
+              && echo "Patched SystemVersion.plist ProductBuildVersion → $TARGET_BUILD"
+          fi
+
+          # Patch 2: Platform Info.plist
+          PLATFORM_PLIST="$PLATFORM/Info.plist"
+          sudo /usr/libexec/PlistBuddy -c "Set :DTSDKBuild $TARGET_BUILD" "$PLATFORM_PLIST" 2>/dev/null \
+            && echo "Patched Platform DTSDKBuild" || true
+          sudo /usr/libexec/PlistBuddy -c "Set :DTPlatformBuild $TARGET_BUILD" "$PLATFORM_PLIST" 2>/dev/null \
+            && echo "Patched Platform DTPlatformBuild" || true
+          sudo /usr/libexec/PlistBuddy -c "Set :BuildVersion $TARGET_BUILD" "$PLATFORM_PLIST" 2>/dev/null \
+            && echo "Patched Platform BuildVersion" || true
+
+          # Patch 3: SDKSettings.plist (belt-and-suspenders)
+          SDK_SETTINGS="$SDK_DIR/$SDK_NAME/SDKSettings.plist"
+          sudo /usr/libexec/PlistBuddy -c "Set :DTSDKBuild $TARGET_BUILD" "$SDK_SETTINGS" 2>/dev/null || true
+          sudo /usr/libexec/PlistBuddy -c "Add :DTSDKBuild string $TARGET_BUILD" "$SDK_SETTINGS" 2>/dev/null || true
+
+          echo "=== Platform Info.plist after patch ==="
+          /usr/libexec/PlistBuddy -c "Print" "$PLATFORM_PLIST" 2>&1 | grep -iE "build|version" | head -20
+          echo "Available runtimes:"
+          xcrun simctl list runtimes 2>&1 | grep "^iOS" | head -5
 
       - name: Install ldid
         run: brew install ldid
