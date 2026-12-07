@@ -503,7 +503,7 @@ input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:20px;heigh
     ctx.strokeStyle='#333';
     ctx.lineWidth=1.5;
     ctx.stroke();
-    [[0,-28,0,28],[−28,0,28,0]].forEach(function(l){
+    [[0,-28,0,28],[-28,0,28,0]].forEach(function(l){
       ctx.beginPath();
       ctx.moveTo(l[0],l[1]);
       ctx.lineTo(l[2],l[3]);
