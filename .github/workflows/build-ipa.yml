@@ -62,18 +62,25 @@ jobs:
 
       - name: Build & Export IPA
         run: |
-          xcodebuild archive \
+          # Use 'build' instead of 'archive' — archive requires a registered iOS
+          # platform destination which isn't available on this runner.
+          # 'build' works with just -sdk iphoneos and produces a full .app bundle.
+          BUILD_DIR="$(pwd)/build/Release-iphoneos"
+          xcodebuild build \
             -project NexoraPanel-xcode/NexoraPanel.xcodeproj \
             -scheme NexoraPanel \
             -configuration Release \
             -sdk iphoneos \
-            -archivePath build/NexoraPanel.xcarchive \
+            ONLY_ACTIVE_ARCH=NO \
             CODE_SIGN_IDENTITY="" \
             CODE_SIGNING_REQUIRED=NO \
             CODE_SIGNING_ALLOWED=NO \
-            ONLY_ACTIVE_ARCH=NO
+            CONFIGURATION_BUILD_DIR="$BUILD_DIR"
+          echo "Build succeeded, creating Payload structure"
           mkdir -p build/Payload
-          cp -r build/NexoraPanel.xcarchive/Products/Applications/NexoraPanel.app build/Payload/
+          cp -r "$BUILD_DIR/NexoraPanel.app" build/Payload/
+          echo "Payload contents:"
+          ls -lh build/Payload/NexoraPanel.app/
 
       - name: Fake-sign with ldid
         run: |
