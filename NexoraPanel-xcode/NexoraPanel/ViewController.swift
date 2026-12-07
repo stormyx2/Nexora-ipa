@@ -71,9 +71,39 @@ class ViewController: UIViewController, WKNavigationDelegate, WKScriptMessageHan
         case "vibrate":
             let generator = UIImpactFeedbackGenerator(style: .medium)
             generator.impactOccurred()
+        case "validateKey":
+            guard let key = body["key"] as? String else { return }
+            let hwid = UIDevice.current.identifierForVendor?.uuidString ?? "unknown"
+            validateKey(key: key, hwid: hwid)
+        case "getHWID":
+            let hwid = UIDevice.current.identifierForVendor?.uuidString ?? "unknown"
+            webView.evaluateJavaScript("window._nexoraHWID('\(hwid)')", completionHandler: nil)
         default:
             break
         }
+    }
+
+    private func validateKey(key: String, hwid: String) {
+        guard let url = URL(string: "https://web-production-e60c85ed.up.railway.app/api/keys/validate") else { return }
+        var request = URLRequest(url: url)
+        request.httpMethod = "POST"
+        request.setValue("application/json", forHTTPHeaderField: "Content-Type")
+        request.timeoutInterval = 10
+        request.httpBody = try? JSONSerialization.data(withJSONObject: ["key": key, "hwid": hwid])
+        URLSession.shared.dataTask(with: request) { [weak self] data, _, error in
+            DispatchQueue.main.async {
+                guard let data = data,
+                      let json = try? JSONSerialization.jsonObject(with: data) as? [String: Any],
+                      let valid = json["valid"] as? Bool, valid else {
+                    self?.webView.evaluateJavaScript("window._nexoraValidateResult(false,null)", completionHandler: nil)
+                    return
+                }
+                let name = ((json["key_name"] as? String) ?? (json["keyName"] as? String) ?? "Premium")
+                    .replacingOccurrences(of: "\\", with: "\\\\")
+                    .replacingOccurrences(of: "'", with: "\\'")
+                self?.webView.evaluateJavaScript("window._nexoraValidateResult(true,'\(name)')", completionHandler: nil)
+            }
+        }.resume()
     }
 
     // MARK: – WKNavigationDelegate
