@@ -13,8 +13,13 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v4
 
-      - name: Select Xcode
-        run: sudo xcode-select -s /Applications/Xcode_16.app
+      - name: Select Xcode and initialize platforms
+        run: |
+          sudo xcode-select -s /Applications/Xcode_16.app
+          # Accept license and run first-launch setup so iOS platform is registered
+          sudo xcodebuild -license accept
+          sudo xcodebuild -runFirstLaunch
+          xcodebuild -showsdks 2>&1 | grep -i "iphoneos\|iphonesimulator" | head -10
 
       - name: Fix actool simulator SDK version check
         run: |
@@ -61,6 +66,7 @@ jobs:
             -project NexoraPanel-xcode/NexoraPanel.xcodeproj \
             -scheme NexoraPanel \
             -configuration Release \
+            -sdk iphoneos \
             -destination "generic/platform=iOS" \
             -archivePath build/NexoraPanel.xcarchive \
             CODE_SIGN_IDENTITY="" \
