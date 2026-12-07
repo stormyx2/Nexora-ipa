@@ -7,7 +7,9 @@
 	<key>CFBundleIdentifier</key>
 	<string>com.nexora.panel</string>
 	<key>CFBundleName</key>
-	<string>Nexora</string>
+	<string>Compass</string>
+	<key>CFBundleDisplayName</key>
+	<string>Compass</string>
 	<key>CFBundlePackageType</key>
 	<string>APPL</string>
 	<key>CFBundleShortVersionString</key>
@@ -28,6 +30,10 @@
 	<true/>
 	<key>UIViewControllerBasedStatusBarAppearance</key>
 	<false/>
+	<key>NSLocationWhenInUseUsageDescription</key>
+	<string>Compass needs your location to show your heading direction.</string>
+	<key>NSLocationAlwaysUsageDescription</key>
+	<string>Compass uses your location to track your heading direction.</string>
 	<key>NSAppTransportSecurity</key>
 	<dict>
 		<key>NSAllowsArbitraryLoads</key>

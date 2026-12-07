@@ -1,409 +1,1044 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>𝐘𝐀𝐍 — Discord Bot</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=STIX+Two+Text:wght@700&display=swap" rel="stylesheet">
-<style>:root,.zxak{box-sizing:border-box;--irf:#ffffff;--hmk:#000000;--iyw:#a3a3a3;--ysr:#2a2a2a;--ofc:#0b0b0b;}:root{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);}.xygf{--irf:#000000;--hmk:#ffffff;--iyw:#525252;--ysr:#dcdcdc;--ofc:#f7f7f7;}html{scroll-padding-top:env(safe-area-inset-top,0px);scroll-behavior:smooth;}*{box-sizing:border-box;}body{margin:0;background:#000;color:#fff;font-family:"STIX Two Text","Times New Roman",Times,serif;font-weight:700;font-size:18px;line-height:1.5;}button,input,select{font:inherit;color:inherit;}a{color:inherit;text-decoration:none;}.kqpw{max-width:1060px;margin:0 auto;padding:0 22px;}[hidden]{display:none !important;}html.cursor-on,html.cursor-on *{cursor:none !important;}#cursor{position:fixed;inset:0;pointer-events:none;z-index:99999;mix-blend-mode:difference;opacity:0;transition:opacity .2s;}#cursor .hltr{position:absolute;left:0;top:0;will-change:transform;}nav{position:relative;z-index:5;display:flex;align-items:center;justify-content:space-between;padding:20px 0;}.pbvc{display:flex;align-items:center;gap:10px;font-size:26px;letter-spacing:2px;}.pbvc svg{width:22px;height:22px;}.nvub{display:flex;align-items:center;gap:22px;font-size:17px;}.nvub a.iwqi{color:var(--iyw);}.nvub a.iwqi:hover{color:var(--irf);}.mlzc{display:inline-flex;align-items:center;gap:8px;color:var(--iyw);font-size:16px;}.mlzc .rudc{width:28px;height:28px;font-size:14px;}.http{display:inline-flex;align-items:center;justify-content:center;gap:8px;cursor:pointer;background:var(--irf);color:var(--hmk);border:2px solid var(--irf);padding:13px 26px;border-radius:999px;font-size:18px;transition:transform .15s ease,opacity .15s ease;}.http:hover{transform:translateY(-2px);}.http.fwbe{background:transparent;color:var(--irf);}.http.rqvz{padding:7px 16px;font-size:15px;}.http.nztk{background:transparent;color:var(--irf);border-color:var(--ysr);}.http[aria-disabled="true"]{opacity:.5;}.oqml{text-align:center;padding:84px 0 84px;background:#000;background-image:radial-gradient(rgba(255,255,255,.16) 1px,transparent 1px);background-size:30px 30px;}.rfmw{display:inline-block;border:2px solid var(--ysr);border-radius:999px;padding:5px 16px;font-size:15px;color:var(--iyw);margin-bottom:22px;background:#000;}h1{font-size:clamp(64px,16vw,168px);line-height:1;margin:0 0 14px;letter-spacing:6px;}.wbth{color:var(--iyw);font-size:clamp(18px,2.4vw,22px);max-width:620px;margin:0 auto 34px;}.ezxl{display:flex;gap:12px;justify-content:center;flex-wrap:wrap;}.pqwu{color:var(--iyw);font-size:15px;margin-top:16px;}.xfjv{background:var(--hmk);color:var(--irf);padding:72px 0;}.xfjv.zxak{border-top:1px solid var(--ysr);}h2{font-size:clamp(30px,5vw,46px);margin:0 0 10px;letter-spacing:1px;line-height:1.1;}.zrnp{color:var(--iyw);margin:0 0 34px;max-width:640px;}.elby{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:16px;}.qmqw{background:var(--ofc);color:var(--irf);border:2px solid var(--ysr);border-radius:18px;padding:24px;transition:border-color .2s;}.qmqw:hover{border-color:var(--irf);}.qmqw .ymko{font-size:26px;margin-bottom:8px;}.qmqw h3{margin:0 0 6px;font-size:22px;}.qmqw p{margin:0;color:var(--iyw);font-size:17px;}.evoa{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:20px;}.gtzi{width:42px;height:42px;border-radius:50%;background:var(--irf);color:var(--hmk);display:grid;place-items:center;font-size:20px;margin-bottom:12px;}.vgkf h3{margin:0 0 4px;font-size:22px;}.vgkf p{margin:0;color:var(--iyw);font-size:17px;}.nlgs{margin-bottom:26px;}.nlgs h3{margin:0 0 10px;font-size:15px;letter-spacing:3px;text-transform:uppercase;color:var(--iyw);}.utni{display:flex;flex-wrap:wrap;gap:8px;}.vprn{border:2px solid var(--ysr);border-radius:10px;padding:4px 12px;font-size:16px;background:var(--ofc);}.easl .pmrp{border:2px solid var(--ysr);border-radius:28px;padding:64px 20px;text-align:center;}footer{text-align:center;color:var(--iyw);font-size:15px;padding:30px 0 40px;background:#000;border-top:1px solid var(--ysr);}.garv{min-height:60vh;display:grid;place-items:center;padding:40px 0;}.mdei{max-width:440px;width:100%;text-align:center;padding:40px 28px;}.mdei h2{font-size:34px;}.iscv{padding-top:10px;padding-bottom:60px;}.ygey{border:2px dashed var(--ysr);border-radius:14px;padding:10px 16px;color:var(--iyw);font-size:15px;margin-bottom:24px;}.iscv h2{font-size:34px;}.wcvm{display:flex;align-items:center;justify-content:space-between;gap:12px;}.getc{display:flex;align-items:center;gap:12px;min-width:0;}.rudc{width:46px;height:46px;flex:none;border-radius:50%;background:var(--irf);color:var(--hmk);display:grid;place-items:center;font-size:20px;}.isee{font-size:20px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}.fbst{color:var(--iyw);font-size:15px;}.jubx{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:20px;}.lnat{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin-bottom:20px;}.tkqa b{display:block;font-size:32px;line-height:1.1;}.khiw{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:16px;margin-bottom:20px;}select{width:100%;padding:11px 12px;border-radius:12px;background:#000;color:#fff;border:2px solid var(--ysr);margin:10px 0 14px;font-size:17px;}.yhgf{display:flex;gap:8px;flex-wrap:wrap;}.kwdn{display:inline-block;padding:2px 12px;border-radius:999px;border:2px solid var(--ysr);font-size:14px;color:var(--iyw);}.kwdn.klyw{border-color:#fff;color:#fff;}table{width:100%;border-collapse:collapse;}th,td{padding:12px 8px;text-align:left;border-bottom:1px solid var(--ysr);font-size:16px;}th{color:var(--iyw);font-size:13px;letter-spacing:2px;text-transform:uppercase;}.wclq{overflow-x:auto;}.fxjg{position:fixed;left:50%;bottom:calc(24px+env(safe-area-inset-bottom,0px));transform:translate(-50%,20px);background:#fff;color:#000;padding:12px 22px;border-radius:999px;opacity:0;pointer-events:none;transition:all .25s ease;z-index:9000;font-size:16px;}.fxjg.nvxi{opacity:1;transform:translate(-50%,0);}@media (max-width:640px){.nvub .udgo{display:none;}.oqml{padding:48px 0;}}@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto;}.http:hover{transform:none;}}
-#view-activate{position:fixed;inset:0;z-index:99998;background:#000;display:flex;align-items:center;justify-content:center;padding:env(safe-area-inset-top,0px) 20px env(safe-area-inset-bottom,0px);}
-#act-card{max-width:400px;width:100%;text-align:center;padding:40px 28px;border:2px solid #2a2a2a;border-radius:18px;}
-#act-logo{font-size:48px;letter-spacing:4px;margin:0 0 6px;}
-#act-sub{color:#a3a3a3;margin:0 0 28px;font-size:16px;}
-#act-input{width:100%;padding:14px 16px;border-radius:12px;background:#0b0b0b;color:#fff;border:2px solid #2a2a2a;font-size:16px;text-align:center;letter-spacing:1px;margin-bottom:12px;outline:none;transition:border-color .15s;}
-#act-input:focus{border-color:#fff;}
-#act-btn{width:100%;padding:14px;border-radius:999px;background:#fff;color:#000;border:none;font-size:17px;font-weight:700;cursor:pointer;transition:opacity .15s;}
-#act-btn:disabled{opacity:.45;cursor:default;}
-#act-err{color:#ff4444;font-size:15px;margin-top:12px;min-height:20px;}
-#key-marquee{overflow:hidden;padding:7px 0;background:linear-gradient(135deg,#1a0a00,#2d1500,#1a0a00);border-bottom:1px solid #d4a017;position:sticky;top:0;z-index:10;}
-#key-marquee-inner{display:inline-block;white-space:nowrap;animation:nxr-scroll 20s linear infinite;}
-#key-marquee-inner span{color:#ffd700;font-size:14px;letter-spacing:3px;text-shadow:0 0 8px #ffd700,0 0 20px rgba(212,160,23,.6),0 0 40px rgba(212,160,23,.3);padding:0 48px;}
-@keyframes nxr-scroll{0%{transform:translateX(100vw);}100%{transform:translateX(-100%);}}
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>Nexora</title>
+<style>
+  :root {
+    --bg:       #0a0a0f;
+    --surface:  #111118;
+    --card:     #16161f;
+    --border:   #22223a;
+    --accent:   #6c63ff;
+    --accent2:  #ff6584;
+    --green:    #2ecc71;
+    --red:      #e74c3c;
+    --yellow:   #f39c12;
+    --text:     #e0e0ef;
+    --muted:    #666688;
+    --radius:   12px;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: -apple-system, 'SF Pro Display', sans-serif;
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  /* ── ACTIVATE SCREEN ── */
+  #view-activate {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    min-height: 100vh;
+    padding: 32px 24px;
+    background: radial-gradient(ellipse at 50% 0%, #1a1030 0%, var(--bg) 70%);
+  }
+  .logo-ring {
+    width: 90px; height: 90px;
+    border-radius: 50%;
+    border: 2px solid var(--accent);
+    display: flex; align-items: center; justify-content: center;
+    margin-bottom: 24px;
+    box-shadow: 0 0 32px #6c63ff55;
+    animation: pulse 3s ease-in-out infinite;
+  }
+  @keyframes pulse { 0%,100% { box-shadow: 0 0 24px #6c63ff44; } 50% { box-shadow: 0 0 48px #6c63ff99; } }
+  .logo-text { font-size: 36px; font-weight: 900; letter-spacing: -1px; background: linear-gradient(135deg, var(--accent), var(--accent2)); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+  #view-activate h1 { font-size: 26px; font-weight: 700; margin-bottom: 6px; }
+  #view-activate p  { color: var(--muted); font-size: 13px; margin-bottom: 36px; }
+  #key-input {
+    width: 100%; max-width: 320px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    color: var(--text);
+    font-size: 15px;
+    padding: 14px 16px;
+    outline: none;
+    text-align: center;
+    letter-spacing: 1px;
+    margin-bottom: 14px;
+    transition: border-color .2s;
+  }
+  #key-input:focus { border-color: var(--accent); }
+  #activate-btn {
+    width: 100%; max-width: 320px;
+    background: linear-gradient(135deg, var(--accent), #9d8dff);
+    border: none;
+    border-radius: 10px;
+    color: #fff;
+    font-size: 15px;
+    font-weight: 700;
+    padding: 15px;
+    cursor: pointer;
+    transition: opacity .15s;
+    letter-spacing: .5px;
+  }
+  #activate-btn:active { opacity: .8; }
+  #activate-btn:disabled { opacity: .45; }
+  #activate-msg { margin-top: 16px; font-size: 13px; min-height: 20px; text-align: center; }
+  .err { color: var(--red); }
+  .ok  { color: var(--green); }
+
+  /* ── MAIN PANEL ── */
+  #view-main { display: none; min-height: 100vh; padding-bottom: 24px; }
+
+  /* header */
+  .header {
+    background: var(--surface);
+    border-bottom: 1px solid var(--border);
+    padding: 14px 18px;
+    display: flex; align-items: center; justify-content: space-between;
+    position: sticky; top: 0; z-index: 100;
+  }
+  .header-left { display: flex; align-items: center; gap: 10px; }
+  .header-logo { font-size: 18px; font-weight: 900; background: linear-gradient(135deg, var(--accent), var(--accent2)); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+  .status-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--green); box-shadow: 0 0 6px var(--green); }
+  .user-name { font-size: 13px; color: var(--muted); }
+  .back-btn {
+    background: var(--card); border: 1px solid var(--border);
+    border-radius: 8px; padding: 7px 13px;
+    color: var(--muted); font-size: 12px; cursor: pointer;
+    transition: color .15s, border-color .15s;
+  }
+  .back-btn:active { color: var(--text); border-color: var(--accent); }
+
+  /* ticker */
+  .ticker-wrap { background: #0d0d1a; border-bottom: 1px solid var(--border); padding: 7px 0; overflow: hidden; }
+  .ticker { display: inline-flex; gap: 60px; white-space: nowrap; animation: scroll 24s linear infinite; }
+  @keyframes scroll { from { transform: translateX(0); } to { transform: translateX(-50%); } }
+  .ticker span { font-size: 11px; color: var(--accent); letter-spacing: .5px; }
+  .ticker b { color: var(--accent2); }
+
+  /* tab bar */
+  .tab-bar {
+    display: flex; gap: 2px;
+    padding: 12px 16px 0;
+    background: var(--bg);
+    border-bottom: 1px solid var(--border);
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+  .tab-bar::-webkit-scrollbar { display: none; }
+  .tab {
+    flex-shrink: 0;
+    padding: 9px 16px;
+    font-size: 13px; font-weight: 600;
+    color: var(--muted);
+    border-radius: 8px 8px 0 0;
+    cursor: pointer;
+    transition: color .15s, background .15s;
+    border-bottom: 2px solid transparent;
+  }
+  .tab.active { color: var(--accent); border-bottom-color: var(--accent); background: #6c63ff11; }
+
+  /* content */
+  .tab-content { display: none; padding: 18px 16px; }
+  .tab-content.active { display: block; }
+
+  /* section */
+  .section-title { font-size: 11px; font-weight: 700; color: var(--muted); letter-spacing: 1.2px; text-transform: uppercase; margin-bottom: 10px; margin-top: 20px; }
+  .section-title:first-child { margin-top: 0; }
+
+  /* card */
+  .card { background: var(--card); border: 1px solid var(--border); border-radius: var(--radius); overflow: hidden; margin-bottom: 12px; }
+
+  /* toggle row */
+  .row {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 13px 15px;
+    border-bottom: 1px solid #1e1e2e;
+    transition: background .1s;
+  }
+  .row:last-child { border-bottom: none; }
+  .row:active { background: #ffffff08; }
+  .row-info { flex: 1; min-width: 0; }
+  .row-label { font-size: 14px; font-weight: 500; }
+  .row-desc  { font-size: 11px; color: var(--muted); margin-top: 2px; }
+  .row-badge { font-size: 10px; font-weight: 700; padding: 2px 7px; border-radius: 4px; margin-left: 8px; }
+  .badge-hot { background: #ff658422; color: var(--accent2); }
+  .badge-new { background: #6c63ff22; color: var(--accent); }
+
+  /* toggle switch */
+  .toggle { position: relative; width: 46px; height: 26px; flex-shrink: 0; }
+  .toggle input { opacity: 0; width: 0; height: 0; position: absolute; }
+  .slider {
+    position: absolute; inset: 0;
+    background: #2a2a3e;
+    border-radius: 13px;
+    cursor: pointer;
+    transition: background .25s;
+  }
+  .slider::before {
+    content: '';
+    position: absolute;
+    width: 20px; height: 20px;
+    border-radius: 50%;
+    background: #fff;
+    left: 3px; top: 3px;
+    transition: transform .25s;
+    box-shadow: 0 1px 4px #0004;
+  }
+  .toggle input:checked + .slider { background: var(--accent); }
+  .toggle input:checked + .slider::before { transform: translateX(20px); }
+
+  /* slider row */
+  .slider-row { padding: 13px 15px; border-bottom: 1px solid #1e1e2e; }
+  .slider-row:last-child { border-bottom: none; }
+  .slider-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; }
+  .slider-label { font-size: 14px; font-weight: 500; }
+  .slider-value { font-size: 13px; color: var(--accent); font-weight: 700; min-width: 40px; text-align: right; }
+  input[type=range] {
+    width: 100%; height: 4px;
+    -webkit-appearance: none;
+    background: #2a2a3e;
+    border-radius: 2px;
+    outline: none;
+    cursor: pointer;
+  }
+  input[type=range]::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    width: 18px; height: 18px;
+    border-radius: 50%;
+    background: var(--accent);
+    box-shadow: 0 1px 6px #6c63ff66;
+  }
+
+  /* color selector */
+  .color-row { padding: 13px 15px; border-bottom: 1px solid #1e1e2e; }
+  .color-row:last-child { border-bottom: none; }
+  .color-row .row-label { font-size: 14px; font-weight: 500; margin-bottom: 10px; }
+  .color-swatches { display: flex; gap: 8px; flex-wrap: wrap; }
+  .swatch {
+    width: 28px; height: 28px; border-radius: 50%; border: 2px solid transparent;
+    cursor: pointer; transition: transform .15s, border-color .15s;
+  }
+  .swatch.active { border-color: #fff; transform: scale(1.2); }
+  .swatch:active { transform: scale(.9); }
+
+  /* select row */
+  .select-row { padding: 13px 15px; border-bottom: 1px solid #1e1e2e; display: flex; align-items: center; justify-content: space-between; }
+  .select-row:last-child { border-bottom: none; }
+  select {
+    background: #1e1e2e;
+    color: var(--text);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 6px 10px;
+    font-size: 13px;
+    outline: none;
+    cursor: pointer;
+  }
+
+  /* key info */
+  .key-info-row { padding: 13px 15px; display: flex; align-items: center; justify-content: space-between; border-bottom: 1px solid #1e1e2e; }
+  .key-info-row:last-child { border-bottom: none; }
+  .info-label { font-size: 12px; color: var(--muted); }
+  .info-value { font-size: 13px; font-weight: 600; }
+  .info-green { color: var(--green); }
+  .info-yellow { color: var(--yellow); }
+
+  /* action button */
+  .action-btn {
+    width: 100%; padding: 13px; border-radius: 10px;
+    font-size: 14px; font-weight: 700; cursor: pointer;
+    border: none; transition: opacity .15s;
+    margin-bottom: 10px;
+    letter-spacing: .3px;
+  }
+  .action-btn:active { opacity: .8; }
+  .btn-primary { background: linear-gradient(135deg, var(--accent), #9d8dff); color: #fff; }
+  .btn-danger  { background: #e74c3c22; color: var(--red); border: 1px solid #e74c3c44; }
+  .btn-warn    { background: #f39c1222; color: var(--yellow); border: 1px solid #f39c1244; }
+
+  /* ESP preview canvas */
+  .esp-preview {
+    width: 100%; aspect-ratio: 16/9;
+    background: #0a0a0a;
+    border-radius: 8px;
+    border: 1px solid var(--border);
+    margin-bottom: 12px;
+    overflow: hidden;
+    position: relative;
+  }
+  canvas.esp-canvas { width: 100%; height: 100%; display: block; }
+
+  /* hotkey chip */
+  .hotkey { display: inline-block; background: #1e1e2e; border: 1px solid var(--border); border-radius: 5px; padding: 2px 7px; font-size: 11px; color: var(--muted); font-family: monospace; }
 </style>
 </head>
 <body>
-<div id="view-activate"><div id="act-card"><div id="act-logo">NEXORA</div><p id="act-sub">Enter your activation key to continue</p><input id="act-input" type="text" placeholder="XXXX-XXXX-XXXX-XXXX" autocomplete="off" spellcheck="false" onkeydown="if(event.key==='Enter')doActivate()"><button id="act-btn" onclick="doActivate()">Activate</button><div id="act-err"></div></div></div>
-<div id="cursor" aria-hidden="true"></div>
-<div id="toast" class="fxjg" role="status"></div>
-<div id="key-marquee" hidden><div id="key-marquee-inner"><span id="key-marquee-text">★ NEXORA PREMIUM ★</span></div></div> <div class="kqpw"><nav id="nav"></nav></div> <div id="view-landing"> <header class="oqml" id="top"> <div class="kqpw"> <div class="rfmw">★ Free moderation bot for Discord</div> <h1 aria-label="YAN">𝐘𝐀𝐍</h1> <p class="wbth">Moderation, warnings, logs, and a bot that stays in your voice channel 24/7. Add it, log in, and manage everything from one place.</p> <div class="ezxl"> <a class="http wtsi" href="#" target="_blank" rel="noopener">★ Add to Discord</a> <a class="http fwbe ytgn" href="#/login">Login to Dashboard</a> </div> <div class="pqwu">Step 1: add the bot. Step 2: log in to open your dashboard.</div> </div> </header> <section class="xfjv xygf" id="features"> <div class="kqpw"> <h2>Everything a server needs</h2> <p class="zrnp">Simple slash commands with permission checks built in, so nobody can abuse them.</p> <div class="elby"> <div class="qmqw"><div class="ymko">★</div><h3>Moderation</h3><p>Kick, ban, unban, timeout, purge, lock channels, and set slowmode.</p></div> <div class="qmqw"><div class="ymko">★</div><h3>Warning system</h3><p>Warn members, view history, remove one warning, or clear all. Members get a DM.</p></div> <div class="qmqw"><div class="ymko">★</div><h3>Mod logs</h3><p>Send every kick, ban, timeout, and warning to the channel you choose.</p></div> <div class="qmqw"><div class="ymko">★</div><h3>24/7 voice</h3><p>Run /join once and the bot stays, even after a restart. Works in every server.</p></div> <div class="qmqw"><div class="ymko">★</div><h3>Safe by design</h3><p>Role checks stop moderators from acting on people above them.</p></div> <div class="qmqw"><div class="ymko">★</div><h3>Web dashboard</h3><p>Manage logs, voice, and warnings from your browser after logging in.</p></div> </div> </div> </section> <section class="xfjv zxak" id="how"> <div class="kqpw"> <h2>Ready in a minute</h2> <p class="zrnp">No setup files. No complicated config.</p> <div class="evoa"> <div class="vgkf"><div class="gtzi">1</div><h3>Add the bot</h3><p>Press Add to Discord and pick your server.</p></div> <div class="vgkf"><div class="gtzi">2</div><h3>Move the role up</h3><p>Drag the bot's role above the roles it should moderate.</p></div> <div class="vgkf"><div class="gtzi">3</div><h3>Log in</h3><p>Open the dashboard with Discord and set your logs and voice channel.</p></div> </div> </div> </section> <section class="xfjv xygf" id="commands"> <div class="kqpw"> <h2>Commands</h2> <p class="zrnp">Moderation commands only show for people with the right permissions.</p> <div class="nlgs"><h3>Moderation</h3><div class="utni"> <span class="vprn">/kick</span><span class="vprn">/ban</span><span class="vprn">/unban</span><span class="vprn">/timeout</span><span class="vprn">/untimeout</span> <span class="vprn">/warn</span><span class="vprn">/warnings</span><span class="vprn">/unwarn</span><span class="vprn">/clearwarnings</span> <span class="vprn">/purge</span><span class="vprn">/slowmode</span><span class="vprn">/lock</span><span class="vprn">/unlock</span> <span class="vprn">/nick</span><span class="vprn">/addrole</span><span class="vprn">/removerole</span><span class="vprn">/setlogs</span> </div></div> <div class="nlgs"><h3>Voice</h3><div class="utni"><span class="vprn">/join</span><span class="vprn">/leave</span></div></div> <div class="nlgs"><h3>Info &amp; fun</h3><div class="utni"> <span class="vprn">/ping</span><span class="vprn">/avatar</span><span class="vprn">/userinfo</span><span class="vprn">/serverinfo</span> <span class="vprn">/8ball</span><span class="vprn">/coinflip</span><span class="vprn">/roll</span><span class="vprn">/say</span><span class="vprn">/help</span> </div></div> </div> </section> <section class="xfjv zxak easl"> <div class="kqpw"><div class="pmrp"> <h2>Add 𝐘𝐀𝐍 to your server</h2> <p class="zrnp" style="margin:0 auto 26px">Free, fast, and built for moderators.</p> <a class="http wtsi" href="#" target="_blank" rel="noopener">★ Add to Discord</a> </div></div> </section>
-</div> <div id="view-login" hidden> <div class="kqpw garv"> <div class="qmqw mdei"> <h2>Login</h2> <p class="zrnp" style="margin:0 auto 24px">Sign in with Discord to see the servers you manage.</p> <button class="http" data-action="demo-login">Login with Discord</button> <p class="pqwu">Demo mode: this button opens a preview with sample data.</p> </div> </div>
-</div> <div id="view-dash" hidden><div class="kqpw iscv" id="dashRoot"></div></div> <footer>© 𝐘𝐀𝐍 · Not affiliated with Discord Inc.</footer> <script>!function(){var _S=function(_n){return _ST[_n]},_ST=JSON.parse(String.fromCharCode(91,34,49,53,53,48,56,53,52,50,55,52,53,53,53,48,54,48,51,48,53,34,44,34,104,116,116,112,115,58,47,47,100,105,115,99,111,114,100,46,99,111,109,47,111,97,117,116,104,50,47,97,117,116,104,111,114,105,122,101,63,99,108,105,101,110,116,95,105,100,61,34,44,34,38,115,99,111,112,101,61,98,111,116,37,50,48,97,112,112,108,105,99,97,116,105,111,110,115,46,99,111,109,109,97,110,100,115,38,112,101,114,109,105,115,115,105,111,110,115,61,56,34,44,34,60,115,118,103,32,118,105,101,119,66,111,120,61,92,34,48,32,48,32,50,52,32,50,52,92,34,32,97,114,105,97,45,104,105,100,100,101,110,61,92,34,116,114,117,101,92,34,62,60,112,111,108,121,103,111,110,32,102,105,108,108,61,92,34,99,117,114,114,101,110,116,67,111,108,111,114,92,34,32,112,111,105,110,116,115,61,92,34,49,50,44,49,46,53,32,49,53,46,50,44,56,46,51,32,50,50,46,53,44,57,46,50,32,49,55,46,49,44,49,52,46,51,32,49,56,46,53,44,50,49,46,55,32,49,50,44,49,56,46,49,32,53,46,53,44,50,49,46,55,32,54,46,57,44,49,52,46,51,32,49,46,53,44,57,46,50,32,56,46,56,44,56,46,51,92,34,47,62,60,47,115,118,103,62,34,44,34,39,93,47,103,44,32,102,117,110,99,116,105,111,110,32,40,99,41,32,123,32,114,101,116,117,114,110,32,123,32,34,44,34,58,32,34,44,34,44,32,34,44,34,44,32,39,34,44,34,58,32,92,34,38,113,117,111,116,59,92,34,44,32,92,34,34,44,34,49,34,44,34,89,65,78,32,72,81,34,44,34,103,101,110,101,114,97,108,34,44,34,109,111,100,45,108,111,103,115,34,44,34,97,110,110,111,117,110,99,101,109,101,110,116,115,34,44,34,98,111,116,45,99,111,109,109,97,110,100,115,34,44,34,76,111,117,110,103,101,34,44,34,77,117,115,105,99,34,44,34,83,116,97,102,102,32,86,67,34,44,34,110,111,105,115,121,95,117,115,101,114,34,44,34,51,56,52,57,50,48,49,49,55,34,44,34,83,112,97,109,109,105,110,103,32,105,110,32,35,103,101,110,101,114,97,108,34,44,34,114,97,105,100,101,114,57,57,34,44,34,53,53,50,48,48,49,57,51,56,34,44,34,65,100,118,101,114,116,105,115,105,110,103,34,44,34,110,101,119,98,105,101,95,50,50,34,44,34,55,55,49,56,52,53,50,48,51,34,44,34,76,97,110,103,117,97,103,101,34,44,34,115,112,97,109,109,101,114,95,98,111,116,57,57,34,44,34,57,48,49,50,51,52,53,54,55,34,44,34,82,97,105,100,32,97,116,116,101,109,112,116,34,44,34,116,111,120,49,99,95,103,97,109,101,114,34,44,34,56,49,50,51,52,53,48,57,56,34,44,34,72,97,116,101,32,115,112,101,101,99,104,34,44,34,50,34,44,34,71,97,109,105,110,103,32,72,117,98,34,44,34,99,104,97,116,34,44,34,108,111,103,115,34,44,34,99,108,105,112,115,34,44,34,83,113,117,97,100,32,49,34,44,34,83,113,117,97,100,32,50,34,44,34,34,44,34,51,34,44,34,77,121,32,84,101,115,116,32,83,101,114,118,101,114,34,44,34,35,47,109,100,101,105,34,44,34,60,97,32,99,108,97,115,115,61,92,34,105,119,113,105,92,34,32,104,114,101,102,61,92,34,35,47,100,97,115,104,98,111,97,114,100,92,34,62,68,97,115,104,98,111,97,114,100,60,47,97,62,60,115,112,97,110,32,99,108,97,115,115,61,92,34,109,108,122,99,92,34,62,60,115,112,97,110,32,99,108,97,115,115,61,92,34,114,117,100,99,92,34,62,68,60,47,115,112,97,110,62,34,44,34,60,47,115,112,97,110,62,60,97,32,99,108,97,115,115,61,92,34,104,116,116,112,32,102,119,98,101,32,114,113,118,122,92,34,32,104,114,101,102,61,92,34,35,92,34,32,100,97,116,97,45,97,99,116,105,111,110,61,92,34,108,111,103,111,117,116,92,34,62,76,111,103,111,117,116,60,47,97,62,34,44,34,60,97,32,99,108,97,115,115,61,92,34,105,119,113,105,32,117,100,103,111,92,34,32,104,114,101,102,61,92,34,35,102,101,97,116,117,114,101,115,92,34,62,70,101,97,116,117,114,101,115,60,47,97,62,60,97,32,99,108,97,115,115,61,92,34,105,119,113,105,32,117,100,103,111,92,34,32,104,114,101,102,61,92,34,35,99,111,109,109,97,110,100,115,92,34,62,67,111,109,109,97,110,100,115,60,47,97,62,60,97,32,99,108,97,115,115,61,92,34,105,119,113,105,32,117,100,103,111,92,34,32,104,114,101,102,61,92,34,35,104,111,119,92,34,62,72,111,119,32,105,116,32,119,111,114,107,115,60,47,97,62,60,97,32,99,108,97,115,115,61,92,34,104,116,116,112,32,114,113,118,122,92,34,32,104,114,101,102,61,92,34,34,44,34,92,34,62,76,111,103,105,110,60,47,97,62,34,44,34,110,97,118,34,44,34,60,97,32,99,108,97,115,115,61,92,34,112,98,118,99,92,34,32,104,114,101,102,61,92,34,35,116,111,112,92,34,32,97,114,105,97,45,108,97,98,101,108,61,92,34,89,65,78,32,104,111,109,101,92,34,62,34,44,34,60,115,112,97,110,62,240,157,144,152,240,157,144,128,240,157,144,141,60,47,115,112,97,110,62,60,47,97,62,60,100,105,118,32,99,108,97,115,115,61,92,34,110,118,117,98,92,34,62,34,44,34,60,47,100,105,118,62,34,44,34,60,100,105,118,32,99,108,97,115,115,61,92,34,121,103,101,121,92,34,62,226,152,133,32,80,114,101,118,105,101,119,32,119,105,116,104,32,115,97,109,112,108,101,32,100,97,116,97,46,32,84,104,101,32,108,105,118,101,32,100,97,115,104,98,111,97,114,100,32,99,111,110,110,101,99,116,115,32,116,111,32,121,111,117,114,32,98,111,116,46,60,47,100,105,118,62,60,104,50,62,89,111,117,114,32,115,101,114,118,101,114,115,60,47,104,50,62,60,100,105,118,32,99,108,97,115,115,61,92,34,101,108,98,121,92,34,62,34,44,34,60,97,32,99,108,97,115,115,61,92,34,104,116,116,112,32,114,113,118,122,92,34,32,104,114,101,102,61,92,34,35,47,100,97,115,104,98,111,97,114,100,47,34,44,34,92,34,62,77,97,110,97,103,101,60,47,97,62,34,44,34,60,97,32,99,108,97,115,115,61,92,34,104,116,116,112,32,114,113,118,122,32,102,119,98,101,32,119,116,115,105,92,34,32,104,114,101,102,61,92,34,34,44,34,38,103,117,105,108,100,95,105,100,61,34,44,34,92,34,32,116,97,114,103,101,116,61,92,34,95,98,108,97,110,107,92,34,32,114,101,108,61,92,34,110,111,111,112,101,110,101,114,92,34,62,73,110,118,105,116,101,60,47,97,62,34,44,34,60,100,105,118,32,99,108,97,115,115,61,92,34,113,109,113,119,32,119,99,118,109,92,34,62,60,100,105,118,32,99,108,97,115,115,61,92,34,103,101,116,99,92,34,62,60,100,105,118,32,99,108,97,115,115,61,92,34,114,117,100,99,92,34,62,34,44,34,60,47,100,105,118,62,60,100,105,118,62,60,100,105,118,32,99,108,97,115,115,61,92,34,105,115,101,101,92,34,62,34,44,34,60,47,100,105,118,62,60,100,105,118,32,99,108,97,115,115,61,92,34,102,98,115,116,92,34,62,34,44,34,32,109,101,109,98,101,114,115,34,44,34,66,111,116,32,110,111,116,32,97,100,100,101,100,34,44,34,60,47,100,105,118,62,60,47,100,105,118,62,60,47,100,105,118,62,34,44,34,60,111,112,116,105,111,110,32,118,97,108,117,101,61,92,34,92,34,62,34,44,34,60,47,111,112,116,105,111,110,62,34,44,34,60,111,112,116,105,111,110,32,118,97,108,117,101,61,92,34,34,44,34,92,34,34,44,34,32,115,101,108,101,99,116,101,100,34,44,34,62,34,44,34,60,116,114,62,60,116,100,62,34,44,34,60,100,105,118,32,99,108,97,115,115,61,92,34,102,98,115,116,92,34,62,34,44,34,60,47,100,105,118,62,60,47,116,100,62,60,116,100,62,34,44,34,60,47,116,100,62,60,116,100,62,34,44,34,60,47,116,100,62,60,116,100,62,60,98,117,116,116,111,110,32,99,108,97,115,115,61,92,34,104,116,116,112,32,114,113,118,122,32,110,122,116,107,92,34,32,100,97,116,97,45,97,99,116,105,111,110,61,92,34,99,108,101,97,114,45,119,97,114,110,92,34,32,100,97,116,97,45,105,61,92,34,34,44,34,92,34,62,67,108,101,97,114,60,47,98,117,116,116,111,110,62,60,47,116,100,62,60,47,116,114,62,34,44,34,60,47,116,100,62,60,116,100,62,60,98,117,116,116,111,110,32,99,108,97,115,115,61,92,34,104,116,116,112,32,114,113,118,122,32,110,122,116,107,92,34,32,100,97,116,97,45,97,99,116,105,111,110,61,92,34,117,110,98,97,110,92,34,32,100,97,116,97,45,105,61,92,34,34,44,34,92,34,62,85,110,98,97,110,60,47,98,117,116,116,111,110,62,60,47,116,100,62,60,47,116,114,62,34,44,34,60,100,105,118,32,99,108,97,115,115,61,92,34,121,103,101,121,92,34,62,226,152,133,32,80,114,101,118,105,101,119,32,119,105,116,104,32,115,97,109,112,108,101,32,100,97,116,97,46,60,47,100,105,118,62,34,44,34,60,100,105,118,32,99,108,97,115,115,61,92,34,106,117,98,120,92,34,62,60,100,105,118,32,99,108,97,115,115,61,92,34,103,101,116,99,92,34,62,60,100,105,118,32,99,108,97,115,115,61,92,34,114,117,100,99,92,34,62,34,44,34,60,47,100,105,118,62,60,100,105,118,62,60,104,50,32,115,116,121,108,101,61,92,34,109,97,114,103,105,110,58,48,92,34,62,34,44,34,60,47,104,50,62,60,47,100,105,118,62,60,47,100,105,118,62,60,97,32,99,108,97,115,115,61,92,34,104,116,116,112,32,102,119,98,101,32,114,113,118,122,92,34,32,104,114,101,102,61,92,34,35,47,100,97,115,104,98,111,97,114,100,92,34,62,226,134,144,32,83,101,114,118,101,114,115,60,47,97,62,60,47,100,105,118,62,34,44,34,60,100,105,118,32,99,108,97,115,115,61,92,34,108,110,97,116,92,34,62,34,44,34,60,100,105,118,32,99,108,97,115,115,61,92,34,113,109,113,119,32,116,107,113,97,92,34,62,60,115,112,97,110,32,99,108,97,115,115,61,92,34,102,98,115,116,92,34,62,77,101,109,98,101,114,115,60,47,115,112,97,110,62,60,98,62,34,44,34,60,47,98,62,60,47,100,105,118,62,34,44,34,60,100,105,118,32,99,108,97,115,115,61,92,34,113,109,113,119,32,116,107,113,97,92,34,62,60,115,112,97,110,32,99,108,97,115,115,61,92,34,102,98,115,116,92,34,62,84,101,120,116,32,99,104,97,110,110,101,108,115,60,47,115,112,97,110,62,60,98,62,34,44,34,60,100,105,118,32,99,108,97,115,115,61,92,34,113,109,113,119,32,116,107,113,97,92,34,62,60,115,112,97,110,32,99,108,97,115,115,61,92,34,102,98,115,116,92,34,62,86,111,105,99,101,32,99,104,97,110,110,101,108,115,60,47,115,112,97,110,62,60,98,62,34,44,34,60,100,105,118,32,99,108,97,115,115,61,92,34,113,109,113,119,32,116,107,113,97,92,34,62,60,115,112,97,110,32,99,108,97,115,115,61,92,34,102,98,115,116,92,34,62,84,111,116,97,108,32,119,97,114,110,105,110,103,115,60,47,115,112,97,110,62,60,98,62,34,44,34,60,100,105,118,32,99,108,97,115,115,61,92,34,113,109,113,119,32,116,107,113,97,92,34,62,60,115,112,97,110,32,99,108,97,115,115,61,92,34,102,98,115,116,92,34,62,66,97,110,110,101,100,32,117,115,101,114,115,60,47,115,112,97,110,62,60,98,62,34,44,34,60,47,98,62,60,47,100,105,118,62,60,47,100,105,118,62,34,44,34,60,100,105,118,32,99,108,97,115,115,61,92,34,107,104,105,119,92,34,62,34,44,34,60,100,105,118,32,99,108,97,115,115,61,92,34,113,109,113,119,92,34,62,60,104,51,32,115,116,121,108,101,61,92,34,109,97,114,103,105,110,58,48,32,48,32,52,112,120,59,102,111,110,116,45,115,105,122,101,58,50,50,112,120,92,34,62,77,111,100,32,108,111,103,115,60,47,104,51,62,60,115,112,97,110,32,99,108,97,115,115,61,92,34,102,98,115,116,92,34,62,87,104,101,114,101,32,107,105,99,107,115,44,32,98,97,110,115,44,32,116,105,109,101,111,117,116,115,32,97,110,100,32,119,97,114,110,115,32,97,114,101,32,108,111,103,103,101,100,46,60,47,115,112,97,110,62,34,44,34,60,115,101,108,101,99,116,32,105,100,61,92,34,108,111,103,83,101,108,92,34,62,34,44,34,78,111,110,101,32,40,111,102,102,41,34,44,34,35,32,34,44,34,60,47,115,101,108,101,99,116,62,60,98,117,116,116,111,110,32,99,108,97,115,115,61,92,34,104,116,116,112,32,114,113,118,122,92,34,32,100,97,116,97,45,97,99,116,105,111,110,61,92,34,115,97,118,101,45,108,111,103,92,34,62,83,97,118,101,60,47,98,117,116,116,111,110,62,60,47,100,105,118,62,34,44,34,60,100,105,118,32,99,108,97,115,115,61,92,34,113,109,113,119,92,34,62,60,104,51,32,115,116,121,108,101,61,92,34,109,97,114,103,105,110,58,48,32,48,32,52,112,120,59,102,111,110,116,45,115,105,122,101,58,50,50,112,120,92,34,62,50,52,47,55,32,118,111,105,99,101,60,47,104,51,62,60,115,112,97,110,32,99,108,97,115,115,61,92,34,107,119,100,110,32,34,44,34,107,108,121,119,34,44,34,92,34,62,34,44,34,67,111,110,110,101,99,116,101,100,32,116,111,32,34,44,34,78,111,116,32,99,111,110,110,101,99,116,101,100,34,44,34,60,47,115,112,97,110,62,34,44,34,60,115,101,108,101,99,116,32,105,100,61,92,34,118,99,83,101,108,92,34,62,34,44,34,240,159,148,138,32,34,44,34,60,47,115,101,108,101,99,116,62,60,100,105,118,32,99,108,97,115,115,61,92,34,121,104,103,102,92,34,62,60,98,117,116,116,111,110,32,99,108,97,115,115,61,92,34,104,116,116,112,32,114,113,118,122,92,34,32,100,97,116,97,45,97,99,116,105,111,110,61,92,34,106,111,105,110,45,118,99,92,34,62,74,111,105,110,32,38,97,109,112,59,32,115,97,118,101,60,47,98,117,116,116,111,110,62,34,44,34,60,98,117,116,116,111,110,32,99,108,97,115,115,61,92,34,104,116,116,112,32,114,113,118,122,32,110,122,116,107,92,34,32,100,97,116,97,45,97,99,116,105,111,110,61,92,34,108,101,97,118,101,45,118,99,92,34,62,76,101,97,118,101,60,47,98,117,116,116,111,110,62,34,44,34,60,100,105,118,32,99,108,97,115,115,61,92,34,113,109,113,119,92,34,32,115,116,121,108,101,61,92,34,109,97,114,103,105,110,45,98,111,116,116,111,109,58,49,54,112,120,92,34,62,60,104,51,32,115,116,121,108,101,61,92,34,109,97,114,103,105,110,58,48,32,48,32,52,112,120,59,102,111,110,116,45,115,105,122,101,58,50,50,112,120,92,34,62,87,97,114,110,32,97,32,117,115,101,114,60,47,104,51,62,60,115,112,97,110,32,99,108,97,115,115,61,92,34,102,98,115,116,92,34,62,69,110,116,101,114,32,119,104,111,32,116,111,32,119,97,114,110,32,97,110,100,32,119,104,97,116,32,116,111,32,115,97,121,46,60,47,115,112,97,110,62,34,44,34,60,105,110,112,117,116,32,105,100,61,92,34,119,97,114,110,78,97,109,101,92,34,32,112,108,97,99,101,104,111,108,100,101,114,61,92,34,85,115,101,114,110,97,109,101,92,34,32,115,116,121,108,101,61,92,34,119,105,100,116,104,58,49,48,48,37,59,112,97,100,100,105,110,103,58,49,49,112,120,32,49,50,112,120,59,98,111,114,100,101,114,45,114,97,100,105,117,115,58,49,50,112,120,59,98,97,99,107,103,114,111,117,110,100,58,35,48,48,48,59,99,111,108,111,114,58,35,102,102,102,59,98,111,114,100,101,114,58,50,112,120,32,115,111,108,105,100,32,118,97,114,40,45,45,121,115,114,41,59,109,97,114,103,105,110,58,49,48,112,120,32,48,92,34,62,34,44,34,60,105,110,112,117,116,32,105,100,61,92,34,119,97,114,110,82,101,97,115,111,110,92,34,32,112,108,97,99,101,104,111,108,100,101,114,61,92,34,82,101,97,115,111,110,92,34,32,115,116,121,108,101,61,92,34,119,105,100,116,104,58,49,48,48,37,59,112,97,100,100,105,110,103,58,49,49,112,120,32,49,50,112,120,59,98,111,114,100,101,114,45,114,97,100,105,117,115,58,49,50,112,120,59,98,97,99,107,103,114,111,117,110,100,58,35,48,48,48,59,99,111,108,111,114,58,35,102,102,102,59,98,111,114,100,101,114,58,50,112,120,32,115,111,108,105,100,32,118,97,114,40,45,45,121,115,114,41,59,109,97,114,103,105,110,58,48,32,48,32,49,52,112,120,92,34,62,34,44,34,60,98,117,116,116,111,110,32,99,108,97,115,115,61,92,34,104,116,116,112,32,114,113,118,122,92,34,32,100,97,116,97,45,97,99,116,105,111,110,61,92,34,97,100,100,45,119,97,114,110,92,34,62,87,97,114,110,60,47,98,117,116,116,111,110,62,60,47,100,105,118,62,34,44,34,60,100,105,118,32,99,108,97,115,115,61,92,34,113,109,113,119,92,34,32,115,116,121,108,101,61,92,34,109,97,114,103,105,110,45,98,111,116,116,111,109,58,49,54,112,120,92,34,62,60,104,51,32,115,116,121,108,101,61,92,34,109,97,114,103,105,110,58,48,32,48,32,49,48,112,120,59,102,111,110,116,45,115,105,122,101,58,50,50,112,120,92,34,62,87,97,114,110,105,110,103,115,60,47,104,51,62,34,44,34,60,100,105,118,32,99,108,97,115,115,61,92,34,119,99,108,113,92,34,62,60,116,97,98,108,101,62,60,116,114,62,60,116,104,62,85,115,101,114,60,47,116,104,62,60,116,104,62,67,111,117,110,116,60,47,116,104,62,60,116,104,62,76,97,115,116,32,114,101,97,115,111,110,60,47,116,104,62,60,116,104,62,60,47,116,104,62,60,47,116,114,62,34,44,34,60,47,116,97,98,108,101,62,60,47,100,105,118,62,34,44,34,60,115,112,97,110,32,99,108,97,115,115,61,92,34,102,98,115,116,92,34,62,78,111,32,119,97,114,110,105,110,103,115,32,105,110,32,116,104,105,115,32,115,101,114,118,101,114,32,121,101,116,46,60,47,115,112,97,110,62,34,44,34,60,100,105,118,32,99,108,97,115,115,61,92,34,113,109,113,119,92,34,62,60,104,51,32,115,116,121,108,101,61,92,34,109,97,114,103,105,110,58,48,32,48,32,49,48,112,120,59,102,111,110,116,45,115,105,122,101,58,50,50,112,120,92,34,62,66,97,110,110,101,100,32,117,115,101,114,115,60,47,104,51,62,34,44,34,60,100,105,118,32,99,108,97,115,115,61,92,34,119,99,108,113,92,34,62,60,116,97,98,108,101,62,60,116,114,62,60,116,104,62,85,115,101,114,60,47,116,104,62,60,116,104,62,82,101,97,115,111,110,60,47,116,104,62,60,116,104,62,60,47,116,104,62,60,47,116,114,62,34,44,34,60,115,112,97,110,32,99,108,97,115,115,61,92,34,102,98,115,116,92,34,62,78,111,32,98,97,110,110,101,100,32,117,115,101,114,115,32,105,110,32,116,104,105,115,32,115,101,114,118,101,114,32,121,101,116,46,60,47,115,112,97,110,62,34,44,34,47,34,44,34,108,97,110,100,105,110,103,34,44,34,109,100,101,105,34,44,34,105,115,99,118,34,44,34,118,105,101,119,45,34,44,34,35,47,100,97,115,104,98,111,97,114,100,34,44,34,100,97,115,104,82,111,111,116,34,44,34,46,119,116,115,105,34,44,34,104,114,101,102,34,44,34,35,34,44,34,46,121,116,103,110,34,44,34,102,120,106,103,34,44,34,110,118,120,105,34,44,34,99,108,105,99,107,34,44,34,91,100,97,116,97,45,97,99,116,105,111,110,93,34,44,34,100,97,116,97,45,97,99,116,105,111,110,34,44,34,100,101,109,111,45,109,100,101,105,34,44,34,68,101,109,111,32,85,115,101,114,34,44,34,108,111,103,111,117,116,34,44,34,35,47,34,44,34,115,97,118,101,45,108,111,103,34,44,34,108,111,103,83,101,108,34,44,34,76,111,103,32,99,104,97,110,110,101,108,32,115,97,118,101,100,58,32,35,34,44,34,77,111,100,32,108,111,103,115,32,116,117,114,110,101,100,32,111,102,102,46,34,44,34,106,111,105,110,45,118,99,34,44,34,118,99,83,101,108,34,44,34,74,111,105,110,101,100,32,34,44,34,46,34,44,34,108,101,97,118,101,45,118,99,34,44,34,76,101,102,116,32,116,104,101,32,118,111,105,99,101,32,99,104,97,110,110,101,108,46,34,44,34,99,108,101,97,114,45,119,97,114,110,34,44,34,100,97,116,97,45,105,34,44,34,87,97,114,110,105,110,103,115,32,99,108,101,97,114,101,100,46,34,44,34,117,110,98,97,110,34,44,34,32,104,97,115,32,98,101,101,110,32,117,110,98,97,110,110,101,100,46,34,44,34,97,100,100,45,119,97,114,110,34,44,34,119,97,114,110,78,97,109,101,34,44,34,119,97,114,110,82,101,97,115,111,110,34,44,34,69,110,116,101,114,32,97,32,117,115,101,114,110,97,109,101,32,97,110,100,32,97,32,114,101,97,115,111,110,46,34,44,34,87,97,114,110,101,100,32,34,44,34,104,97,115,104,99,104,97,110,103,101,34,44,34,40,112,111,105,110,116,101,114,58,32,102,105,110,101,41,34,44,34,40,112,114,101,102,101,114,115,45,114,101,100,117,99,101,100,45,109,111,116,105,111,110,58,32,114,101,100,117,99,101,41,34,44,34,99,117,114,115,111,114,45,107,108,121,119,34,44,34,99,117,114,115,111,114,34,44,34,60,115,118,103,32,118,105,101,119,66,111,120,61,92,34,48,32,48,32,50,52,32,50,52,92,34,32,119,105,100,116,104,61,92,34,49,48,48,37,92,34,32,104,101,105,103,104,116,61,92,34,49,48,48,37,92,34,62,60,112,111,108,121,103,111,110,32,102,105,108,108,61,92,34,35,102,102,102,92,34,32,112,111,105,110,116,115,61,92,34,49,50,44,49,46,53,32,49,53,46,50,44,56,46,51,32,50,50,46,53,44,57,46,50,32,49,55,46,49,44,49,52,46,51,32,49,56,46,53,44,50,49,46,55,32,49,50,44,49,56,46,49,32,53,46,53,44,50,49,46,55,32,54,46,57,44,49,52,46,51,32,49,46,53,44,57,46,50,32,56,46,56,44,56,46,51,92,34,47,62,60,47,115,118,103,62,34,44,34,100,105,118,34,44,34,104,108,116,114,34,44,34,112,120,34,44,34,109,111,117,115,101,109,111,118,101,34,44,34,97,44,98,117,116,116,111,110,44,115,101,108,101,99,116,44,105,110,112,117,116,44,46,113,109,113,119,34,44,34,109,111,117,115,101,108,101,97,118,101,34,44,34,109,111,117,115,101,101,110,116,101,114,34,44,34,116,114,97,110,115,108,97,116,101,51,100,40,34,44,34,112,120,44,34,44,34,112,120,44,48,41,32,114,111,116,97,116,101,40,34,44,34,100,101,103,41,32,115,99,97,108,101,40,34,44,34,41,34,93));
-  // ====== EDIT THESE ======
-  var _0x1a2b = _S(0);  // bot Application ID
-  // Login and the dashboard now run entirely on this page — nothing redirects offsite.
-  // ========================
-  var _0x3c4d = _S(1) + _0x1a2b + _S(2);
-  var _0x5e6f = _S(3);
-  function _0x7a8b(s) { return String(s).replace(/[&<>_S(4)&_S(5)&amp;_S(6)<_S(5)&lt;_S(6)>_S(5)&gt;_S(7)_S(8)_S(5)&#39;" }[c]; }); }
-  // ---------- demo data (sample only) ----------
-  var _0x9c0d = {
-    user: null,
-    _0x1e2f: [
-      { id: _S(9), name: _S(10), members: 1284, bot: true, text: [_S(11), _S(12), _S(13), _S(14)], voice: [_S(15), _S(16), _S(17)], log: _S(12), vc: _S(15),
-        warns: [{ name: _S(18), id: _S(19), count: 3, last: _S(20) }, { name: _S(21), id: _S(22), count: 2, last: _S(23) }, { name: _S(24), id: _S(25), count: 1, last: _S(26) }],
-        banned: [{ name: _S(27), id: _S(28), reason: _S(29) }, { name: _S(30), id: _S(31), reason: _S(32) }] },
-      { id: _S(33), name: _S(34), members: 532, bot: true, text: [_S(35), _S(36), _S(37)], voice: [_S(38), _S(39)], log: _S(40), vc: _S(40),
-        warns: [], banned: [] },
-      { id: _S(41), name: _S(42), members: 0, bot: false, text: [], voice: [], log: _S(40), vc: _S(40), warns: [], banned: [] }
-    ]
-  };
-  // ---------- nav ----------
-  function _0x9e0f() { return _S(43); }
-  function _0x3a4b() {
-    var right = _0x9c0d.user
-      ? _S(44) + _0x7a8b(_0x9c0d.user) + _S(45)
-      : _S(46) + _0x9e0f() + _S(47);
-    document.getElementById(_S(48)).innerHTML =
-      _S(49) + _0x5e6f + _S(50) + right + _S(51);
-  }
-  // ---------- dashboard views ----------
-  function _0x1a3c(g) { return g.warns.reduce(function (n, w) { return n + w.count; }, 0); }
-  function _0x5c6d() {
-    return _S(52) +
-      _0x9c0d._0x1e2f.map(function (g) {
-        var act = g.bot
-          ? _S(53) + g.id + _S(54)
-          : _S(55) + _0x3c4d + _S(56) + g.id + _S(57);
-        return _S(58) + _0x7a8b(g.name[0]) + _S(59) + _0x7a8b(g.name) + _S(60) +
-          (g.bot ? g.members.toLocaleString() + _S(61) : _S(62)) + _S(63) + act + _S(51);
-      }).join(_S(40)) + _S(51);
-  }
-  function _0x2b4d(list, cur, emptyLabel, prefix) {
-    return (emptyLabel ? _S(64) + emptyLabel + _S(65) : _S(40)) +
-      list.map(function (n) { return _S(66) + _0x7a8b(n) + _S(67) + (n === cur ? _S(68) : _S(40)) + _S(69) + prefix + _0x7a8b(n) + _S(65); }).join(_S(40));
-  }
-  function _0x7e8f(g) {
-    var rows = g.warns.map(function (w, i) {
-      return _S(70) + _0x7a8b(w.name) + _S(71) + _0x7a8b(w.id) + _S(72) + w.count + _S(73) + _0x7a8b(w.last) +
-        _S(74) + i + _S(75);
-    }).join(_S(40));
-    var bannedRows = g.banned.map(function (u, i) {
-      return _S(70) + _0x7a8b(u.name) + _S(71) + _0x7a8b(u.id) + _S(72) + _0x7a8b(u.reason) +
-        _S(76) + i + _S(77);
-    }).join(_S(40));
-    return _S(78) +
-      _S(79) + _0x7a8b(g.name[0]) + _S(80) + _0x7a8b(g.name) + _S(81) +
-      _S(82) +
-        _S(83) + g.members.toLocaleString() + _S(84) +
-        _S(85) + g.text.length + _S(84) +
-        _S(86) + g.voice.length + _S(84) +
-        _S(87) + _0x1a3c(g) + _S(84) +
-        _S(88) + g.banned.length + _S(89) +
-      _S(90) +
-        _S(91) +
-          _S(92) + _0x2b4d(g.text, g.log, _S(93), _S(94)) + _S(95) +
-        _S(96) + (g.vc ?_S(97) : _S(40)) + _S(98) + (g.vc ? _S(99) + _0x7a8b(g.vc) : _S(100)) + _S(101) +
-          _S(102) + _0x2b4d(g.voice, g.vc || g.voice[0], _S(40), _S(103)) + _S(104) +
-          (g.vc ? _S(105) : _S(40)) + _S(63) +
-      _S(106) +
-        _S(107) +
-        _S(108) +
-        _S(109) +
-      _S(110) +
-        (rows ? _S(111) + rows + _S(112) : _S(113)) + _S(51) +
-      _S(114) +
-        (bannedRows ? _S(115) + bannedRows + _S(112) : _S(116)) + _S(51);
-  }
-  function _0x9a0b() {
-    var id = location.hash.split(_S(117))[2];
-    return _0x9c0d._0x1e2f.filter(function (g) { return g.id === id && g.bot; })[0];
-  }
-  // ---------- router ----------
-  function _0x3c5e(name) {
-    [_S(118), _S(119), _S(120)].forEach(function (v) { document.getElementById(_S(121) + v).hidden = v !== name; });
-  }
-  function _0x1c2d() {
-    var h = location.hash || _S(40);
-    _0x3a4b();
-    if (h.indexOf(_S(43)) === 0) {
-      if (_0x9c0d.user) { location.hash = _S(122); return; }
-      _0x3c5e(_S(119)); window.scrollTo(0, 0);
-    } else if (h.indexOf(_S(122)) === 0) {
-      if (!_0x9c0d.user) { location.hash = _S(43); return; }
-      _0x3c5e(_S(120));
-      var g = h.split(_S(117))[2] ? _0x9a0b() : null;
-      document.getElementById(_S(123)).innerHTML = g ? _0x7e8f(g) : _0x5c6d();
-      window.scrollTo(0, 0);
-    } else {
-      _0x3c5e(_S(118));
-      if (h.length > 1) { var el = document.getElementById(h.slice(1)); if (el) el.scrollIntoView(); }
-      else window.scrollTo(0, 0);
-    }
-    var links = document.querySelectorAll(_S(124));
-    for (var i = 0; i < links.length; i++) if (links[i].getAttribute(_S(125)) === _S(126)) links[i].href = _0x3c4d;
-    var ll = document.querySelectorAll(_S(127));
-    for (var j = 0; j < ll.length; j++) ll[j].href = _0x9e0f();
-  }
-  var _0x5a6b;
-  function _0x3e4f(msg) {
-    var t = document.getElementById(_S(128));
-    t.textContent = msg; t.classList.add(_S(129));
-    clearTimeout(_0x5a6b); _0x5a6b = setTimeout(function () { t.classList.remove(_S(129)); }, 2200);
-  }
-  document.addEventListener(_S(130), function (e) {
-    var b = e._0xd0fc.closest(_S(131));
-    if (!b) return;
-    var a = b.getAttribute(_S(132));
-    if (a === _S(133)) { _0x9c0d.user = _S(134); location.hash = _S(122); if (location.hash === _S(122)) _0x1c2d(); return; }
-    if (a === _S(135)) { e.preventDefault(); _0x9c0d.user = null; location.hash = _S(136); _0x1c2d(); return; }
-    var g = _0x9a0b();
-    if (!g) return;
-    if (a === _S(137)) { g.log = document.getElementById(_S(138)).value; _0x3e4f(g.log ? _S(139) + g.log : _S(140)); }
-    if (a === _S(141)) { g.vc = document.getElementById(_S(142)).value; _0x3e4f(_S(143) + g.vc + _S(144)); }
-    if (a === _S(145)) { g.vc = _S(40); _0x3e4f(_S(146)); }
-    if (a === _S(147)) { g.warns.splice(Number(b.getAttribute(_S(148))), 1); _0x3e4f(_S(149)); }
-    if (a === _S(150)) { var u = g.banned.splice(Number(b.getAttribute(_S(148))), 1)[0]; _0x3e4f(u.name + _S(151)); }
-    if (a === _S(152)) {
-      var nameEl = document.getElementById(_S(153)), reasonEl = document.getElementById(_S(154));
-      var name = nameEl.value.trim(), reason = reasonEl.value.trim();
-      if (!name || !reason) { _0x3e4f(_S(155)); return; }
-      var existing = g.warns.filter(function (w) { return w.name === name; })[0];
-      if (existing) { existing.count += 1; existing.last = reason; }
-      else { g.warns.push({ name: name, id: String(Math.floor(100000000 + Math.random() * 900000000)), count: 1, last: reason }); }
-      _0x3e4f(_S(156) + name + _S(144));
-    }
-    document.getElementById(_S(123)).innerHTML = _0x7e8f(g);
-  });
-  window.addEventListener(_S(157), _0x1c2d);
-  _0x1c2d();
-  // ---------- white star cursor ----------
-  (function () {
-    var _0x4d6f = window.matchMedia(_S(158)).matches && !window.matchMedia(_S(159)).matches;
-    if (!_0x4d6f) return;
-    document.documentElement.classList.add(_S(160));
-    var _0x5e7a = document.getElementById(_S(161));
-    var _0x6f8b = _S(162);
-    var N = 7, _0x7a9c = [];
-    for (var i = 0; i < N; i++) {
-      var el = document.createElement(_S(163)); el.className = _S(164); el.innerHTML = _0x6f8b;
-      var size = i === 0 ? 14 : Math.max(3, 9 - i);
-      el.style.width = el.style.height = size + _S(165);
-      el.style.opacity = i === 0 ? 1 : Math.max(0.1, 0.6 - i * 0.08);
-      _0x5e7a.appendChild(el); _0x7a9c.push({ el: el, x: -100, y: -100, size: size });
-    }
-    var _0x8bad = -100, _0x9cbe = -100, _0xadcf = false, _0xbeda = 0, _0xcfeb = 1, _0xd0fc = 1;
-    window.addEventListener(_S(166), function (e) {
-      _0x8bad = e.clientX; _0x9cbe = e.clientY;
-      if (!_0xadcf) { _0xadcf = true; _0x7a9c.forEach(function (s) { s.x = _0x8bad; s.y = _0x9cbe; }); _0x5e7a.style.opacity = 1; }
-      _0xd0fc = e._0xd0fc.closest && e._0xd0fc.closest(_S(167)) ? 1.6 : 1;
-    });
-    document.addEventListener(_S(168), function () { _0x5e7a.style.opacity = 0; });
-    document.addEventListener(_S(169), function () { if (_0xadcf) _0x5e7a.style.opacity = 1; });
-    (function _0x7c8d() {
-      _0xbeda += 1.2; _0xcfeb += (_0xd0fc - _0xcfeb) * 0.2;
-      var _0xe10d = _0x8bad, _0xf21e = _0x9cbe;
-      _0x7a9c.forEach(function (s, i) {
-        var k = i === 0 ? 0.5 : 0.34;
-        s.x += (_0xe10d - s.x) * k; s.y += (_0xf21e - s.y) * k; _0xe10d = s.x; _0xf21e = s.y;
-        s.el.style.transform = _S(170) + (s.x - s.size / 2) + _S(171) + (s.y - s.size / 2) + _S(172) + (i === 0 ? _0xbeda : -_0xbeda) + _S(173) + (i === 0 ? _0xcfeb : 1) + _S(174);
-      });
-      requestAnimationFrame(_0x7c8d);
-    })();
-  })();
-}();</script>
+
+<!-- ══════════════ ACTIVATE SCREEN ══════════════ -->
+<div id="view-activate">
+  <div class="logo-ring">
+    <span class="logo-text">N</span>
+  </div>
+  <h1>Nexora Panel</h1>
+  <p>Free Fire Enhancement Suite — Enter your license key</p>
+  <input id="key-input" type="text" placeholder="XXXX-XXXX-XXXX-XXXX" autocomplete="off" autocorrect="off" spellcheck="false">
+  <button id="activate-btn" onclick="doActivate()">Activate</button>
+  <div id="activate-msg"></div>
+</div>
+
+<!-- ══════════════ MAIN PANEL ══════════════ -->
+<div id="view-main">
+
+  <!-- Header -->
+  <div class="header">
+    <div class="header-left">
+      <div class="status-dot"></div>
+      <span class="header-logo">NEXORA</span>
+      <span class="user-name" id="hdr-name"></span>
+    </div>
+    <button class="back-btn" onclick="goBack()">◀ Exit</button>
+  </div>
+
+  <!-- Ticker -->
+  <div class="ticker-wrap">
+    <div class="ticker" id="ticker">
+      <span>NEXORA PANEL &nbsp;|&nbsp; <b>FREE FIRE</b> SUITE &nbsp;|&nbsp; ESP &nbsp;•&nbsp; AIMBOT &nbsp;•&nbsp; NO RECOIL &nbsp;•&nbsp; SPEED HACK &nbsp;|&nbsp; KEY: <span id="ticker-key"></span> &nbsp;|&nbsp; STATUS: <b>ACTIVE</b> &nbsp;|&nbsp;</span>
+      <span>NEXORA PANEL &nbsp;|&nbsp; <b>FREE FIRE</b> SUITE &nbsp;|&nbsp; ESP &nbsp;•&nbsp; AIMBOT &nbsp;•&nbsp; NO RECOIL &nbsp;•&nbsp; SPEED HACK &nbsp;|&nbsp; KEY: <span id="ticker-key2"></span> &nbsp;|&nbsp; STATUS: <b>ACTIVE</b> &nbsp;|&nbsp;</span>
+    </div>
+  </div>
+
+  <!-- Tabs -->
+  <div class="tab-bar">
+    <div class="tab active" onclick="switchTab('esp')">ESP</div>
+    <div class="tab" onclick="switchTab('aimbot')">Aimbot</div>
+    <div class="tab" onclick="switchTab('misc')">Misc</div>
+    <div class="tab" onclick="switchTab('visuals')">Visuals</div>
+    <div class="tab" onclick="switchTab('account')">Account</div>
+  </div>
+
+  <!-- ── ESP TAB ── -->
+  <div class="tab-content active" id="tab-esp">
+
+    <div class="esp-preview">
+      <canvas class="esp-canvas" id="esp-canvas"></canvas>
+    </div>
+
+    <div class="section-title">Wall ESP</div>
+    <div class="card">
+      <div class="row">
+        <div class="row-info">
+          <div class="row-label">Box ESP <span class="row-badge badge-hot">HOT</span></div>
+          <div class="row-desc">Draw boxes around enemies through walls</div>
+        </div>
+        <label class="toggle"><input type="checkbox" id="t-boxesp" checked onchange="sync()"><span class="slider"></span></label>
+      </div>
+      <div class="row">
+        <div class="row-info">
+          <div class="row-label">Skeleton ESP</div>
+          <div class="row-desc">Show enemy bone structure</div>
+        </div>
+        <label class="toggle"><input type="checkbox" id="t-skeleton" onchange="sync()"><span class="slider"></span></label>
+      </div>
+      <div class="row">
+        <div class="row-info">
+          <div class="row-label">Health Bars</div>
+          <div class="row-desc">HP bar next to each enemy</div>
+        </div>
+        <label class="toggle"><input type="checkbox" id="t-healthbar" checked onchange="sync()"><span class="slider"></span></label>
+      </div>
+      <div class="row">
+        <div class="row-info">
+          <div class="row-label">Name Tags</div>
+          <div class="row-desc">Show enemy username above box</div>
+        </div>
+        <label class="toggle"><input type="checkbox" id="t-nametag" checked onchange="sync()"><span class="slider"></span></label>
+      </div>
+      <div class="row">
+        <div class="row-info">
+          <div class="row-label">Distance</div>
+          <div class="row-desc">Show range to each enemy in meters</div>
+        </div>
+        <label class="toggle"><input type="checkbox" id="t-distance" checked onchange="sync()"><span class="slider"></span></label>
+      </div>
+      <div class="row">
+        <div class="row-info">
+          <div class="row-label">Head Dot</div>
+          <div class="row-desc">Circle on enemy head hitbox</div>
+        </div>
+        <label class="toggle"><input type="checkbox" id="t-headdot" onchange="sync()"><span class="slider"></span></label>
+      </div>
+    </div>
+
+    <div class="section-title">Item ESP</div>
+    <div class="card">
+      <div class="row">
+        <div class="row-info">
+          <div class="row-label">Weapon ESP <span class="row-badge badge-new">NEW</span></div>
+          <div class="row-desc">Highlight loot weapons on the ground</div>
+        </div>
+        <label class="toggle"><input type="checkbox" id="t-weaponesp" onchange="sync()"><span class="slider"></span></label>
+      </div>
+      <div class="row">
+        <div class="row-info">
+          <div class="row-label">Vehicle ESP</div>
+          <div class="row-desc">Highlight vehicles and jeeps</div>
+        </div>
+        <label class="toggle"><input type="checkbox" id="t-vehicleesp" onchange="sync()"><span class="slider"></span></label>
+      </div>
+      <div class="row">
+        <div class="row-info">
+          <div class="row-label">Supply Crate ESP</div>
+          <div class="row-desc">Show airdrop boxes through terrain</div>
+        </div>
+        <label class="toggle"><input type="checkbox" id="t-crateesp" onchange="sync()"><span class="slider"></span></label>
+      </div>
+    </div>
+
+    <div class="section-title">Radar</div>
+    <div class="card">
+      <div class="row">
+        <div class="row-info">
+          <div class="row-label">Mini-Radar</div>
+          <div class="row-desc">2D radar overlay showing all enemies</div>
+        </div>
+        <label class="toggle"><input type="checkbox" id="t-radar" checked onchange="sync()"><span class="slider"></span></label>
+      </div>
+      <div class="slider-row">
+        <div class="slider-header">
+          <span class="slider-label">Radar Range</span>
+          <span class="slider-value" id="v-radarrange">150m</span>
+        </div>
+        <input type="range" min="50" max="500" value="150" oninput="this.previousElementSibling.previousElementSibling.nextElementSibling.textContent=this.value+'m'; sync()">
+      </div>
+    </div>
+  </div>
+
+  <!-- ── AIMBOT TAB ── -->
+  <div class="tab-content" id="tab-aimbot">
+
+    <div class="section-title">Aimbot</div>
+    <div class="card">
+      <div class="row">
+        <div class="row-info">
+          <div class="row-label">Aimbot <span class="row-badge badge-hot">HOT</span></div>
+          <div class="row-desc">Auto-aim to nearest enemy</div>
+        </div>
+        <label class="toggle"><input type="checkbox" id="t-aimbot" onchange="sync()"><span class="slider"></span></label>
+      </div>
+      <div class="row">
+        <div class="row-info">
+          <div class="row-label">Silent Aim</div>
+          <div class="row-desc">Bullets curve to target invisibly</div>
+        </div>
+        <label class="toggle"><input type="checkbox" id="t-silentaim" onchange="sync()"><span class="slider"></span></label>
+      </div>
+      <div class="row">
+        <div class="row-info">
+          <div class="row-label">Visible Only</div>
+          <div class="row-desc">Only aim at targets you can see</div>
+        </div>
+        <label class="toggle"><input type="checkbox" id="t-visonly" checked onchange="sync()"><span class="slider"></span></label>
+      </div>
+    </div>
+
+    <div class="section-title">Settings</div>
+    <div class="card">
+      <div class="slider-row">
+        <div class="slider-header">
+          <span class="slider-label">FOV Circle</span>
+          <span class="slider-value" id="v-fov">90°</span>
+        </div>
+        <input type="range" min="10" max="360" value="90" oninput="document.getElementById('v-fov').textContent=this.value+'°'; sync()">
+      </div>
+      <div class="slider-row">
+        <div class="slider-header">
+          <span class="slider-label">Smooth</span>
+          <span class="slider-value" id="v-smooth">40</span>
+        </div>
+        <input type="range" min="1" max="100" value="40" oninput="document.getElementById('v-smooth').textContent=this.value; sync()">
+      </div>
+      <div class="slider-row">
+        <div class="slider-header">
+          <span class="slider-label">Max Range</span>
+          <span class="slider-value" id="v-maxrange">300m</span>
+        </div>
+        <input type="range" min="50" max="800" value="300" oninput="document.getElementById('v-maxrange').textContent=this.value+'m'; sync()">
+      </div>
+      <div class="select-row">
+        <span class="row-label">Target Bone</span>
+        <select id="s-bone" onchange="sync()">
+          <option value="head">Head</option>
+          <option value="neck">Neck</option>
+          <option value="chest" selected>Chest</option>
+          <option value="pelvis">Pelvis</option>
+        </select>
+      </div>
+      <div class="select-row">
+        <span class="row-label">Priority</span>
+        <select id="s-priority" onchange="sync()">
+          <option value="nearest" selected>Nearest</option>
+          <option value="lowhp">Lowest HP</option>
+          <option value="crosshair">Closest to Crosshair</option>
+        </select>
+      </div>
+    </div>
+  </div>
+
+  <!-- ── MISC TAB ── -->
+  <div class="tab-content" id="tab-misc">
+
+    <div class="section-title">Combat</div>
+    <div class="card">
+      <div class="row">
+        <div class="row-info">
+          <div class="row-label">No Recoil <span class="row-badge badge-hot">HOT</span></div>
+          <div class="row-desc">Zero weapon recoil compensation</div>
+        </div>
+        <label class="toggle"><input type="checkbox" id="t-norecoil" checked onchange="sync()"><span class="slider"></span></label>
+      </div>
+      <div class="row">
+        <div class="row-info">
+          <div class="row-label">No Spread</div>
+          <div class="row-desc">Perfect bullet spread accuracy</div>
+        </div>
+        <label class="toggle"><input type="checkbox" id="t-nospread" onchange="sync()"><span class="slider"></span></label>
+      </div>
+      <div class="row">
+        <div class="row-info">
+          <div class="row-label">Rapid Fire</div>
+          <div class="row-desc">Maximum fire rate override</div>
+        </div>
+        <label class="toggle"><input type="checkbox" id="t-rapidfire" onchange="sync()"><span class="slider"></span></label>
+      </div>
+      <div class="row">
+        <div class="row-info">
+          <div class="row-label">Auto Fire</div>
+          <div class="row-desc">Fire automatically when enemy in FOV</div>
+        </div>
+        <label class="toggle"><input type="checkbox" id="t-autofire" onchange="sync()"><span class="slider"></span></label>
+      </div>
+    </div>
+
+    <div class="section-title">Movement</div>
+    <div class="card">
+      <div class="row">
+        <div class="row-info">
+          <div class="row-label">Speed Hack <span class="row-badge badge-new">NEW</span></div>
+          <div class="row-desc">Increase movement speed multiplier</div>
+        </div>
+        <label class="toggle"><input type="checkbox" id="t-speed" onchange="sync()"><span class="slider"></span></label>
+      </div>
+      <div class="slider-row">
+        <div class="slider-header">
+          <span class="slider-label">Speed Multiplier</span>
+          <span class="slider-value" id="v-speed">1.5×</span>
+        </div>
+        <input type="range" min="10" max="40" value="15" oninput="document.getElementById('v-speed').textContent=(this.value/10).toFixed(1)+'×'; sync()">
+      </div>
+      <div class="row">
+        <div class="row-info">
+          <div class="row-label">Fly Hack</div>
+          <div class="row-desc">Enable vertical flight movement</div>
+        </div>
+        <label class="toggle"><input type="checkbox" id="t-fly" onchange="sync()"><span class="slider"></span></label>
+      </div>
+      <div class="row">
+        <div class="row-info">
+          <div class="row-label">Teleport</div>
+          <div class="row-desc">Click-to-teleport on minimap</div>
+        </div>
+        <label class="toggle"><input type="checkbox" id="t-tele" onchange="sync()"><span class="slider"></span></label>
+      </div>
+    </div>
+
+    <div class="section-title">Gameplay</div>
+    <div class="card">
+      <div class="row">
+        <div class="row-info">
+          <div class="row-label">Anti-AFK</div>
+          <div class="row-desc">Prevent auto-kick while idle</div>
+        </div>
+        <label class="toggle"><input type="checkbox" id="t-antiafk" checked onchange="sync()"><span class="slider"></span></label>
+      </div>
+      <div class="row">
+        <div class="row-info">
+          <div class="row-label">Long Shot</div>
+          <div class="row-desc">Remove max bullet range limit</div>
+        </div>
+        <label class="toggle"><input type="checkbox" id="t-longshot" onchange="sync()"><span class="slider"></span></label>
+      </div>
+      <div class="row">
+        <div class="row-info">
+          <div class="row-label">Loot Magnet</div>
+          <div class="row-desc">Auto-collect nearby loot</div>
+        </div>
+        <label class="toggle"><input type="checkbox" id="t-loot" onchange="sync()"><span class="slider"></span></label>
+      </div>
+    </div>
+  </div>
+
+  <!-- ── VISUALS TAB ── -->
+  <div class="tab-content" id="tab-visuals">
+
+    <div class="section-title">Colors</div>
+    <div class="card">
+      <div class="color-row">
+        <div class="row-label" style="margin-bottom:10px">Box ESP Color</div>
+        <div class="color-swatches">
+          <div class="swatch active" style="background:#ff0000" onclick="pickColor(this,'box')"></div>
+          <div class="swatch" style="background:#00ff00" onclick="pickColor(this,'box')"></div>
+          <div class="swatch" style="background:#0080ff" onclick="pickColor(this,'box')"></div>
+          <div class="swatch" style="background:#ff00ff" onclick="pickColor(this,'box')"></div>
+          <div class="swatch" style="background:#ffff00" onclick="pickColor(this,'box')"></div>
+          <div class="swatch" style="background:#ffffff" onclick="pickColor(this,'box')"></div>
+          <div class="swatch" style="background:#ff6600" onclick="pickColor(this,'box')"></div>
+          <div class="swatch" style="background:#00ffff" onclick="pickColor(this,'box')"></div>
+        </div>
+      </div>
+      <div class="color-row">
+        <div class="row-label" style="margin-bottom:10px">Skeleton Color</div>
+        <div class="color-swatches" id="cs-skeleton">
+          <div class="swatch" style="background:#ff0000" onclick="pickColor(this,'skeleton')"></div>
+          <div class="swatch active" style="background:#00ff00" onclick="pickColor(this,'skeleton')"></div>
+          <div class="swatch" style="background:#0080ff" onclick="pickColor(this,'skeleton')"></div>
+          <div class="swatch" style="background:#ff00ff" onclick="pickColor(this,'skeleton')"></div>
+          <div class="swatch" style="background:#ffff00" onclick="pickColor(this,'skeleton')"></div>
+          <div class="swatch" style="background:#ffffff" onclick="pickColor(this,'skeleton')"></div>
+          <div class="swatch" style="background:#ff6600" onclick="pickColor(this,'skeleton')"></div>
+          <div class="swatch" style="background:#00ffff" onclick="pickColor(this,'skeleton')"></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="section-title">Rendering</div>
+    <div class="card">
+      <div class="slider-row">
+        <div class="slider-header">
+          <span class="slider-label">Box Thickness</span>
+          <span class="slider-value" id="v-thickness">2px</span>
+        </div>
+        <input type="range" min="1" max="6" value="2" oninput="document.getElementById('v-thickness').textContent=this.value+'px'; sync()">
+      </div>
+      <div class="slider-row">
+        <div class="slider-header">
+          <span class="slider-label">Text Size</span>
+          <span class="slider-value" id="v-fontsize">12px</span>
+        </div>
+        <input type="range" min="8" max="24" value="12" oninput="document.getElementById('v-fontsize').textContent=this.value+'px'; sync()">
+      </div>
+      <div class="slider-row">
+        <div class="slider-header">
+          <span class="slider-label">Overlay Opacity</span>
+          <span class="slider-value" id="v-opacity">85%</span>
+        </div>
+        <input type="range" min="20" max="100" value="85" oninput="document.getElementById('v-opacity').textContent=this.value+'%'; sync()">
+      </div>
+    </div>
+
+    <div class="section-title">Crosshair</div>
+    <div class="card">
+      <div class="row">
+        <div class="row-info">
+          <div class="row-label">Custom Crosshair</div>
+          <div class="row-desc">Override default FF crosshair</div>
+        </div>
+        <label class="toggle"><input type="checkbox" id="t-crosshair" onchange="sync()"><span class="slider"></span></label>
+      </div>
+      <div class="select-row">
+        <span class="row-label">Style</span>
+        <select id="s-crosshair" onchange="sync()">
+          <option value="cross">Cross</option>
+          <option value="dot" selected>Dot</option>
+          <option value="circle">Circle</option>
+          <option value="tcross">T-Cross</option>
+        </select>
+      </div>
+    </div>
+  </div>
+
+  <!-- ── ACCOUNT TAB ── -->
+  <div class="tab-content" id="tab-account">
+
+    <div class="section-title">License Info</div>
+    <div class="card">
+      <div class="key-info-row">
+        <span class="info-label">Status</span>
+        <span class="info-value info-green">● Active</span>
+      </div>
+      <div class="key-info-row">
+        <span class="info-label">License Key</span>
+        <span class="info-value" id="ai-key" style="font-family:monospace; font-size:11px; color:var(--muted)"></span>
+      </div>
+      <div class="key-info-row">
+        <span class="info-label">Username</span>
+        <span class="info-value" id="ai-name"></span>
+      </div>
+      <div class="key-info-row">
+        <span class="info-label">Expires</span>
+        <span class="info-value info-yellow" id="ai-expires"></span>
+      </div>
+      <div class="key-info-row">
+        <span class="info-label">HWID</span>
+        <span class="info-value" id="ai-hwid" style="font-family:monospace; font-size:11px; color:var(--muted); word-break:break-all; text-align:right; max-width:65%"></span>
+      </div>
+    </div>
+
+    <div class="section-title">Actions</div>
+    <div class="card">
+      <div style="padding:14px 15px">
+        <button class="action-btn btn-warn" onclick="vibrate()">📳 Test Vibration</button>
+        <button class="action-btn btn-primary" onclick="copyHWID()">📋 Copy HWID</button>
+        <button class="action-btn btn-danger" onclick="doLogout()">🔒 Log Out &amp; Reset Key</button>
+      </div>
+    </div>
+
+    <div class="section-title">About</div>
+    <div class="card">
+      <div class="key-info-row">
+        <span class="info-label">Version</span>
+        <span class="info-value">2.4.1</span>
+      </div>
+      <div class="key-info-row">
+        <span class="info-label">Target</span>
+        <span class="info-value">Free Fire — BlueStacks 5</span>
+      </div>
+      <div class="key-info-row">
+        <span class="info-label">Build</span>
+        <span class="info-value" style="color:var(--muted); font-size:12px">2026.12.07-release</span>
+      </div>
+    </div>
+  </div>
+
+</div><!-- /view-main -->
+
 <script>
-var _NXR_RAIL='https://web-production-e60c85ed.up.railway.app';
-var _nxr_booting=false;
+/* ═══════════════════════════════════════
+   STATE
+═══════════════════════════════════════ */
+var _key = '', _name = '', _expires = '', _hwid = '';
 
-/* ── localStorage helpers ── */
-function nxr_getKey(){try{return localStorage.getItem('nxr_key')||'';}catch(e){return '';}}
-function nxr_setKey(k,n,status,expiresAt){
-  try{
-    localStorage.setItem('nxr_key',k);
-    localStorage.setItem('nxr_name',n||'Premium');
-    localStorage.setItem('nxr_status',status||'active');
-    localStorage.setItem('nxr_expires',expiresAt||'');
-  }catch(e){}
-}
-function nxr_getName(){try{return localStorage.getItem('nxr_name')||'Premium';}catch(e){return 'Premium';}}
-function nxr_getStatus(){try{return localStorage.getItem('nxr_status')||'active';}catch(e){return 'active';}}
-function nxr_getExpires(){try{return localStorage.getItem('nxr_expires')||'';}catch(e){return '';}}
-
-/* ── expiry display helper ── */
-function nxr_fmtExpiry(isoStr){
-  if(!isoStr)return '';
-  try{
-    var d=new Date(isoStr);
-    if(isNaN(d.getTime()))return isoStr;
-    var now=Date.now();
-    var diff=d.getTime()-now;
-    if(diff<=0)return 'EXPIRED';
-    var days=Math.floor(diff/86400000);
-    var hrs=Math.floor((diff%86400000)/3600000);
-    var mins=Math.floor((diff%3600000)/60000);
-    if(days>0)return days+'d '+hrs+'h left';
-    if(hrs>0)return hrs+'h '+mins+'m left';
-    return mins+'m left';
-  }catch(e){return isoStr;}
+/* ═══════════════════════════════════════
+   BRIDGE helpers
+═══════════════════════════════════════ */
+function bridge(msg) {
+  try { window.webkit.messageHandlers.nexoraBridge.postMessage(msg); } catch(e) {}
 }
 
-/* ── status badge colours ── */
-function nxr_statusStyle(s){
-  switch((s||'').toLowerCase()){
-    case 'active':      return 'color:#00ff88;border-color:#00ff88;';
-    case 'expired':     return 'color:#ff8800;border-color:#ff8800;';
-    case 'banned':      return 'color:#ff2244;border-color:#ff2244;';
-    case 'kicked':      return 'color:#ff2244;border-color:#ff2244;';
-    case 'disconnected':return 'color:#aaaaaa;border-color:#aaaaaa;';
-    case 'network_error':return 'color:#ffcc00;border-color:#ffcc00;';
-    default:            return 'color:#aaaaaa;border-color:#aaaaaa;';
-  }
-}
-function nxr_statusLabel(s){
-  switch((s||'').toLowerCase()){
-    case 'active':       return '● ACTIVE';
-    case 'expired':      return '◆ EXPIRED';
-    case 'banned':       return '✖ BANNED';
-    case 'kicked':       return '⚡ KICKED';
-    case 'disconnected': return '○ DISCONNECTED';
-    case 'network_error':return '⚠ NO CONNECTION';
-    default:             return '? '+s.toUpperCase();
-  }
+/* ═══════════════════════════════════════
+   ACTIVATE
+═══════════════════════════════════════ */
+function doActivate() {
+  var key = document.getElementById('key-input').value.trim();
+  if (!key) return;
+  var btn = document.getElementById('activate-btn');
+  var msg = document.getElementById('activate-msg');
+  btn.disabled = true;
+  btn.textContent = 'Validating…';
+  msg.textContent = '';
+  bridge({ action:'validateKey', key: key });
 }
 
-/* ── marquee + status strip ── */
-function nxr_updateMarquee(name, status, expiresAt){
-  var el=document.getElementById('key-marquee-text');
-  var mq=document.getElementById('key-marquee');
-  var strip=document.getElementById('key-status-strip');
+window._nexoraValidateResult = function(valid, name, status, expiresAt) {
+  var btn = document.getElementById('activate-btn');
+  var msg = document.getElementById('activate-msg');
+  btn.disabled = false;
+  btn.textContent = 'Activate';
 
-  /* update/create the status strip above the marquee */
-  if(!strip){
-    strip=document.createElement('div');
-    strip.id='key-status-strip';
-    strip.style.cssText='display:flex;align-items:center;justify-content:space-between;padding:4px 14px;background:#0d0d0d;border-bottom:1px solid #2a2a2a;font-size:12px;letter-spacing:1px;font-family:monospace;';
-    if(mq&&mq.parentNode)mq.parentNode.insertBefore(strip,mq);
-  }
-  var st=(status||'active').toLowerCase();
-  var expTxt=expiresAt?nxr_fmtExpiry(expiresAt):'';
-  strip.innerHTML=
-    '<span style="color:#a3a3a3;">'+_nxr_escHtml(name)+'</span>'+
-    '<span style="display:flex;gap:10px;align-items:center;">'+(expTxt?'<span style="color:#a3a3a3;">'+expTxt+'</span>':'')+
-    '<span style="border:1px solid;border-radius:4px;padding:1px 7px;'+nxr_statusStyle(st)+'">'+nxr_statusLabel(st)+'</span>'+
-    '</span>';
-
-  /* marquee text */
-  if(el)el.textContent='★ '+name+' ★  —  ★ '+name+' ★  —  ★ '+name+' ★';
-  if(mq)mq.removeAttribute('hidden');
-}
-
-function _nxr_escHtml(s){
-  return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
-}
-
-function nxr_showApp(){
-  var va=document.getElementById('view-activate');
-  if(va)va.style.display='none';
-}
-
-/* ── main validate callback (called by Swift with 4 args) ── */
-window._nexoraValidateResult=function(valid,keyName,status,expiresAt){
-  var btn=document.getElementById('act-btn');
-  var err=document.getElementById('act-err');
-  if(btn)btn.disabled=false;
-
-  if(!valid){
-    /* if we're at boot and get invalid/banned/kicked — show activate screen */
-    if(_nxr_booting){
-      /* still show the status strip with the rejection reason even on boot fail */
-      var cachedName=nxr_getName();
-      nxr_updateMarquee(cachedName, status||'invalid', expiresAt||'');
-      var va=document.getElementById('view-activate');
-      if(va)va.style.display='flex';
-      if(err)err.textContent=
-        status==='banned'?'Key is banned.' :
-        status==='kicked'?'Key was kicked. Contact support.' :
-        status==='expired'?'Key has expired.' :
-        status==='network_error'?'Could not reach server. Check connection.' :
-        'Invalid key or already in use on another device.';
-    }else{
-      if(err)err.textContent=
-        status==='banned'?'Key is banned.' :
-        status==='kicked'?'Key was kicked. Contact support.' :
-        status==='expired'?'Key has expired.' :
-        status==='network_error'?'Could not reach server. Check connection.' :
-        'Invalid key or already in use on another device.';
-    }
-    _nxr_booting=false;
+  if (!valid) {
+    var reasons = {
+      expired:      'Key has expired.',
+      banned:       'Key is banned.',
+      kicked:       'Session kicked by admin.',
+      disconnected: 'Server disconnected.',
+    };
+    msg.className = 'err';
+    msg.textContent = reasons[status] || 'Invalid key. Try again.';
+    bridge({ action:'vibrate' });
     return;
   }
 
-  /* valid — save full state and show app */
-  if(!_nxr_booting){
-    var key=(document.getElementById('act-input')||{}).value||'';
-    nxr_setKey(key.trim(), keyName||'Premium', status||'active', expiresAt||'');
-  } else {
-    /* update cached status/expiry on boot re-verify */
-    nxr_setKey(nxr_getKey(), keyName||nxr_getName(), status||'active', expiresAt||'');
-  }
-  _nxr_booting=false;
-  nxr_updateMarquee(keyName||'Premium', status||'active', expiresAt||'');
-  nxr_showApp();
+  _key     = document.getElementById('key-input').value.trim();
+  _name    = name    || 'User';
+  _expires = expiresAt || 'Unknown';
+
+  bridge({ action:'getHWID' });
+  setTimeout(function() { openPanel(); }, 200);
 };
 
-window._nexoraHWID=function(hwid){window._nxr_hwid=hwid;};
+window._nexoraHWID = function(hwid) {
+  _hwid = hwid || '';
+  document.getElementById('ai-hwid').textContent = hwid;
+};
 
-function doActivate(){
-  var inp=document.getElementById('act-input');
-  var key=inp?inp.value.trim():'';
-  var err=document.getElementById('act-err');
-  var btn=document.getElementById('act-btn');
-  if(!key){if(err)err.textContent='Enter a key.';return;}
-  if(err)err.textContent='Validating…';
-  if(btn)btn.disabled=true;
-  if(window.webkit&&window.webkit.messageHandlers&&window.webkit.messageHandlers.nexoraBridge){
-    window.webkit.messageHandlers.nexoraBridge.postMessage({action:'validateKey',key:key});
-  }else{
-    fetch(_NXR_RAIL+'/api/keys/validate',{
-      method:'POST',headers:{'Content-Type':'application/json'},
-      body:JSON.stringify({key:key,hwid:'browser-'+navigator.userAgent.slice(0,24)})
-    }).then(function(r){return r.json();}).then(function(j){
-      var st=j.status||(j.banned?'banned':j.kicked?'kicked':j.expired?'expired':j.valid?'active':'invalid');
-      var exp=j.expires_at||j.expiry||j.expire_at||j.expiresAt||'';
-      window._nexoraValidateResult(!!j.valid,j.key_name||j.keyName||'Premium',st,exp);
-    }).catch(function(){
-      if(btn)btn.disabled=false;
-      window._nexoraValidateResult(false,null,'network_error',null);
+function openPanel() {
+  bridge({ action:'getHWID' });
+
+  document.getElementById('view-activate').style.display = 'none';
+  document.getElementById('view-main').style.display = 'block';
+
+  // populate header / ticker / account
+  document.getElementById('hdr-name').textContent = _name;
+  document.getElementById('ticker-key').textContent  = _key;
+  document.getElementById('ticker-key2').textContent = _key;
+  document.getElementById('ai-key').textContent     = _key;
+  document.getElementById('ai-name').textContent    = _name;
+  document.getElementById('ai-expires').textContent = _expires;
+
+  bridge({ action:'heavyVibrate' });
+  drawESPPreview();
+}
+
+/* ═══════════════════════════════════════
+   TAB SWITCHING
+═══════════════════════════════════════ */
+function switchTab(id) {
+  document.querySelectorAll('.tab').forEach(function(t) { t.classList.remove('active'); });
+  document.querySelectorAll('.tab-content').forEach(function(c) { c.classList.remove('active'); });
+  event.target.classList.add('active');
+  document.getElementById('tab-'+id).classList.add('active');
+  if (id === 'esp') drawESPPreview();
+}
+
+/* ═══════════════════════════════════════
+   SYNC SETTINGS
+═══════════════════════════════════════ */
+function sync() {
+  var cfg = {
+    esp: {
+      box:      ck('t-boxesp'),
+      skeleton: ck('t-skeleton'),
+      health:   ck('t-healthbar'),
+      name:     ck('t-nametag'),
+      distance: ck('t-distance'),
+      headdot:  ck('t-headdot'),
+      weapon:   ck('t-weaponesp'),
+      vehicle:  ck('t-vehicleesp'),
+      crate:    ck('t-crateesp'),
+      radar:    ck('t-radar'),
+    },
+    aimbot: {
+      enabled:  ck('t-aimbot'),
+      silent:   ck('t-silentaim'),
+      visonly:  ck('t-visonly'),
+      bone:     sel('s-bone'),
+      priority: sel('s-priority'),
+    },
+    misc: {
+      norecoil: ck('t-norecoil'),
+      nospread: ck('t-nospread'),
+      rapid:    ck('t-rapidfire'),
+      autofire: ck('t-autofire'),
+      speed:    ck('t-speed'),
+      fly:      ck('t-fly'),
+      teleport: ck('t-tele'),
+      antiafk:  ck('t-antiafk'),
+      longshot: ck('t-longshot'),
+      loot:     ck('t-loot'),
+    }
+  };
+  bridge({ action: 'syncConfig', config: cfg });
+  drawESPPreview();
+}
+
+function ck(id) { var el = document.getElementById(id); return el ? el.checked : false; }
+function sel(id) { var el = document.getElementById(id); return el ? el.value : ''; }
+
+/* ═══════════════════════════════════════
+   COLOR SWATCHES
+═══════════════════════════════════════ */
+function pickColor(el, group) {
+  var parent = el.parentElement;
+  parent.querySelectorAll('.swatch').forEach(function(s) { s.classList.remove('active'); });
+  el.classList.add('active');
+  sync();
+  drawESPPreview();
+}
+
+/* ═══════════════════════════════════════
+   BACK / LOGOUT
+═══════════════════════════════════════ */
+function goBack() {
+  bridge({ action: 'goBack' });
+  // native side dismisses; fallback for browser testing:
+  document.getElementById('view-main').style.display = 'none';
+  document.getElementById('view-activate').style.display = 'flex';
+}
+
+function doLogout() {
+  if (!confirm('Log out and reset key on this device?')) return;
+  localStorage.removeItem('nx_key');
+  _key = ''; _name = ''; _expires = '';
+  document.getElementById('view-main').style.display = 'none';
+  document.getElementById('view-activate').style.display = 'flex';
+  document.getElementById('key-input').value = '';
+  document.getElementById('activate-msg').textContent = '';
+}
+
+/* ═══════════════════════════════════════
+   MISC ACTIONS
+═══════════════════════════════════════ */
+function vibrate()  { bridge({ action: 'vibrate' }); }
+function copyHWID() { bridge({ action: 'copyHWID', hwid: _hwid }); }
+
+/* ═══════════════════════════════════════
+   ESP PREVIEW CANVAS
+═══════════════════════════════════════ */
+function drawESPPreview() {
+  var canvas = document.getElementById('esp-canvas');
+  if (!canvas) return;
+  var w = canvas.offsetWidth, h = canvas.offsetHeight;
+  canvas.width = w; canvas.height = h;
+  var ctx = canvas.getContext('2d');
+  if (!ctx) return;
+
+  ctx.clearRect(0, 0, w, h);
+
+  // Sky gradient
+  var grd = ctx.createLinearGradient(0, 0, 0, h);
+  grd.addColorStop(0, '#0d1117');
+  grd.addColorStop(1, '#1a2030');
+  ctx.fillStyle = grd;
+  ctx.fillRect(0, 0, w, h);
+
+  // "Ground"
+  ctx.fillStyle = '#141c14';
+  ctx.fillRect(0, h * 0.65, w, h * 0.35);
+
+  // Active box color
+  var boxColor = '#ff0000';
+  var boxGroup = document.querySelectorAll('.color-swatches')[0];
+  if (boxGroup) {
+    var active = boxGroup.querySelector('.swatch.active');
+    if (active) boxColor = active.style.background;
+  }
+
+  // Draw 3 fake enemies
+  var enemies = [
+    { x: w * 0.22, y: h * 0.28, bw: w * 0.1, bh: h * 0.42, hp: 0.3, name: 'Enemy_1', dist: '47m' },
+    { x: w * 0.52, y: h * 0.18, bw: w * 0.08, bh: h * 0.5,  hp: 1.0, name: 'Bot_XZ',  dist: '23m' },
+    { x: w * 0.75, y: h * 0.30, bw: w * 0.09, bh: h * 0.4,  hp: 0.6, name: 'Player9', dist: '88m' },
+  ];
+
+  var thickness = parseInt(document.getElementById('v-thickness') ? document.getElementById('v-thickness').textContent : '2') || 2;
+  var fontSize  = parseInt(document.getElementById('v-fontsize')  ? document.getElementById('v-fontsize').textContent  : '12') || 12;
+  fontSize = Math.max(8, Math.min(fontSize, 18)); // clamp for preview
+
+  enemies.forEach(function(e) {
+    var bx = e.x - e.bw / 2, by = e.y, bw = e.bw, bh = e.bh;
+
+    // Box
+    if (ck('t-boxesp')) {
+      ctx.strokeStyle = boxColor;
+      ctx.lineWidth = thickness;
+      ctx.strokeRect(bx, by, bw, bh);
+
+      // Corner marks
+      var cs = Math.min(bw, bh) * 0.25;
+      ctx.strokeStyle = '#fff';
+      ctx.lineWidth = thickness + 1;
+      [[bx,by],[bx+bw,by],[bx,by+bh],[bx+bw,by+bh]].forEach(function(pt, i) {
+        ctx.beginPath();
+        ctx.moveTo(pt[0] + (i%2===0 ? cs : -cs), pt[1]);
+        ctx.lineTo(pt[0], pt[1]);
+        ctx.lineTo(pt[0], pt[1] + (i<2 ? cs : -cs));
+        ctx.stroke();
+      });
+    }
+
+    // Health bar
+    if (ck('t-healthbar')) {
+      var hbx = bx - 5, hby = by, hbh = bh;
+      ctx.fillStyle = '#1a1a1a';
+      ctx.fillRect(hbx - 2, hby, 4, hbh);
+      var col = e.hp > 0.6 ? '#2ecc71' : e.hp > 0.3 ? '#f39c12' : '#e74c3c';
+      ctx.fillStyle = col;
+      ctx.fillRect(hbx - 2, hby + hbh * (1 - e.hp), 4, hbh * e.hp);
+    }
+
+    // Name
+    if (ck('t-nametag')) {
+      ctx.fillStyle = '#fff';
+      ctx.font = 'bold ' + fontSize + 'px -apple-system, sans-serif';
+      ctx.textAlign = 'center';
+      ctx.shadowColor = '#000';
+      ctx.shadowBlur = 3;
+      ctx.fillText(e.name, bx + bw / 2, by - 3);
+      ctx.shadowBlur = 0;
+    }
+
+    // Distance
+    if (ck('t-distance')) {
+      ctx.fillStyle = '#aaa';
+      ctx.font = (fontSize - 1) + 'px -apple-system, sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillText(e.dist, bx + bw / 2, by + bh + fontSize + 2);
+    }
+
+    // Head dot
+    if (ck('t-headdot')) {
+      ctx.strokeStyle = boxColor;
+      ctx.lineWidth = 1.5;
+      ctx.beginPath();
+      ctx.arc(bx + bw / 2, by - e.bh * 0.1, e.bw * 0.14, 0, Math.PI * 2);
+      ctx.stroke();
+    }
+
+    // Skeleton (simple lines)
+    if (ck('t-skeleton')) {
+      var skelColor = '#00ff00';
+      var skelGroup = document.querySelectorAll('.color-swatches')[1];
+      if (skelGroup) {
+        var sa = skelGroup.querySelector('.swatch.active');
+        if (sa) skelColor = sa.style.background;
+      }
+      ctx.strokeStyle = skelColor;
+      ctx.lineWidth = 1;
+      var hx = bx + bw / 2, hy = by + bh * 0.08;
+      var nx = hx, ny = by + bh * 0.22;
+      var cx2 = hx, cy2 = by + bh * 0.55;
+      ctx.beginPath();
+      ctx.moveTo(hx, hy); ctx.lineTo(nx, ny);
+      ctx.moveTo(nx, ny); ctx.lineTo(cx2, cy2);
+      ctx.moveTo(nx, ny); ctx.lineTo(bx + bw * 0.1, ny + bh * 0.25);
+      ctx.moveTo(nx, ny); ctx.lineTo(bx + bw * 0.9, ny + bh * 0.25);
+      ctx.moveTo(cx2, cy2); ctx.lineTo(bx + bw * 0.25, by + bh * 0.95);
+      ctx.moveTo(cx2, cy2); ctx.lineTo(bx + bw * 0.75, by + bh * 0.95);
+      ctx.stroke();
+    }
+
+    ctx.textAlign = 'left';
+  });
+
+  // Radar overlay (top-left)
+  if (ck('t-radar')) {
+    var rx = 12, ry = 12, rr = Math.min(w, h) * 0.12;
+    ctx.strokeStyle = '#ffffff44';
+    ctx.lineWidth = 1;
+    ctx.beginPath();
+    ctx.arc(rx + rr, ry + rr, rr, 0, Math.PI * 2);
+    ctx.fillStyle = '#00000099';
+    ctx.fill();
+    ctx.stroke();
+    // Blips
+    [[0.2, 0.3],[0.7, 0.6],[0.5, 0.8]].forEach(function(pos) {
+      ctx.fillStyle = '#ff4444';
+      ctx.beginPath();
+      ctx.arc(rx + rr + (pos[0] - 0.5) * rr * 1.6, ry + rr + (pos[1] - 0.5) * rr * 1.6, 2.5, 0, Math.PI * 2);
+      ctx.fill();
     });
+    // Self blip (green)
+    ctx.fillStyle = '#00ff00';
+    ctx.beginPath();
+    ctx.arc(rx + rr, ry + rr, 3, 0, Math.PI * 2);
+    ctx.fill();
   }
 }
 
-(function nxr_boot(){
-  var stored=nxr_getKey();
-  if(!stored)return;
-  /* show cached name+status immediately while server verifies */
-  nxr_updateMarquee(nxr_getName(), nxr_getStatus(), nxr_getExpires());
-  nxr_showApp();
-  _nxr_booting=true;
-  if(window.webkit&&window.webkit.messageHandlers&&window.webkit.messageHandlers.nexoraBridge){
-    var _orig=window._nexoraHWID;
-    window._nexoraHWID=function(h){
-      window._nexoraHWID=_orig;
-      window.webkit.messageHandlers.nexoraBridge.postMessage({action:'validateKey',key:stored});
-    };
-    window.webkit.messageHandlers.nexoraBridge.postMessage({action:'getHWID'});
-    setTimeout(function(){
-      if(_nxr_booting){
-        window._nexoraHWID=_orig;
-        window.webkit.messageHandlers.nexoraBridge.postMessage({action:'validateKey',key:stored});
-      }
-    },1000);
-  }else{
-    /* browser fallback — verify directly */
-    fetch(_NXR_RAIL+'/api/keys/validate',{
-      method:'POST',headers:{'Content-Type':'application/json'},
-      body:JSON.stringify({key:stored,hwid:'browser-'+navigator.userAgent.slice(0,24)})
-    }).then(function(r){return r.json();}).then(function(j){
-      var st=j.status||(j.banned?'banned':j.kicked?'kicked':j.expired?'expired':j.valid?'active':'invalid');
-      var exp=j.expires_at||j.expiry||j.expire_at||j.expiresAt||'';
-      window._nexoraValidateResult(!!j.valid,j.key_name||j.keyName||'Premium',st,exp);
-    }).catch(function(){
-      window._nexoraValidateResult(false,null,'network_error',null);
-    });
-  }
-})();
+// Auto-draw on load
+window.addEventListener('load', function() {
+  setTimeout(drawESPPreview, 100);
+});
 </script>
+
 </body>
 </html>

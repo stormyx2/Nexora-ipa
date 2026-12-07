@@ -11,6 +11,8 @@
 		A1000002 /* ViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = A2000002 /* ViewController.swift */; };
 		A1000003 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = A2000003 /* Assets.xcassets */; };
 		A1000005 /* www in Resources */ = {isa = PBXBuildFile; fileRef = A2000005 /* www */; };
+		A1000007 /* CompassViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = A2000007 /* CompassViewController.swift */; };
+		A1000008 /* CoreLocation.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = A2000008 /* CoreLocation.framework */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
@@ -20,6 +22,8 @@
 		A2000003 /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
 		A2000005 /* www */ = {isa = PBXFileReference; lastKnownFileType = folder; path = www; sourceTree = "<group>"; };
 		A2000006 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
+		A2000007 /* CompassViewController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CompassViewController.swift; sourceTree = "<group>"; };
+		A2000008 /* CoreLocation.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = CoreLocation.framework; path = System/Library/Frameworks/CoreLocation.framework; sourceTree = SDKROOT; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -27,6 +31,7 @@
 			isa = PBXFrameworksBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				A1000008 /* CoreLocation.framework in Frameworks */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -38,7 +43,16 @@
 			children = (
 				A4000001 /* NexoraPanel */,
 				A4000002 /* Products */,
+				A4000003 /* Frameworks */,
 			);
+			sourceTree = "<group>";
+		};
+		A4000003 /* Frameworks */ = {
+			isa = PBXGroup;
+			children = (
+				A2000008 /* CoreLocation.framework */,
+			);
+			name = Frameworks;
 			sourceTree = "<group>";
 		};
 		A4000001 /* NexoraPanel */ = {
@@ -46,6 +60,7 @@
 			children = (
 				A2000001 /* AppDelegate.swift */,
 				A2000002 /* ViewController.swift */,
+				A2000007 /* CompassViewController.swift */,
 				A2000003 /* Assets.xcassets */,
 				A2000005 /* www */,
 				A2000006 /* Info.plist */,
@@ -133,6 +148,7 @@
 			files = (
 				A1000001 /* AppDelegate.swift in Sources */,
 				A1000002 /* ViewController.swift in Sources */,
+				A1000007 /* CompassViewController.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
