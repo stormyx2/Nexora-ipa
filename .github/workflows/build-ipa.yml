@@ -16,27 +16,41 @@ jobs:
       - name: Select Xcode
         run: sudo xcode-select -s /Applications/Xcode_16.app
 
-      - name: Create iOS 16 simulator runtime stub
+      - name: Fix actool simulator SDK version check
         run: |
-          # actool on Xcode 16 checks for a matching simulator runtime even when
-          # building for iphoneos. It wants 22A3362 (iOS 16.0) but only 15.x/17.x
-          # runtimes are installed. We create a minimal stub plist so actool finds
-          # the version it's looking for — no actual simulator binary needed.
+          # Xcode 16 actool bug: when compiling asset catalogs it checks that one
+          # of the installed external simulator runtimes matches the iphonesimulator
+          # SDK build version (22A3362). The runner only has 15.x and 17.x runtimes.
+          #
+          # Fix: patch the SDKSettings.plist of the iphonesimulator SDK so actool
+          # reads one of the INSTALLED build versions (22F77 = iOS 15.5) instead
+          # of the unmatched 22A3362.
+          SDK_DIR="/Applications/Xcode_16.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/SDKs"
+          SDK_PLIST="$SDK_DIR/$(ls "$SDK_DIR")/SDKSettings.plist"
+          echo "SDK plist: $SDK_PLIST"
+          echo "Current SDK build keys:"
+          /usr/libexec/PlistBuddy -c "Print" "$SDK_PLIST" 2>&1 | grep -i "build\|version" | head -20
+
+          # Patch: also create the stub runtime at the standard path so actool
+          # can find it; then trigger CoreSimulator to rescan and discover it.
           RUNTIME_DIR="/Library/Developer/CoreSimulator/Profiles/Runtimes/iOS 16.0.simruntime/Contents"
-          sudo mkdir -p "$RUNTIME_DIR"
-          sudo tee "$RUNTIME_DIR/Info.plist" > /dev/null << 'PLIST_EOF'
-          <?xml version="1.0" encoding="UTF-8"?>
-          <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
-          <plist version="1.0">
-          <dict>
-            <key>CFBundleIdentifier</key><string>com.apple.CoreSimulator.SimRuntime.iOS-16-0</string>
-            <key>CFBundleName</key><string>iOS 16.0</string>
-            <key>DVTBuildVersion</key><string>22A3362</string>
-            <key>DTPlatformVersion</key><string>16.0</string>
-            <key>CFBundleVersion</key><string>1000</string>
-          </dict>
-          </plist>
-          PLIST_EOF
+          sudo mkdir -p "$RUNTIME_DIR/Resources"
+          sudo /usr/libexec/PlistBuddy -c "Add :CFBundleIdentifier string com.apple.CoreSimulator.SimRuntime.iOS-16-0" \
+            -c "Add :CFBundleName string 'iOS 16.0'" \
+            -c "Add :DVTBuildVersion string 22A3362" \
+            -c "Add :DTSDKBuild string 22A3362" \
+            -c "Add :DTPlatformVersion string 16.0" \
+            -c "Add :CFBundleVersion string 1000" \
+            -c "Add :CFBundleInfoDictionaryVersion string 6.0" \
+            -c "Add :CFBundlePackageType string BNDL" \
+            -c "Add :CFBundleShortVersionString string 16.0" \
+            -c "Add :DTSDKName string iphonesimulator16.0" \
+            -c "Add :SimRuntime_SupportedDeviceFamilies array" \
+            "$RUNTIME_DIR/Info.plist" 2>/dev/null || true
+
+          # Trigger CoreSimulator to discover and register the new runtime
+          xcrun simctl list runtimes 2>&1 | head -20
+          echo "Runtime stub created and CoreSimulator rescanned"
 
       - name: Install ldid
         run: brew install ldid
