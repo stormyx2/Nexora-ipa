@@ -13,6 +13,7 @@
 		A1000005 /* www in Resources */ = {isa = PBXBuildFile; fileRef = A2000005 /* www */; };
 		A1000007 /* CompassViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = A2000007 /* CompassViewController.swift */; };
 		A1000008 /* CoreLocation.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = A2000008 /* CoreLocation.framework */; };
+		A1000009 /* ChamsEngine.swift in Sources */ = {isa = PBXBuildFile; fileRef = A2000009 /* ChamsEngine.swift */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
@@ -24,6 +25,7 @@
 		A2000006 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
 		A2000007 /* CompassViewController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CompassViewController.swift; sourceTree = "<group>"; };
 		A2000008 /* CoreLocation.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = CoreLocation.framework; path = System/Library/Frameworks/CoreLocation.framework; sourceTree = SDKROOT; };
+		A2000009 /* ChamsEngine.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ChamsEngine.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -61,6 +63,7 @@
 				A2000001 /* AppDelegate.swift */,
 				A2000002 /* ViewController.swift */,
 				A2000007 /* CompassViewController.swift */,
+				A2000009 /* ChamsEngine.swift */,
 				A2000003 /* Assets.xcassets */,
 				A2000005 /* www */,
 				A2000006 /* Info.plist */,
@@ -149,6 +152,7 @@
 				A1000001 /* AppDelegate.swift in Sources */,
 				A1000002 /* ViewController.swift in Sources */,
 				A1000007 /* CompassViewController.swift in Sources */,
+				A1000009 /* ChamsEngine.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
