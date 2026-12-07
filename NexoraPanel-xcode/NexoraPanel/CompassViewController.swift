@@ -7,8 +7,12 @@ final class CompassViewController: UIViewController, CLLocationManagerDelegate {
 
     // MARK: – Constants
     private let unlockHeading: Double = 50          // degrees
-    private let unlockTolerance: Double = 8         // ± degrees
-    private let unlockHoldDuration: TimeInterval = 1.5
+    private let unlockTolerance: Double = 15        // ± degrees (wider zone)
+    private let unlockHoldDuration: TimeInterval = 1.0  // faster unlock
+
+    // Triple-tap state
+    private var tapCount = 0
+    private var tapTimer: Timer?
 
     // MARK: – State
     private let lm = CLLocationManager()
@@ -92,12 +96,33 @@ final class CompassViewController: UIViewController, CLLocationManagerDelegate {
 
         // "Compass" title at top
         let title = UILabel()
-        title.text = "Compass"
-        title.textColor = UIColor(white: 0.65, alpha: 1)
-        title.font = .systemFont(ofSize: 17, weight: .regular)
+        let compassAttrs: [NSAttributedString.Key: Any] = [
+            .font: UIFont.systemFont(ofSize: 13, weight: .medium),
+            .foregroundColor: UIColor(white: 0.6, alpha: 1),
+            .kern: 4.0
+        ]
+        title.attributedText = NSAttributedString(string: "COMPASS", attributes: compassAttrs)
         title.textAlignment = .center
         title.frame = CGRect(x: 0, y: 60, width: view.bounds.width, height: 24)
         view.addSubview(title)
+
+        // Triple-tap gesture recognizer (easy unlock for clients)
+        let tap = UITapGestureRecognizer(target: self, action: #selector(handleTap))
+        view.addGestureRecognizer(tap)
+    }
+
+    @objc private func handleTap() {
+        guard !unlocked else { return }
+        tapTimer?.invalidate()
+        tapCount += 1
+        if tapCount >= 3 {
+            tapCount = 0
+            triggerUnlock()
+            return
+        }
+        tapTimer = Timer.scheduledTimer(withTimeInterval: 0.6, repeats: false) { [weak self] _ in
+            self?.tapCount = 0
+        }
     }
 
     // MARK: – Location
@@ -213,14 +238,14 @@ final class CompassRingView: UIView {
         let r = min(rect.width, rect.height) / 2 - 4
 
         // Outer ring
-        ctx.setStrokeColor(UIColor(white: 0.2, alpha: 1).cgColor)
-        ctx.setLineWidth(1)
+        ctx.setStrokeColor(UIColor(white: 0.55, alpha: 1).cgColor)
+        ctx.setLineWidth(1.5)
         ctx.addArc(center: CGPoint(x: cx, y: cy), radius: r,
                    startAngle: 0, endAngle: .pi * 2, clockwise: false)
         ctx.strokePath()
 
         // Inner ring
-        ctx.setStrokeColor(UIColor(white: 0.12, alpha: 1).cgColor)
+        ctx.setStrokeColor(UIColor(white: 0.25, alpha: 1).cgColor)
         ctx.addArc(center: CGPoint(x: cx, y: cy), radius: r * 0.6,
                    startAngle: 0, endAngle: .pi * 2, clockwise: false)
         ctx.strokePath()
@@ -231,11 +256,11 @@ final class CompassRingView: UIView {
             let isMajor = i % 9 == 0   // every 45°
             let isMed   = i % 3 == 0   // every 15°
             let inR = isMajor ? r * 0.72 : (isMed ? r * 0.80 : r * 0.86)
-            let outR = r * 0.96
-            let lw: CGFloat = isMajor ? 2.0 : (isMed ? 1.2 : 0.6)
-            let col = isMajor ? UIColor(white: 0.9, alpha: 1) :
-                      isMed   ? UIColor(white: 0.55, alpha: 1) :
-                                 UIColor(white: 0.3, alpha: 1)
+            let outR = r * 0.97
+            let lw: CGFloat = isMajor ? 2.5 : (isMed ? 1.5 : 0.8)
+            let col = isMajor ? UIColor(white: 1.0, alpha: 1) :
+                      isMed   ? UIColor(white: 0.70, alpha: 1) :
+                                 UIColor(white: 0.40, alpha: 1)
             ctx.setStrokeColor(col.cgColor)
             ctx.setLineWidth(lw)
             ctx.move(to: CGPoint(x: cx + inR * cos(angle), y: cy + inR * sin(angle)))
