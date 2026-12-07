@@ -66,9 +66,11 @@ jobs:
           # platform destination which isn't available on this runner.
           # 'build' works with just -sdk iphoneos and produces a full .app bundle.
           BUILD_DIR="$(pwd)/build/Release-iphoneos"
+          # -target bypasses the destination resolver that -scheme triggers;
+          # -sdk iphoneos is sufficient to select the ARM device build path.
           xcodebuild build \
             -project NexoraPanel-xcode/NexoraPanel.xcodeproj \
-            -scheme NexoraPanel \
+            -target NexoraPanel \
             -configuration Release \
             -sdk iphoneos \
             ONLY_ACTIVE_ARCH=NO \
