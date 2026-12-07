@@ -1,14 +1,21 @@
 import UIKit
 import CoreLocation
 
-/// Functional compass display. Triple-tap anywhere to unlock the Nexora panel.
+/// Compass display. Hold heading near 50° for ~2 seconds to unlock the Nexora panel.
+/// Triple-tap also works as a backup unlock method.
 final class CompassViewController: UIViewController, CLLocationManagerDelegate {
 
-    // MARK: – Tap-unlock state
+    // MARK: – Hold-at-50 unlock state
+    /// Number of consecutive valid readings inside the 50° ± 15° window needed to unlock.
+    /// CLLocationManager fires heading at ~10 Hz → 20 samples ≈ 2.0 seconds.
+    private let holdSamplesRequired = 20
+    private var holdSampleCount = 0
+
+    // MARK: – Triple-tap backup unlock
     private var tapCount = 0
     private var tapTimer: Timer?
 
-    // MARK: – State
+    // MARK: – Shared state
     private let lm = CLLocationManager()
     private var unlocked = false
 
@@ -18,6 +25,8 @@ final class CompassViewController: UIViewController, CLLocationManagerDelegate {
     private var cardinalLabel: UILabel!
     private var northLabel: UILabel!
     private var glowRing: UIView!
+
+    // MARK: – Lifecycle
 
     override func viewDidLoad() {
         super.viewDidLoad()
@@ -32,7 +41,6 @@ final class CompassViewController: UIViewController, CLLocationManagerDelegate {
     // MARK: – Build UI
 
     private func buildUI() {
-        // Background gradient
         let grad = CAGradientLayer()
         grad.frame = view.bounds
         grad.colors = [UIColor(white: 0.06, alpha: 1).cgColor, UIColor.black.cgColor]
@@ -43,7 +51,7 @@ final class CompassViewController: UIViewController, CLLocationManagerDelegate {
         let cy = view.bounds.midY
         let r: CGFloat = min(view.bounds.width, view.bounds.height) * 0.38
 
-        // Outer ring (used as tap-progress glow indicator)
+        // Outer glow ring — pulses as heading approaches 50° and while holding
         glowRing = UIView(frame: CGRect(x: cx - r - 12, y: cy - r - 12,
                                         width: (r + 12) * 2, height: (r + 12) * 2))
         glowRing.layer.cornerRadius = r + 12
@@ -53,13 +61,11 @@ final class CompassViewController: UIViewController, CLLocationManagerDelegate {
         glowRing.isUserInteractionEnabled = false
         view.addSubview(glowRing)
 
-        // Compass ring
         compassView = CompassRingView(frame: CGRect(x: cx - r, y: cy - r,
                                                      width: r * 2, height: r * 2))
         compassView.isUserInteractionEnabled = false
         view.addSubview(compassView)
 
-        // North indicator
         northLabel = UILabel()
         northLabel.text = "▲"
         northLabel.textColor = UIColor(red: 1, green: 0.25, blue: 0.25, alpha: 1)
@@ -69,7 +75,6 @@ final class CompassViewController: UIViewController, CLLocationManagerDelegate {
         northLabel.isUserInteractionEnabled = false
         view.addSubview(northLabel)
 
-        // Heading number
         headingLabel = UILabel()
         headingLabel.text = "0°"
         headingLabel.textColor = .white
@@ -79,7 +84,6 @@ final class CompassViewController: UIViewController, CLLocationManagerDelegate {
         headingLabel.isUserInteractionEnabled = false
         view.addSubview(headingLabel)
 
-        // Cardinal text
         cardinalLabel = UILabel()
         cardinalLabel.text = "N"
         cardinalLabel.textColor = UIColor(white: 0.5, alpha: 1)
@@ -89,7 +93,6 @@ final class CompassViewController: UIViewController, CLLocationManagerDelegate {
         cardinalLabel.isUserInteractionEnabled = false
         view.addSubview(cardinalLabel)
 
-        // "COMPASS" title
         let title = UILabel()
         let compassAttrs: [NSAttributedString.Key: Any] = [
             .font: UIFont.systemFont(ofSize: 13, weight: .medium),
@@ -102,42 +105,33 @@ final class CompassViewController: UIViewController, CLLocationManagerDelegate {
         title.isUserInteractionEnabled = false
         view.addSubview(title)
 
-        // Single tap gesture on the root view — counts to 3
+        // Triple-tap backup gesture
         let tap = UITapGestureRecognizer(target: self, action: #selector(handleTap))
         tap.numberOfTapsRequired = 1
         tap.cancelsTouchesInView = false
         view.addGestureRecognizer(tap)
     }
 
-    // MARK: – Triple-tap unlock
+    // MARK: – Triple-tap backup
 
     @objc private func handleTap() {
         guard !unlocked else { return }
-
         tapTimer?.invalidate()
         tapCount += 1
-
-        // Light haptic per tap so the client knows it registered
         UIImpactFeedbackGenerator(style: .light).impactOccurred()
-
-        // Show glow progress: 1 tap = dim, 2 taps = medium, 3 = unlock
-        let alpha: CGFloat = CGFloat(tapCount) * 0.3
-        glowRing.layer.borderColor = UIColor(red: 1, green: 0.84, blue: 0, alpha: alpha).cgColor
-
         if tapCount >= 3 {
             tapCount = 0
+            holdSampleCount = 0
+            setGlowAlpha(0)
             triggerUnlock()
             return
         }
-
-        // Reset if no next tap within 2 seconds
         tapTimer = Timer.scheduledTimer(withTimeInterval: 2.0, repeats: false) { [weak self] _ in
             self?.tapCount = 0
-            self?.glowRing.layer.borderColor = UIColor(red: 1, green: 0.84, blue: 0, alpha: 0).cgColor
         }
     }
 
-    // MARK: – Location (compass display only — NOT used for unlock)
+    // MARK: – Location
 
     private func startLocation() {
         lm.delegate = self
@@ -160,10 +154,11 @@ final class CompassViewController: UIViewController, CLLocationManagerDelegate {
                          didUpdateHeading newHeading: CLHeading) {
         guard !unlocked else { return }
 
+        // -1 means sensor unavailable — skip entirely, do NOT reset hold counter
         let deg = newHeading.magneticHeading
-        guard deg >= 0 else { return }   // -1 means unavailable, skip
+        guard deg >= 0 else { return }
 
-        // Rotate ring and update labels — display only, no unlock logic
+        // Rotate ring and update labels
         let angle = CGFloat(-deg * .pi / 180)
         UIView.animate(withDuration: 0.1, delay: 0,
                        options: [.curveLinear, .beginFromCurrentState]) {
@@ -171,6 +166,36 @@ final class CompassViewController: UIViewController, CLLocationManagerDelegate {
         }
         headingLabel.text = String(format: "%.0f°", deg)
         cardinalLabel.text = cardinalString(for: deg)
+
+        // Hold-at-50 unlock: accumulate consecutive in-window samples
+        let inWindow = deg >= 35 && deg <= 65
+        if inWindow {
+            holdSampleCount += 1
+            // Show glow proportional to how close to unlock (0.0 → 1.0)
+            let progress = CGFloat(holdSampleCount) / CGFloat(holdSamplesRequired)
+            let clamped = min(progress, 1.0)
+            setGlowAlpha(clamped * 0.9)
+
+            if holdSampleCount >= holdSamplesRequired {
+                holdSampleCount = 0
+                setGlowAlpha(0)
+                triggerUnlock()
+            }
+        } else {
+            // Out of window — decay counter by 1 per bad sample instead of full reset.
+            // This tolerates a brief sensor blip without killing the hold progress.
+            if holdSampleCount > 0 {
+                holdSampleCount = max(0, holdSampleCount - 2)
+                let progress = CGFloat(holdSampleCount) / CGFloat(holdSamplesRequired)
+                setGlowAlpha(min(progress, 1.0) * 0.9)
+            }
+        }
+    }
+
+    // MARK: – Glow ring
+
+    private func setGlowAlpha(_ alpha: CGFloat) {
+        glowRing.layer.borderColor = UIColor(red: 1, green: 0.84, blue: 0, alpha: alpha).cgColor
     }
 
     // MARK: – Unlock
@@ -178,9 +203,8 @@ final class CompassViewController: UIViewController, CLLocationManagerDelegate {
     private func triggerUnlock() {
         unlocked = true
         lm.stopUpdatingHeading()
-
         UIImpactFeedbackGenerator(style: .heavy).impactOccurred()
-        glowRing.layer.borderColor = UIColor(red: 1, green: 0.84, blue: 0, alpha: 0.9).cgColor
+        setGlowAlpha(0.9)
 
         UIView.animate(withDuration: 0.12, animations: {
             self.view.alpha = 0
@@ -191,8 +215,9 @@ final class CompassViewController: UIViewController, CLLocationManagerDelegate {
             self.present(nexora, animated: true) {
                 self.view.alpha = 1
                 self.unlocked = false
+                self.holdSampleCount = 0
                 self.tapCount = 0
-                self.glowRing.layer.borderColor = UIColor(red: 1, green: 0.84, blue: 0, alpha: 0).cgColor
+                self.setGlowAlpha(0)
                 self.lm.startUpdatingHeading()
             }
         }
@@ -210,12 +235,12 @@ final class CompassViewController: UIViewController, CLLocationManagerDelegate {
 
 // MARK: – CompassRingView
 
-/// Draws the compass rose: tick marks and cardinal labels.
 final class CompassRingView: UIView {
 
     override init(frame: CGRect) {
         super.init(frame: frame)
         backgroundColor = .clear
+        isUserInteractionEnabled = false
     }
     required init?(coder: NSCoder) { super.init(coder: coder) }
 
