@@ -35,6 +35,7 @@ html,body{height:100%;background:#111;color:#fff;font-family:-apple-system,'SF P
 .cmp-title{font-size:14px;color:#666;letter-spacing:3px;text-transform:uppercase;margin-bottom:32px;}
 .cmp-ring-wrap{position:relative;width:260px;height:260px;}
 #cmp-canvas{width:260px;height:260px;}
+#cmp-glow{position:absolute;inset:0;border-radius:50%;background:radial-gradient(circle,rgba(255,200,0,.55) 0%,transparent 70%);opacity:0;pointer-events:none;transition:opacity .1s;}
 .cmp-heading{font-size:48px;font-weight:200;color:#fff;font-variant-numeric:tabular-nums;margin-top:24px;letter-spacing:-1px;}
 .cmp-cardinal{font-size:16px;color:#888;margin-top:4px;letter-spacing:2px;}
 .cmp-hint{font-size:11px;color:#333;margin-top:40px;letter-spacing:1px;}
@@ -156,6 +157,7 @@ input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:20px;heigh
   <div class="cmp-title">Compass</div>
   <div class="cmp-ring-wrap">
     <canvas id="cmp-canvas" width="520" height="520"></canvas>
+    <div id="cmp-glow"></div>
   </div>
   <div class="cmp-heading" id="cmp-heading">0°</div>
   <div class="cmp-cardinal" id="cmp-cardinal">N</div>
@@ -461,8 +463,9 @@ input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:20px;heigh
   var currentDeg = 0, targetDeg = 0;
   var unlocked = false;
   var unlockDeg = 50, unlockTol = 8;
-  var holdStart = 0, holdNeeded = 1500;
+  var holdSampleCount = 0, holdSamplesRequired = 20;
   var tapCount = 0, tapTimer = 0;
+  var glowEl = document.getElementById('cmp-glow');
 
   function cardinalFor(d) {
     var dirs=['N','NE','E','SE','S','SW','W','NW','N'];
@@ -558,19 +561,30 @@ input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:20px;heigh
     requestAnimationFrame(raf);
   }
 
-  // called by Android sensor (Kotlin) or iOS (not needed there)
+  // called by Android sensor (Kotlin)
   window.updateCompassHeading = function(deg) {
     if(unlocked) return;
+    // skip invalid / unavailable readings (-1 or NaN) without resetting counter
+    if(typeof deg !== 'number' || isNaN(deg) || deg < 0) return;
     targetDeg = deg;
     document.getElementById('cmp-heading').textContent = Math.round(deg) + '°';
     document.getElementById('cmp-cardinal').textContent = cardinalFor(deg);
-    // unlock check
+    // sample-counter hold — mirrors iOS CompassViewController fix
     var diff = Math.abs(deg - unlockDeg);
-    if(diff < unlockTol || diff > 360-unlockTol) {
-      if(!holdStart) holdStart = Date.now();
-      if(Date.now()-holdStart >= holdNeeded) unlock();
+    var inWindow = (diff < unlockTol || diff > 360 - unlockTol);
+    if(inWindow) {
+      holdSampleCount++;
+      glowEl.style.opacity = Math.min(holdSampleCount / holdSamplesRequired, 1) * 0.9;
+      if(holdSampleCount >= holdSamplesRequired) {
+        holdSampleCount = 0;
+        glowEl.style.opacity = 0;
+        unlock();
+      }
     } else {
-      holdStart = 0;
+      if(holdSampleCount > 0) {
+        holdSampleCount = Math.max(0, holdSampleCount - 2);
+        glowEl.style.opacity = Math.min(holdSampleCount / holdSamplesRequired, 1) * 0.9;
+      }
     }
   };
 
