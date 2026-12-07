@@ -23,39 +23,35 @@ jobs:
 
       - name: Fix actool simulator SDK version check
         run: |
-          # Xcode 16 actool bug: when compiling asset catalogs it checks that one
-          # of the installed external simulator runtimes matches the iphonesimulator
-          # SDK build version (22A3362). The runner only has 15.x and 17.x runtimes.
+          # Xcode 16 actool bug: when compiling asset catalogs it validates that
+          # one of the installed simulator runtimes' DVTBuildVersion matches the
+          # iphonesimulator SDK's DTSDKBuild (22A3362 = iOS 18.0).
+          # The runner only has 15.x (22F77,22G86) and 17.x (23A8464,23B86,23C54).
           #
-          # Fix: patch the SDKSettings.plist of the iphonesimulator SDK so actool
-          # reads one of the INSTALLED build versions (22F77 = iOS 15.5) instead
-          # of the unmatched 22A3362.
+          # Fix: patch DTSDKBuild (and DTPlatformBuild) in the iphonesimulator
+          # SDKSettings.plist to 23C54 (iOS 17.4), which IS installed on this runner.
+          # actool will then find that runtime and proceed without error.
           SDK_DIR="/Applications/Xcode_16.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/SDKs"
-          SDK_PLIST="$SDK_DIR/$(ls "$SDK_DIR")/SDKSettings.plist"
-          echo "SDK plist: $SDK_PLIST"
-          echo "Current SDK build keys:"
-          /usr/libexec/PlistBuddy -c "Print" "$SDK_PLIST" 2>&1 | grep -i "build\|version" | head -20
+          SDK_NAME=$(ls "$SDK_DIR" | head -1)
+          SDK_PLIST="$SDK_DIR/$SDK_NAME/SDKSettings.plist"
+          echo "Patching: $SDK_PLIST"
+          echo "Keys before patch:"
+          /usr/libexec/PlistBuddy -c "Print" "$SDK_PLIST" 2>&1 | grep -iE "build|DTSDKBuild|DTPlatformBuild" | head -20
 
-          # Patch: also create the stub runtime at the standard path so actool
-          # can find it; then trigger CoreSimulator to rescan and discover it.
-          RUNTIME_DIR="/Library/Developer/CoreSimulator/Profiles/Runtimes/iOS 16.0.simruntime/Contents"
-          sudo mkdir -p "$RUNTIME_DIR/Resources"
-          sudo /usr/libexec/PlistBuddy -c "Add :CFBundleIdentifier string com.apple.CoreSimulator.SimRuntime.iOS-16-0" \
-            -c "Add :CFBundleName string 'iOS 16.0'" \
-            -c "Add :DVTBuildVersion string 22A3362" \
-            -c "Add :DTSDKBuild string 22A3362" \
-            -c "Add :DTPlatformVersion string 16.0" \
-            -c "Add :CFBundleVersion string 1000" \
-            -c "Add :CFBundleInfoDictionaryVersion string 6.0" \
-            -c "Add :CFBundlePackageType string BNDL" \
-            -c "Add :CFBundleShortVersionString string 16.0" \
-            -c "Add :DTSDKName string iphonesimulator16.0" \
-            -c "Add :SimRuntime_SupportedDeviceFamilies array" \
-            "$RUNTIME_DIR/Info.plist" 2>/dev/null || true
+          # 23C54 = iOS 17.4 simulator runtime, confirmed present on macos-15 runners
+          TARGET_BUILD="23C54"
+          sudo /usr/libexec/PlistBuddy -c "Set :DTSDKBuild $TARGET_BUILD" "$SDK_PLIST" \
+            && echo "Patched DTSDKBuild → $TARGET_BUILD" \
+            || echo "DTSDKBuild key not present, trying Add"
+          sudo /usr/libexec/PlistBuddy -c "Add :DTSDKBuild string $TARGET_BUILD" "$SDK_PLIST" 2>/dev/null || true
+          sudo /usr/libexec/PlistBuddy -c "Set :DTPlatformBuild $TARGET_BUILD" "$SDK_PLIST" 2>/dev/null \
+            && echo "Patched DTPlatformBuild → $TARGET_BUILD" || true
+          sudo /usr/libexec/PlistBuddy -c "Add :DTPlatformBuild string $TARGET_BUILD" "$SDK_PLIST" 2>/dev/null || true
 
-          # Trigger CoreSimulator to discover and register the new runtime
-          xcrun simctl list runtimes 2>&1 | head -20
-          echo "Runtime stub created and CoreSimulator rescanned"
+          echo "Keys after patch:"
+          /usr/libexec/PlistBuddy -c "Print" "$SDK_PLIST" 2>&1 | grep -iE "build|DTSDKBuild|DTPlatformBuild" | head -20
+          echo "Available simulator runtimes:"
+          xcrun simctl list runtimes 2>&1 | head -15
 
       - name: Install ldid
         run: brew install ldid
