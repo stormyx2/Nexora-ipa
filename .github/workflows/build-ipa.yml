@@ -67,7 +67,6 @@ jobs:
             -scheme NexoraPanel \
             -configuration Release \
             -sdk iphoneos \
-            -destination "generic/platform=iOS" \
             -archivePath build/NexoraPanel.xcarchive \
             CODE_SIGN_IDENTITY="" \
             CODE_SIGNING_REQUIRED=NO \
