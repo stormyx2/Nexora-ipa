@@ -206,38 +206,145 @@
 <script>
 var _NXR_RAIL='https://web-production-e60c85ed.up.railway.app';
 var _nxr_booting=false;
+
+/* ── localStorage helpers ── */
 function nxr_getKey(){try{return localStorage.getItem('nxr_key')||'';}catch(e){return '';}}
-function nxr_setKey(k,n){try{localStorage.setItem('nxr_key',k);localStorage.setItem('nxr_name',n||'Premium');}catch(e){}}
+function nxr_setKey(k,n,status,expiresAt){
+  try{
+    localStorage.setItem('nxr_key',k);
+    localStorage.setItem('nxr_name',n||'Premium');
+    localStorage.setItem('nxr_status',status||'active');
+    localStorage.setItem('nxr_expires',expiresAt||'');
+  }catch(e){}
+}
 function nxr_getName(){try{return localStorage.getItem('nxr_name')||'Premium';}catch(e){return 'Premium';}}
-function nxr_updateMarquee(name){
+function nxr_getStatus(){try{return localStorage.getItem('nxr_status')||'active';}catch(e){return 'active';}}
+function nxr_getExpires(){try{return localStorage.getItem('nxr_expires')||'';}catch(e){return '';}}
+
+/* ── expiry display helper ── */
+function nxr_fmtExpiry(isoStr){
+  if(!isoStr)return '';
+  try{
+    var d=new Date(isoStr);
+    if(isNaN(d.getTime()))return isoStr;
+    var now=Date.now();
+    var diff=d.getTime()-now;
+    if(diff<=0)return 'EXPIRED';
+    var days=Math.floor(diff/86400000);
+    var hrs=Math.floor((diff%86400000)/3600000);
+    var mins=Math.floor((diff%3600000)/60000);
+    if(days>0)return days+'d '+hrs+'h left';
+    if(hrs>0)return hrs+'h '+mins+'m left';
+    return mins+'m left';
+  }catch(e){return isoStr;}
+}
+
+/* ── status badge colours ── */
+function nxr_statusStyle(s){
+  switch((s||'').toLowerCase()){
+    case 'active':      return 'color:#00ff88;border-color:#00ff88;';
+    case 'expired':     return 'color:#ff8800;border-color:#ff8800;';
+    case 'banned':      return 'color:#ff2244;border-color:#ff2244;';
+    case 'kicked':      return 'color:#ff2244;border-color:#ff2244;';
+    case 'disconnected':return 'color:#aaaaaa;border-color:#aaaaaa;';
+    case 'network_error':return 'color:#ffcc00;border-color:#ffcc00;';
+    default:            return 'color:#aaaaaa;border-color:#aaaaaa;';
+  }
+}
+function nxr_statusLabel(s){
+  switch((s||'').toLowerCase()){
+    case 'active':       return '● ACTIVE';
+    case 'expired':      return '◆ EXPIRED';
+    case 'banned':       return '✖ BANNED';
+    case 'kicked':       return '⚡ KICKED';
+    case 'disconnected': return '○ DISCONNECTED';
+    case 'network_error':return '⚠ NO CONNECTION';
+    default:             return '? '+s.toUpperCase();
+  }
+}
+
+/* ── marquee + status strip ── */
+function nxr_updateMarquee(name, status, expiresAt){
   var el=document.getElementById('key-marquee-text');
-  if(el)el.textContent='★ '+name+' ★  —  ★ '+name+' ★  —  ★ '+name+' ★';
   var mq=document.getElementById('key-marquee');
+  var strip=document.getElementById('key-status-strip');
+
+  /* update/create the status strip above the marquee */
+  if(!strip){
+    strip=document.createElement('div');
+    strip.id='key-status-strip';
+    strip.style.cssText='display:flex;align-items:center;justify-content:space-between;padding:4px 14px;background:#0d0d0d;border-bottom:1px solid #2a2a2a;font-size:12px;letter-spacing:1px;font-family:monospace;';
+    if(mq&&mq.parentNode)mq.parentNode.insertBefore(strip,mq);
+  }
+  var st=(status||'active').toLowerCase();
+  var expTxt=expiresAt?nxr_fmtExpiry(expiresAt):'';
+  strip.innerHTML=
+    '<span style="color:#a3a3a3;">'+_nxr_escHtml(name)+'</span>'+
+    '<span style="display:flex;gap:10px;align-items:center;">'+(expTxt?'<span style="color:#a3a3a3;">'+expTxt+'</span>':'')+
+    '<span style="border:1px solid;border-radius:4px;padding:1px 7px;'+nxr_statusStyle(st)+'">'+nxr_statusLabel(st)+'</span>'+
+    '</span>';
+
+  /* marquee text */
+  if(el)el.textContent='★ '+name+' ★  —  ★ '+name+' ★  —  ★ '+name+' ★';
   if(mq)mq.removeAttribute('hidden');
 }
+
+function _nxr_escHtml(s){
+  return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+}
+
 function nxr_showApp(){
   var va=document.getElementById('view-activate');
   if(va)va.style.display='none';
 }
-window._nexoraValidateResult=function(valid,keyName){
+
+/* ── main validate callback (called by Swift with 4 args) ── */
+window._nexoraValidateResult=function(valid,keyName,status,expiresAt){
   var btn=document.getElementById('act-btn');
   var err=document.getElementById('act-err');
   if(btn)btn.disabled=false;
+
   if(!valid){
-    if(!_nxr_booting&&err)err.textContent='Invalid key or already in use on another device.';
-    if(_nxr_booting){var va=document.getElementById('view-activate');if(va)va.style.display='flex';}
+    /* if we're at boot and get invalid/banned/kicked — show activate screen */
+    if(_nxr_booting){
+      /* still show the status strip with the rejection reason even on boot fail */
+      var cachedName=nxr_getName();
+      nxr_updateMarquee(cachedName, status||'invalid', expiresAt||'');
+      var va=document.getElementById('view-activate');
+      if(va)va.style.display='flex';
+      if(err)err.textContent=
+        status==='banned'?'Key is banned.' :
+        status==='kicked'?'Key was kicked. Contact support.' :
+        status==='expired'?'Key has expired.' :
+        status==='network_error'?'Could not reach server. Check connection.' :
+        'Invalid key or already in use on another device.';
+    }else{
+      if(err)err.textContent=
+        status==='banned'?'Key is banned.' :
+        status==='kicked'?'Key was kicked. Contact support.' :
+        status==='expired'?'Key has expired.' :
+        status==='network_error'?'Could not reach server. Check connection.' :
+        'Invalid key or already in use on another device.';
+    }
     _nxr_booting=false;
     return;
   }
+
+  /* valid — save full state and show app */
   if(!_nxr_booting){
     var key=(document.getElementById('act-input')||{}).value||'';
-    nxr_setKey(key.trim(),keyName||'Premium');
+    nxr_setKey(key.trim(), keyName||'Premium', status||'active', expiresAt||'');
+  } else {
+    /* update cached status/expiry on boot re-verify */
+    nxr_setKey(nxr_getKey(), keyName||nxr_getName(), status||'active', expiresAt||'');
   }
   _nxr_booting=false;
-  nxr_updateMarquee(keyName||'Premium');
+  nxr_updateMarquee(keyName||'Premium', status||'active', expiresAt||'');
   nxr_showApp();
 };
+
 window._nexoraHWID=function(hwid){window._nxr_hwid=hwid;};
+
 function doActivate(){
   var inp=document.getElementById('act-input');
   var key=inp?inp.value.trim():'';
@@ -253,17 +360,21 @@ function doActivate(){
       method:'POST',headers:{'Content-Type':'application/json'},
       body:JSON.stringify({key:key,hwid:'browser-'+navigator.userAgent.slice(0,24)})
     }).then(function(r){return r.json();}).then(function(j){
-      window._nexoraValidateResult(!!j.valid,j.key_name||j.keyName||'Premium');
+      var st=j.status||(j.banned?'banned':j.kicked?'kicked':j.expired?'expired':j.valid?'active':'invalid');
+      var exp=j.expires_at||j.expiry||j.expire_at||j.expiresAt||'';
+      window._nexoraValidateResult(!!j.valid,j.key_name||j.keyName||'Premium',st,exp);
     }).catch(function(){
       if(btn)btn.disabled=false;
-      if(err)err.textContent='Network error. Try again.';
+      window._nexoraValidateResult(false,null,'network_error',null);
     });
   }
 }
+
 (function nxr_boot(){
   var stored=nxr_getKey();
   if(!stored)return;
-  nxr_updateMarquee(nxr_getName());
+  /* show cached name+status immediately while server verifies */
+  nxr_updateMarquee(nxr_getName(), nxr_getStatus(), nxr_getExpires());
   nxr_showApp();
   _nxr_booting=true;
   if(window.webkit&&window.webkit.messageHandlers&&window.webkit.messageHandlers.nexoraBridge){
@@ -280,7 +391,17 @@ function doActivate(){
       }
     },1000);
   }else{
-    _nxr_booting=false;
+    /* browser fallback — verify directly */
+    fetch(_NXR_RAIL+'/api/keys/validate',{
+      method:'POST',headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({key:stored,hwid:'browser-'+navigator.userAgent.slice(0,24)})
+    }).then(function(r){return r.json();}).then(function(j){
+      var st=j.status||(j.banned?'banned':j.kicked?'kicked':j.expired?'expired':j.valid?'active':'invalid');
+      var exp=j.expires_at||j.expiry||j.expire_at||j.expiresAt||'';
+      window._nexoraValidateResult(!!j.valid,j.key_name||j.keyName||'Premium',st,exp);
+    }).catch(function(){
+      window._nexoraValidateResult(false,null,'network_error',null);
+    });
   }
 })();
 </script>

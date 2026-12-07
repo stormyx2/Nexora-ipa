@@ -122,21 +122,57 @@ class ViewController: UIViewController, WKNavigationDelegate, WKScriptMessageHan
         req.setValue("application/json", forHTTPHeaderField: "Content-Type")
         req.timeoutInterval = 10
         req.httpBody = try? JSONSerialization.data(withJSONObject: ["key": key, "hwid": hwid])
-        URLSession.shared.dataTask(with: req) { [weak self] data, _, _ in
+        URLSession.shared.dataTask(with: req) { [weak self] data, response, error in
             DispatchQueue.main.async {
                 guard let data = data,
-                      let json = try? JSONSerialization.jsonObject(with: data) as? [String: Any],
-                      let valid = json["valid"] as? Bool, valid else {
-                    self?.webView.evaluateJavaScript("window._nexoraValidateResult(false,null)",
-                                                     completionHandler: nil)
+                      let json = try? JSONSerialization.jsonObject(with: data) as? [String: Any] else {
+                    self?.webView.evaluateJavaScript(
+                        "window._nexoraValidateResult(false,null,'network_error',null)",
+                        completionHandler: nil)
                     return
                 }
-                let name = ((json["key_name"] as? String) ??
-                            (json["keyName"] as? String) ?? "Premium")
-                    .replacingOccurrences(of: "\\", with: "\\\\")
-                    .replacingOccurrences(of: "'", with: "\\'")
+
+                let valid = json["valid"] as? Bool ?? false
+
+                func esc(_ s: String) -> String {
+                    return s
+                        .replacingOccurrences(of: "\\", with: "\\\\")
+                        .replacingOccurrences(of: "'", with: "\\'")
+                        .replacingOccurrences(of: "\n", with: "\\n")
+                }
+
+                // Key name — try both field names the API might return
+                let name = esc((json["key_name"] as? String)
+                    ?? (json["keyName"] as? String)
+                    ?? "Premium")
+
+                // Status string — API may return: "active", "expired", "banned", "kicked", "disconnected"
+                // Also check boolean flags as fallback
+                let rawStatus: String
+                if let s = json["status"] as? String, !s.isEmpty {
+                    rawStatus = s.lowercased()
+                } else if json["banned"] as? Bool == true {
+                    rawStatus = "banned"
+                } else if json["kicked"] as? Bool == true {
+                    rawStatus = "kicked"
+                } else if json["expired"] as? Bool == true {
+                    rawStatus = "expired"
+                } else if valid {
+                    rawStatus = "active"
+                } else {
+                    rawStatus = "invalid"
+                }
+
+                // Expiry — try expires_at, expiry, expire_at, expiresAt
+                let expiresAt = esc((json["expires_at"] as? String)
+                    ?? (json["expiry"] as? String)
+                    ?? (json["expire_at"] as? String)
+                    ?? (json["expiresAt"] as? String)
+                    ?? "")
+
                 self?.webView.evaluateJavaScript(
-                    "window._nexoraValidateResult(true,'\(name)')", completionHandler: nil)
+                    "window._nexoraValidateResult(\(valid ? "true" : "false"),'\(name)','\(rawStatus)','\(expiresAt)')",
+                    completionHandler: nil)
             }
         }.resume()
     }
