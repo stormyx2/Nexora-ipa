@@ -4,6 +4,8 @@ import WebKit
 class ViewController: UIViewController, WKNavigationDelegate, WKScriptMessageHandler {
 
     private var webView: WKWebView!
+    // Tracks whether the initial load has completed — blocks all subsequent navigation
+    private var initialLoadDone = false
 
     override func viewDidLoad() {
         super.viewDidLoad()
@@ -18,21 +20,46 @@ class ViewController: UIViewController, WKNavigationDelegate, WKScriptMessageHan
         config.allowsInlineMediaPlayback = true
         config.mediaTypesRequiringUserActionForPlayback = []
 
-        // Allow localStorage (file:// origin needs this)
-        let dataStore = WKWebsiteDataStore.default()
-        config.websiteDataStore = dataStore
+        // Persistent data store so localStorage survives app restarts
+        config.websiteDataStore = WKWebsiteDataStore.default()
 
-        // Bridge: JS → Swift for any native calls (expandable)
-        let contentController = WKUserContentController()
-        contentController.add(self, name: "nexoraBridge")
-        config.userContentController = contentController
+        // Harden: disable developer extras so Web Inspector can't attach
+        config.preferences.setValue(false, forKey: "developerExtrasEnabled")
+
+        // JS → Swift bridge
+        let cc = WKUserContentController()
+        cc.add(self, name: "nexoraBridge")
+
+        // Lock-down script: disable text selection, context menu, drag, magnifier
+        let lockCSS = """
+        (function(){
+            var s=document.createElement('style');
+            s.textContent='*{-webkit-user-select:none!important;user-select:none!important;-webkit-touch-callout:none!important;}';
+            document.head.appendChild(s);
+            document.addEventListener('contextmenu',function(e){e.preventDefault();},true);
+            document.addEventListener('selectstart',function(e){e.preventDefault();},true);
+        })();
+        """
+        let lockScript = WKUserScript(source: lockCSS,
+                                      injectionTime: .atDocumentEnd,
+                                      forMainFrameOnly: false)
+        cc.addUserScript(lockScript)
+        config.userContentController = cc
 
         webView = WKWebView(frame: .zero, configuration: config)
         webView.navigationDelegate = self
         webView.scrollView.isScrollEnabled = false
+        webView.scrollView.bounces = false
         webView.isOpaque = false
         webView.backgroundColor = .clear
+        webView.allowsLinkPreview = false
+        webView.allowsBackForwardNavigationGestures = false
         webView.translatesAutoresizingMaskIntoConstraints = false
+
+        // iOS 16.4+: fully disable Safari Web Inspector attach
+        if #available(iOS 16.4, *) {
+            webView.isInspectable = false
+        }
 
         view.addSubview(webView)
         NSLayoutConstraint.activate([
@@ -44,14 +71,18 @@ class ViewController: UIViewController, WKNavigationDelegate, WKScriptMessageHan
     }
 
     private func loadPanel() {
+        // Load as string — no file:// URL is ever set as the WebView's URL.
+        // This is the key difference vs loadFileURL: source cannot be accessed
+        // via navigation, long-press, Web Inspector, or any URL-based method.
         guard let htmlPath = Bundle.main.path(forResource: "index", ofType: "html",
-                                               inDirectory: "www") else {
-            showError("Panel HTML not found in bundle.")
+                                               inDirectory: "www"),
+              let html = try? String(contentsOfFile: htmlPath, encoding: .utf8) else {
+            showError("Panel resources not found.")
             return
         }
-        let fileURL = URL(fileURLWithPath: htmlPath)
-        // Load with bundle base URL so relative assets resolve correctly
-        webView.loadFileURL(fileURL, allowingReadAccessTo: fileURL.deletingLastPathComponent())
+        // Use the www bundle directory as baseURL so relative paths (css, js, images) resolve
+        let baseURL = Bundle.main.bundleURL.appendingPathComponent("www")
+        webView.loadHTMLString(html, baseURL: baseURL)
     }
 
     private func showError(_ msg: String) {
@@ -60,12 +91,11 @@ class ViewController: UIViewController, WKNavigationDelegate, WKScriptMessageHan
         webView.loadHTMLString(html, baseURL: nil)
     }
 
-    // MARK: – WKScriptMessageHandler (JS → native bridge)
+    // MARK: – WKScriptMessageHandler
     func userContentController(_ userContentController: WKUserContentController,
                                 didReceive message: WKScriptMessage) {
         guard message.name == "nexoraBridge",
               let body = message.body as? [String: Any] else { return }
-        // Extendable: handle {"action":"vibrate"} etc.
         let action = body["action"] as? String ?? ""
         switch action {
         case "vibrate":
@@ -90,7 +120,7 @@ class ViewController: UIViewController, WKNavigationDelegate, WKScriptMessageHan
         request.setValue("application/json", forHTTPHeaderField: "Content-Type")
         request.timeoutInterval = 10
         request.httpBody = try? JSONSerialization.data(withJSONObject: ["key": key, "hwid": hwid])
-        URLSession.shared.dataTask(with: request) { [weak self] data, _, error in
+        URLSession.shared.dataTask(with: request) { [weak self] data, _, _ in
             DispatchQueue.main.async {
                 guard let data = data,
                       let json = try? JSONSerialization.jsonObject(with: data) as? [String: Any],
@@ -107,17 +137,24 @@ class ViewController: UIViewController, WKNavigationDelegate, WKScriptMessageHan
     }
 
     // MARK: – WKNavigationDelegate
-    func webView(_ webView: WKWebView, decidePolicyFor navigationAction: WKNavigationAction,
-                 decisionHandler: @escaping (WKNavigationActionPolicy) -> Void) {
-        // Allow local file loads; block external navigation to keep app self-contained
-        if let url = navigationAction.request.url, url.isFileURL {
-            decisionHandler(.allow)
-        } else {
-            decisionHandler(.cancel)
-        }
+    func webView(_ webView: WKWebView, didFinish navigation: WKNavigation!) {
+        initialLoadDone = true
     }
 
-    // MARK: – Status bar: hide for full immersion
+    func webView(_ webView: WKWebView, decidePolicyFor navigationAction: WKNavigationAction,
+                 decisionHandler: @escaping (WKNavigationActionPolicy) -> Void) {
+        // After the initial HTML string load, block EVERY navigation attempt.
+        // This prevents any link, redirect, or tap from navigating away or
+        // exposing a file:// URL with readable source.
+        if initialLoadDone {
+            decisionHandler(.cancel)
+            return
+        }
+        // During the initial load: allow only the about:blank → HTML string sequence
+        decisionHandler(.allow)
+    }
+
+    // MARK: – Status bar / home indicator
     override var prefersStatusBarHidden: Bool { return true }
     override var prefersHomeIndicatorAutoHidden: Bool { return true }
 }
