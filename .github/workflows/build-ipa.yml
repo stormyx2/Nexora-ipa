@@ -16,6 +16,9 @@ jobs:
       - name: Select Xcode
         run: sudo xcode-select -s /Applications/Xcode_16.app
 
+      - name: Install ldid
+        run: brew install ldid
+
       - name: Build & Export IPA
         run: |
           xcodebuild archive \
@@ -30,6 +33,22 @@ jobs:
             ONLY_ACTIVE_ARCH=NO
           mkdir -p build/Payload
           cp -r build/NexoraPanel.xcarchive/Products/Applications/NexoraPanel.app build/Payload/
+
+      - name: Fake-sign with ldid
+        run: |
+          cat > /tmp/ents.xml << 'EOF'
+          <?xml version="1.0" encoding="UTF-8"?>
+          <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+          <plist version="1.0"><dict>
+            <key>application-identifier</key><string>com.nexora.panel</string>
+            <key>get-task-allow</key><true/>
+          </dict></plist>
+          EOF
+          ldid -S/tmp/ents.xml build/Payload/NexoraPanel.app/NexoraPanel
+          echo "ldid fake-sign done"
+
+      - name: Package IPA
+        run: |
           cd build && zip -r NexoraPanel.ipa Payload/
           ls -lh NexoraPanel.ipa
 
