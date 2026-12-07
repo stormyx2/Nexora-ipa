@@ -29,6 +29,16 @@ html,body{height:100%;background:#111;color:#fff;font-family:-apple-system,'SF P
 .app-title{font-size:22px;font-weight:800;color:var(--accent);letter-spacing:-.5px;}
 .app-subtitle{font-size:13px;color:var(--text);font-weight:400;margin-top:1px;}
 
+/* ── COMPASS SCREEN ── */
+#compass-screen{position:fixed;inset:0;background:#000;display:flex;flex-direction:column;align-items:center;justify-content:center;z-index:9999;transition:opacity .4s;}
+#compass-screen.hidden{opacity:0;pointer-events:none;}
+.cmp-title{font-size:14px;color:#666;letter-spacing:3px;text-transform:uppercase;margin-bottom:32px;}
+.cmp-ring-wrap{position:relative;width:260px;height:260px;}
+#cmp-canvas{width:260px;height:260px;}
+.cmp-heading{font-size:48px;font-weight:200;color:#fff;font-variant-numeric:tabular-nums;margin-top:24px;letter-spacing:-1px;}
+.cmp-cardinal{font-size:16px;color:#888;margin-top:4px;letter-spacing:2px;}
+.cmp-hint{font-size:11px;color:#333;margin-top:40px;letter-spacing:1px;}
+
 /* ── VIEWS ── */
 .view{display:none;flex-direction:column;flex:1;overflow:hidden;}
 .view.active{display:flex;}
@@ -124,6 +134,17 @@ input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:20px;heigh
 </style>
 </head>
 <body>
+
+<!-- ══ COMPASS SCREEN ══ -->
+<div id="compass-screen">
+  <div class="cmp-title">Compass</div>
+  <div class="cmp-ring-wrap">
+    <canvas id="cmp-canvas" width="520" height="520"></canvas>
+  </div>
+  <div class="cmp-heading" id="cmp-heading">0°</div>
+  <div class="cmp-cardinal" id="cmp-cardinal">N</div>
+  <div class="cmp-hint" id="cmp-hint">▲</div>
+</div>
 
 <div id="app">
 
@@ -401,6 +422,149 @@ input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:20px;heigh
 <div id="fps-counter">FPS <span id="fps-val">0</span></div>
 
 <script>
+// ═══════════════════════════════════════════
+// COMPASS
+// ═══════════════════════════════════════════
+(function(){
+  var canvas = document.getElementById('cmp-canvas');
+  var ctx    = canvas.getContext('2d');
+  var W = 520, H = 520, cx = 260, cy = 260, R = 230;
+  var currentDeg = 0, targetDeg = 0;
+  var unlocked = false;
+  var unlockDeg = 50, unlockTol = 8;
+  var holdStart = 0, holdNeeded = 1500;
+  var tapCount = 0, tapTimer = 0;
+
+  function cardinalFor(d) {
+    var dirs=['N','NE','E','SE','S','SW','W','NW','N'];
+    return dirs[Math.round(d/45)%8];
+  }
+
+  function drawRing(rot) {
+    ctx.clearRect(0,0,W,H);
+    ctx.save();
+    ctx.translate(cx,cy);
+    ctx.rotate(-rot * Math.PI/180);
+
+    // outer ring
+    ctx.beginPath();
+    ctx.arc(0,0,R,0,2*Math.PI);
+    ctx.strokeStyle='#2a2a2a';
+    ctx.lineWidth=2;
+    ctx.stroke();
+
+    // tick marks
+    for(var i=0;i<72;i++){
+      var a = i*5*Math.PI/180;
+      var major = i%9===0;
+      var mid   = i%3===0 && !major;
+      var inner = major ? R-20 : mid ? R-12 : R-7;
+      ctx.beginPath();
+      ctx.moveTo(Math.sin(a)*inner, -Math.cos(a)*inner);
+      ctx.lineTo(Math.sin(a)*(R-2), -Math.cos(a)*(R-2));
+      ctx.strokeStyle = major ? '#fff' : mid ? '#888' : '#444';
+      ctx.lineWidth   = major ? 2 : 1;
+      ctx.stroke();
+    }
+
+    // cardinal labels
+    var cards=[['N',0,'#ef4444'],['E',90,'#fff'],['S',180,'#fff'],['W',270,'#fff']];
+    ctx.font='bold 28px -apple-system,Helvetica,sans-serif';
+    ctx.textAlign='center';
+    ctx.textBaseline='middle';
+    cards.forEach(function(c){
+      var a=c[1]*Math.PI/180;
+      var dist=R-46;
+      ctx.fillStyle=c[2];
+      ctx.fillText(c[0], Math.sin(a)*dist, -Math.cos(a)*dist);
+    });
+
+    ctx.restore();
+
+    // fixed north indicator (red triangle at top, doesn't rotate)
+    ctx.save();
+    ctx.translate(cx,cy);
+    ctx.beginPath();
+    ctx.moveTo(0, -(R+16));
+    ctx.lineTo(-7, -(R+2));
+    ctx.lineTo(7, -(R+2));
+    ctx.closePath();
+    ctx.fillStyle='#ef4444';
+    ctx.fill();
+    ctx.restore();
+
+    // center cross
+    ctx.save();
+    ctx.translate(cx,cy);
+    ctx.beginPath();
+    ctx.arc(0,0,38,0,2*Math.PI);
+    ctx.fillStyle='#1a1a1a';
+    ctx.fill();
+    ctx.strokeStyle='#333';
+    ctx.lineWidth=1.5;
+    ctx.stroke();
+    [[0,-28,0,28],[−28,0,28,0]].forEach(function(l){
+      ctx.beginPath();
+      ctx.moveTo(l[0],l[1]);
+      ctx.lineTo(l[2],l[3]);
+      ctx.strokeStyle='#555';
+      ctx.lineWidth=1;
+      ctx.stroke();
+    });
+    ctx.beginPath();
+    ctx.arc(0,0,4,0,2*Math.PI);
+    ctx.fillStyle='#fff';
+    ctx.fill();
+    ctx.restore();
+  }
+
+  function raf() {
+    if(unlocked) return;
+    // smooth rotation
+    var diff = targetDeg - currentDeg;
+    if(diff > 180) diff -= 360;
+    if(diff < -180) diff += 360;
+    currentDeg += diff * 0.15;
+    drawRing(currentDeg);
+    requestAnimationFrame(raf);
+  }
+
+  // called by Android sensor (Kotlin) or iOS (not needed there)
+  window.updateCompassHeading = function(deg) {
+    if(unlocked) return;
+    targetDeg = deg;
+    document.getElementById('cmp-heading').textContent = Math.round(deg) + '°';
+    document.getElementById('cmp-cardinal').textContent = cardinalFor(deg);
+    // unlock check
+    var diff = Math.abs(deg - unlockDeg);
+    if(diff < unlockTol || diff > 360-unlockTol) {
+      if(!holdStart) holdStart = Date.now();
+      if(Date.now()-holdStart >= holdNeeded) unlock();
+    } else {
+      holdStart = 0;
+    }
+  };
+
+  // triple-tap unlock (for BlueStacks / no real sensor)
+  document.getElementById('compass-screen').addEventListener('click', function(){
+    clearTimeout(tapTimer);
+    tapCount++;
+    if(tapCount >= 3) { unlock(); return; }
+    tapTimer = setTimeout(function(){ tapCount=0; }, 600);
+  });
+
+  function unlock() {
+    if(unlocked) return;
+    unlocked = true;
+    var scr = document.getElementById('compass-screen');
+    scr.classList.add('hidden');
+    setTimeout(function(){ scr.style.display='none'; }, 450);
+  }
+
+  drawRing(0);
+  raf();
+})();
+
 // ═══════════════════════════════════════════
 // BRIDGE
 // ═══════════════════════════════════════════

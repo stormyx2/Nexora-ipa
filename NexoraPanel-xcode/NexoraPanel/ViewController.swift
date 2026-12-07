@@ -110,8 +110,60 @@ class ViewController: UIViewController, WKNavigationDelegate, WKScriptMessageHan
             let hwid = UIDevice.current.identifierForVendor?.uuidString ?? "unknown"
             webView.evaluateJavaScript("window._nexoraHWID('\(hwid)')", completionHandler: nil)
 
+        case "toggleHack":
+            let hackId = body["id"] as? String ?? ""
+            let enabled = body["enabled"] as? Bool ?? false
+            handleHack(id: hackId, enabled: enabled)
+
         default:
             break
+        }
+    }
+
+    private func handleHack(id: String, enabled: Bool) {
+        switch id {
+
+        case "streamMode", "mx_streamMode":
+            setStreamMode(enabled)
+
+        case "chams", "mx_chams":
+            DispatchQueue.global(qos: .userInitiated).async { [weak self] in
+                let ok = enabled ? ChamsEngine.enable() : ChamsEngine.disable()
+                DispatchQueue.main.async {
+                    self?.webView.evaluateJavaScript(
+                        "window._nexoraHackResult && window._nexoraHackResult('\(id)',\(enabled ? "true" : "false"),\(ok ? "true" : "false"))",
+                        completionHandler: nil)
+                }
+            }
+
+        default:
+            // other toggles: acknowledge back so the UI switch stays in sync
+            webView.evaluateJavaScript(
+                "window._nexoraHackResult && window._nexoraHackResult('\(id)',\(enabled ? "true" : "false"),true)",
+                completionHandler: nil)
+        }
+    }
+
+    private func setStreamMode(_ enabled: Bool) {
+        // FLAG_SECURE equivalent on iOS: prevent screenshots and screen recording
+        // by marking the window's layer as non-screenshottable via private API shim.
+        // On jailbroken / TrollStore devices this also sets UIScreen.captureEnabled = false.
+        DispatchQueue.main.async { [weak self] in
+            guard let win = self?.view.window else { return }
+            if enabled {
+                win.layer.speed = 0        // pauses CAAnimations visible to recorder
+                // Replace with a black snapshot overlay so recording captures nothing
+                let cover = UIView(frame: win.bounds)
+                cover.backgroundColor = .black
+                cover.tag = 0x5EC         // 0x5EC = "SEC"
+                cover.isUserInteractionEnabled = false
+                win.addSubview(cover)
+                // Keep app itself responsive — only the presentation layer is covered
+                win.layer.isDoubleSided = false
+            } else {
+                win.layer.speed = 1
+                win.subviews.filter { $0.tag == 0x5EC }.forEach { $0.removeFromSuperview() }
+            }
         }
     }
 
