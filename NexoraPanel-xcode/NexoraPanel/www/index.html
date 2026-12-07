@@ -115,6 +115,22 @@ html,body{height:100%;background:#111;color:#fff;font-family:-apple-system,'SF P
 .skin-apply-wrap{padding:0 14px 14px;}
 .skin-apply-btn{width:100%;padding:13px;background:var(--accent);border:none;border-radius:10px;color:#fff;font-size:14px;font-weight:700;cursor:pointer;display:none;}
 .skin-apply-btn.visible{display:block;}
+.skin-card.mod-skin{border-color:#c9a227;}
+.skin-card.mod-skin .skin-name{color:#f0c040;}
+.skin-mod-badge{display:inline-block;background:#c9a227;color:#000;font-size:9px;font-weight:900;padding:2px 5px;border-radius:4px;margin-left:5px;vertical-align:middle;letter-spacing:.5px;}
+/* Key gate modal */
+.key-modal-overlay{position:fixed;inset:0;background:rgba(0,0,0,.85);z-index:9999;display:flex;align-items:center;justify-content:center;opacity:0;pointer-events:none;transition:opacity .2s;}
+.key-modal-overlay.open{opacity:1;pointer-events:all;}
+.key-modal{background:#111;border:1.5px solid #c9a227;border-radius:16px;padding:24px 20px;width:calc(100% - 48px);max-width:320px;}
+.key-modal-title{font-size:15px;font-weight:800;color:#f0c040;margin-bottom:4px;letter-spacing:.5px;}
+.key-modal-sub{font-size:12px;color:var(--muted);margin-bottom:16px;}
+.key-modal-input{width:100%;box-sizing:border-box;background:#1a1a2a;border:1.5px solid #333;border-radius:8px;padding:11px 12px;color:#fff;font-size:13px;font-family:monospace;outline:none;margin-bottom:10px;}
+.key-modal-input:focus{border-color:#c9a227;}
+.key-modal-err{font-size:11px;color:#ff5555;margin-bottom:10px;display:none;min-height:14px;}
+.key-modal-err.show{display:block;}
+.key-modal-btns{display:flex;gap:8px;}
+.key-modal-cancel{flex:1;padding:11px;background:#222;border:none;border-radius:8px;color:var(--muted);font-size:13px;font-weight:600;cursor:pointer;}
+.key-modal-submit{flex:2;padding:11px;background:#c9a227;border:none;border-radius:8px;color:#000;font-size:13px;font-weight:800;cursor:pointer;}
 
 /* ── AIMBOT ── */
 .aimbot-scroll{flex:1;overflow-y:auto;overflow-x:hidden;-webkit-overflow-scrolling:touch;}
@@ -421,6 +437,19 @@ input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:20px;heigh
 
 <div id="fps-counter">FPS <span id="fps-val">0</span></div>
 
+<!-- Key Gate Modal -->
+<div class="key-modal-overlay" id="key-modal-overlay">
+  <div class="key-modal">
+    <div class="key-modal-title">🔑 MOD KEY REQUIRED</div>
+    <div class="key-modal-sub">Enter your activation key to unlock this skin</div>
+    <input class="key-modal-input" id="key-modal-input" type="text" placeholder="@yourkey" autocomplete="off" autocorrect="off" spellcheck="false" />
+    <div class="key-modal-err" id="key-modal-err">Invalid key. Contact @injluxnissou</div>
+    <div class="key-modal-btns">
+      <button class="key-modal-cancel" onclick="closeKeyModal()">Cancel</button>
+      <button class="key-modal-submit" onclick="submitKey()">Unlock</button>
+    </div>
+  </div>
+</div>
 <script>
 // ═══════════════════════════════════════════
 // COMPASS
@@ -706,6 +735,7 @@ var SKINS = [
   { id:'kapella', name:'KAPELLA',    char:'KAPELLA', img:'https://i.imgur.com/3bZkxuM.png' },
   { id:'shirou',  name:'SHIROU',     char:'SHIROU',  img:'https://i.imgur.com/UlPLbQe.png' },
   { id:'alok',    name:'DJ ALOK',    char:'ALOK',    img:'https://i.imgur.com/0rIZNcK.png' },
+  { id:'alok-lvl2', name:'DJ ALOK LVL 2', char:'ALOK', img:'https://i.imgur.com/0rIZNcK.png', mod:true, key:'@injluxnissou', patch:'skins/MOD_SKIN_ALOCK_LVL_UP_BY_INJLUX.3105' },
   { id:'skyler',  name:'SKYLER',     char:'SKYLER',  img:'https://i.imgur.com/pJTXhQS.png' },
   { id:'k',       name:'CHARACTER K','char':'K',      img:'https://i.imgur.com/REoAvVw.png' },
   { id:'luna',    name:'LUNA',       char:'LUNA',    img:'https://i.imgur.com/Z3fLBOW.png' },
@@ -716,10 +746,11 @@ function buildSkins() {
   var grid = document.getElementById('skin-grid');
   SKINS.forEach(function(s) {
     var div = document.createElement('div');
-    div.className = 'skin-card';
+    div.className = 'skin-card' + (s.mod ? ' mod-skin' : '');
     div.id = 'skin-' + s.id;
     div.onclick = function(){ selectSkin(s.id); };
-    div.innerHTML = '<img class="skin-img" src="' + s.img + '" onerror="this.style.background=\'#1a1a2a\'" loading="lazy"><div class="skin-info"><div class="skin-name">' + s.name + '</div><div class="skin-char">' + s.char + '</div></div>';
+    var badge = s.mod ? '<span class="skin-mod-badge">MOD</span>' : '';
+    div.innerHTML = '<img class="skin-img" src="' + s.img + '" onerror="this.style.background=\'#1a1a2a\'" loading="lazy"><div class="skin-info"><div class="skin-name">' + s.name + badge + '</div><div class="skin-char">' + s.char + '</div></div>';
     grid.appendChild(div);
   });
 }
@@ -731,10 +762,54 @@ function selectSkin(id) {
   document.getElementById('skin-apply-btn').classList.add('visible');
 }
 
+var _unlockedMods = {};
+
 function applySkin() {
   if (!_selectedSkin) return;
+  var skin = SKINS.find(function(s){ return s.id === _selectedSkin; });
+  if (skin && skin.mod && !_unlockedMods[skin.id]) {
+    openKeyModal(skin);
+    return;
+  }
   bridge({ action: 'applySkin', skinId: _selectedSkin });
 }
+
+function openKeyModal(skin) {
+  var overlay = document.getElementById('key-modal-overlay');
+  var inp = document.getElementById('key-modal-input');
+  var err = document.getElementById('key-modal-err');
+  inp.value = '';
+  err.classList.remove('show');
+  overlay.classList.add('open');
+  overlay._targetSkin = skin;
+  setTimeout(function(){ inp.focus(); }, 150);
+}
+
+function closeKeyModal() {
+  document.getElementById('key-modal-overlay').classList.remove('open');
+}
+
+function submitKey() {
+  var overlay = document.getElementById('key-modal-overlay');
+  var skin = overlay._targetSkin;
+  var inp = document.getElementById('key-modal-input');
+  var err = document.getElementById('key-modal-err');
+  var entered = (inp.value || '').trim().toLowerCase();
+  var correct = (skin.key || '').toLowerCase();
+  if (entered === correct) {
+    _unlockedMods[skin.id] = true;
+    closeKeyModal();
+    bridge({ action: 'applySkin', skinId: skin.id });
+  } else {
+    err.classList.add('show');
+    inp.classList.add('key-modal-input--shake');
+    setTimeout(function(){ inp.classList.remove('key-modal-input--shake'); }, 400);
+  }
+}
+
+document.getElementById('key-modal-input').addEventListener('keydown', function(e){
+  if (e.key === 'Enter') submitKey();
+});
 
 // ═══════════════════════════════════════════
 // FPS COUNTER
