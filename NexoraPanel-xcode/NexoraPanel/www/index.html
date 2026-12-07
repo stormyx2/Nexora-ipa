@@ -38,11 +38,12 @@ html,body{height:100%;background:#111;color:#fff;font-family:-apple-system,'SF P
 #cmp-glow{position:absolute;inset:0;border-radius:50%;background:radial-gradient(circle,rgba(255,200,0,.55) 0%,transparent 70%);opacity:0;pointer-events:none;transition:opacity .1s;}
 .cmp-heading{font-size:48px;font-weight:200;color:#fff;font-variant-numeric:tabular-nums;margin-top:24px;letter-spacing:-1px;}
 .cmp-cardinal{font-size:16px;color:#888;margin-top:4px;letter-spacing:2px;}
-.cmp-hint{font-size:11px;color:#333;margin-top:40px;letter-spacing:1px;}
+.cmp-hint{font-size:12px;color:#666;margin-top:40px;letter-spacing:1.5px;text-align:center;}
 
 /* ── VIEWS ── */
 .view{display:none;flex-direction:column;flex:1;overflow:hidden;}
 .view.active{display:flex;}
+@keyframes viewIn{from{opacity:0;transform:translateY(10px);}to{opacity:1;transform:translateY(0);}}
 
 /* ── GAME TABS ── */
 .game-tabs{display:flex;border-bottom:1px solid var(--border);background:var(--bg);flex-shrink:0;}
@@ -75,7 +76,7 @@ html,body{height:100%;background:#111;color:#fff;font-family:-apple-system,'SF P
 .bottom-nav{display:flex;background:var(--surface);border-top:1px solid var(--border);flex-shrink:0;padding-bottom:env(safe-area-inset-bottom,0);}
 .nav-item{flex:1;padding:9px 0 8px;text-align:center;cursor:pointer;color:var(--muted);transition:color .15s;}
 .nav-item.active{color:var(--accent);}
-.nav-icon{font-size:21px;display:block;margin-bottom:2px;}
+.nav-icon{display:flex;align-items:center;justify-content:center;margin-bottom:2px;height:24px;}
 .nav-label{font-size:11px;font-weight:600;}
 
 /* ── SETTINGS ── */
@@ -105,20 +106,33 @@ html,body{height:100%;background:#111;color:#fff;font-family:-apple-system,'SF P
 /* ── SKIN ── */
 .skin-scroll{flex:1;overflow-y:auto;overflow-x:hidden;-webkit-overflow-scrolling:touch;}
 .skin-scroll::-webkit-scrollbar{display:none;}
-.skin-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;padding:14px;}
-.skin-card{background:var(--card);border-radius:12px;overflow:hidden;cursor:pointer;transition:transform .1s;border:2px solid transparent;}
-.skin-card:active{transform:scale(.97);}
+.skin-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:12px;padding:14px;}
+.skin-card{position:relative;border-radius:14px;overflow:hidden;cursor:pointer;border:2px solid transparent;aspect-ratio:3/4;background:#1a1a2a;transition:transform .15s,border-color .15s;}
+.skin-card:active{transform:scale(.95);}
 .skin-card.selected{border-color:var(--accent);}
-.skin-img{width:100%;aspect-ratio:1;object-fit:cover;display:block;background:#1a1a2a;}
-.skin-info{padding:8px 10px;}
-.skin-name{font-size:13px;font-weight:700;color:var(--text);}
-.skin-char{font-size:11px;color:var(--muted);margin-top:2px;}
-.skin-apply-wrap{padding:0 14px 14px;}
-.skin-apply-btn{width:100%;padding:13px;background:var(--accent);border:none;border-radius:10px;color:#fff;font-size:14px;font-weight:700;cursor:pointer;display:none;}
-.skin-apply-btn.visible{display:block;}
 .skin-card.mod-skin{border-color:#c9a227;}
-.skin-card.mod-skin .skin-name{color:#f0c040;}
-.skin-mod-badge{display:inline-block;background:#c9a227;color:#000;font-size:9px;font-weight:900;padding:2px 5px;border-radius:4px;margin-left:5px;vertical-align:middle;letter-spacing:.5px;}
+.skin-card-glow{position:absolute;width:120%;height:120%;left:-10%;top:-10%;border-radius:50%;filter:blur(32px);opacity:.4;pointer-events:none;z-index:0;}
+.skin-img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center top;z-index:1;}
+.skin-card-name{position:absolute;top:8px;right:8px;background:rgba(0,0,0,.72);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);padding:4px 8px;border-radius:6px;font-size:11px;font-weight:800;color:#fff;letter-spacing:.5px;z-index:2;line-height:1.2;max-width:70%;text-align:right;}
+.skin-mod-corner{position:absolute;top:8px;left:8px;background:#c9a227;color:#000;font-size:9px;font-weight:900;padding:3px 6px;border-radius:5px;z-index:2;letter-spacing:.5px;}
+/* Detail overlay */
+#skin-detail-overlay{position:fixed;inset:0;background:rgba(0,0,0,.88);z-index:9000;display:flex;align-items:flex-end;opacity:0;pointer-events:none;transition:opacity .25s;}
+#skin-detail-overlay.open{opacity:1;pointer-events:all;}
+#skin-detail-sheet{position:relative;background:#111;border-top:1.5px solid #222;border-radius:22px 22px 0 0;width:100%;padding:24px 20px 36px;transform:translateY(100%);transition:transform .32s cubic-bezier(.4,0,.2,1);display:flex;flex-direction:column;align-items:center;gap:14px;max-height:85vh;overflow-y:auto;}
+#skin-detail-overlay.open #skin-detail-sheet{transform:translateY(0);}
+#skin-detail-close{position:absolute;top:16px;right:16px;background:#2a2a2a;border:none;color:#fff;width:32px;height:32px;border-radius:50%;cursor:pointer;font-size:14px;display:flex;align-items:center;justify-content:center;line-height:1;}
+#skin-detail-img-wrap{width:160px;height:220px;border-radius:14px;overflow:hidden;position:relative;flex-shrink:0;background:#1a1a2a;}
+#skin-detail-img{width:100%;height:100%;object-fit:cover;object-position:center top;}
+#skin-detail-name{font-size:22px;font-weight:900;color:var(--text);letter-spacing:.5px;text-align:center;}
+#skin-detail-char{font-size:13px;color:var(--muted);text-align:center;margin-top:-6px;}
+#skin-detail-apply{width:100%;padding:14px;border-radius:12px;border:none;background:var(--accent);color:#fff;font-size:15px;font-weight:800;cursor:pointer;letter-spacing:.3px;}
+#skin-detail-remove{width:100%;padding:14px;border-radius:12px;border:none;background:#3a1a1a;color:var(--red);font-size:15px;font-weight:800;cursor:pointer;display:none;}
+/* Unlock mode banner */
+.unlock-mode-banner{background:var(--card);border-radius:14px;padding:16px;margin-bottom:16px;border:1px solid var(--border);}
+.unlock-mode-title{font-size:11px;font-weight:700;color:var(--muted);letter-spacing:1px;text-transform:uppercase;margin-bottom:12px;}
+.unlock-mode-pill{display:flex;background:#0d0d0d;border-radius:10px;padding:3px;gap:3px;}
+.unlock-mode-opt{flex:1;padding:9px 0;text-align:center;border-radius:8px;font-size:13px;font-weight:700;cursor:pointer;color:var(--muted);transition:all .2s;}
+.unlock-mode-opt.active{background:var(--accent);color:#fff;}
 /* Key gate modal */
 .key-modal-overlay{position:fixed;inset:0;background:rgba(0,0,0,.85);z-index:9999;display:flex;align-items:center;justify-content:center;opacity:0;pointer-events:none;transition:opacity .2s;}
 .key-modal-overlay.open{opacity:1;pointer-events:all;}
@@ -161,7 +175,7 @@ input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:20px;heigh
   </div>
   <div class="cmp-heading" id="cmp-heading">0°</div>
   <div class="cmp-cardinal" id="cmp-cardinal">N</div>
-  <div class="cmp-hint" id="cmp-hint">▲</div>
+  <div class="cmp-hint" id="cmp-hint">TAP 3× TO SKIP</div>
 </div>
 
 <div id="app">
@@ -313,9 +327,6 @@ input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:20px;heigh
     <div class="skin-scroll">
       <div class="skin-grid" id="skin-grid"></div>
     </div>
-    <div class="skin-apply-wrap">
-      <button class="skin-apply-btn" id="skin-apply-btn" onclick="applySkin()">Apply Skin</button>
-    </div>
   </div>
 
   <!-- AIMBOT VIEW -->
@@ -360,6 +371,14 @@ input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:20px;heigh
   <div class="view" id="view-settings">
     <div class="settings-scroll">
       <div class="settings-wrap">
+
+        <div class="unlock-mode-banner">
+          <div class="unlock-mode-title">Unlock Method</div>
+          <div class="unlock-mode-pill">
+            <div class="unlock-mode-opt active" id="mode-compass" onclick="setUnlockMode('compass')">🧭 Compass</div>
+            <div class="unlock-mode-opt" id="mode-calc" onclick="setUnlockMode('calc')">🔢 Calculator</div>
+          </div>
+        </div>
 
         <div class="settings-section">
           <div class="settings-section-title">License Key</div>
@@ -418,19 +437,19 @@ input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:20px;heigh
   <!-- BOTTOM NAV -->
   <div class="bottom-nav">
     <div class="nav-item active" id="nav-home" onclick="switchView('home')">
-      <span class="nav-icon">🏠</span>
+      <span class="nav-icon"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9.5L12 3l9 6.5V20a1 1 0 01-1 1H4a1 1 0 01-1-1V9.5z"/><path d="M9 21V12h6v9"/></svg></span>
       <span class="nav-label">Home</span>
     </div>
     <div class="nav-item" id="nav-skin" onclick="switchView('skin')">
-      <span class="nav-icon">👕</span>
+      <span class="nav-icon"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20.38 3.46L16 2a4 4 0 01-8 0L3.62 3.46a2 2 0 00-1.34 2.23l.58 3.57a1 1 0 00.99.84H6v10c0 1.1.9 2 2 2h8a2 2 0 002-2V10h2.15a1 1 0 00.99-.84l.58-3.57a2 2 0 00-1.34-2.23z"/></svg></span>
       <span class="nav-label">Skin</span>
     </div>
     <div class="nav-item" id="nav-aimbot" onclick="switchView('aimbot')">
-      <span class="nav-icon">🎯</span>
+      <span class="nav-icon"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="3"/><line x1="12" y1="2" x2="12" y2="5"/><line x1="12" y1="19" x2="12" y2="22"/><line x1="2" y1="12" x2="5" y2="12"/><line x1="19" y1="12" x2="22" y2="12"/></svg></span>
       <span class="nav-label">Aimbot</span>
     </div>
     <div class="nav-item" id="nav-settings" onclick="switchView('settings')">
-      <span class="nav-icon">⚙️</span>
+      <span class="nav-icon"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 00.33 1.82l.06.06a2 2 0 010 2.83 2 2 0 01-2.83 0l-.06-.06a1.65 1.65 0 00-1.82-.33 1.65 1.65 0 00-1 1.51V21a2 2 0 01-4 0v-.09A1.65 1.65 0 009 19.4a1.65 1.65 0 00-1.82.33l-.06.06a2 2 0 01-2.83-2.83l.06-.06A1.65 1.65 0 004.68 15a1.65 1.65 0 00-1.51-1H3a2 2 0 010-4h.09A1.65 1.65 0 004.6 9a1.65 1.65 0 00-.33-1.82l-.06-.06a2 2 0 012.83-2.83l.06.06A1.65 1.65 0 009 4.68a1.65 1.65 0 001-1.51V3a2 2 0 014 0v.09a1.65 1.65 0 001 1.51 1.65 1.65 0 001.82-.33l.06-.06a2 2 0 012.83 2.83l-.06.06A1.65 1.65 0 0019.4 9a1.65 1.65 0 001.51 1H21a2 2 0 010 4h-.09a1.65 1.65 0 00-1.51 1z"/></svg></span>
       <span class="nav-label">Settings</span>
     </div>
   </div>
@@ -450,6 +469,20 @@ input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:20px;heigh
       <button class="key-modal-cancel" onclick="closeKeyModal()">Cancel</button>
       <button class="key-modal-submit" onclick="submitKey()">Unlock</button>
     </div>
+  </div>
+</div>
+
+<!-- Skin Detail Sheet -->
+<div id="skin-detail-overlay" onclick="function(e){if(e.target===this)closeDetail();}">
+  <div id="skin-detail-sheet">
+    <button id="skin-detail-close" onclick="closeDetail()">✕</button>
+    <div id="skin-detail-img-wrap">
+      <img id="skin-detail-img" src="" alt="">
+    </div>
+    <div id="skin-detail-name">—</div>
+    <div id="skin-detail-char">—</div>
+    <button id="skin-detail-apply" onclick="applyFromDetail()">Apply Skin</button>
+    <button id="skin-detail-remove" onclick="removeFromDetail()">Remove Skin</button>
   </div>
 </div>
 <script>
@@ -517,9 +550,9 @@ input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:20px;heigh
     ctx.save();
     ctx.translate(cx,cy);
     ctx.beginPath();
-    ctx.moveTo(0, -(R+16));
-    ctx.lineTo(-7, -(R+2));
-    ctx.lineTo(7, -(R+2));
+    ctx.moveTo(0, -(R+18));
+    ctx.lineTo(-9, -(R+2));
+    ctx.lineTo(9, -(R+2));
     ctx.closePath();
     ctx.fillStyle='#ef4444';
     ctx.fill();
@@ -622,7 +655,9 @@ function bridge(msg) {
 var _key = '', _name = '', _activatePending = false;
 var _hackState = {};
 var _selectedSkin = null;
+var _appliedSkin = null;
 var _aimBone = 'head';
+var _unlockMode = 'compass';
 
 // ═══════════════════════════════════════════
 // INIT
@@ -633,10 +668,15 @@ document.addEventListener('DOMContentLoaded', function() {
   startFPS();
   // default aimbot bone
   document.getElementById('t-aim-head').classList.add('on');
-  // detect platform
+  // detect platform, set key placeholder
   var p = /iPhone|iPad|iPod/.test(navigator.userAgent) ? 'iOS' : 'Android';
   var el = document.getElementById('settings-platform');
   if (el) el.textContent = p;
+  var inp = document.getElementById('settings-key-input');
+  if (inp) inp.placeholder = (p === 'iOS' ? 'IOS' : 'AND') + '-XXXXXXXXXXXX';
+  // close detail overlay when tapping backdrop
+  var overlay = document.getElementById('skin-detail-overlay');
+  if (overlay) overlay.addEventListener('click', function(e){ if (e.target === overlay) closeDetail(); });
 });
 
 // ═══════════════════════════════════════════
@@ -703,8 +743,25 @@ window._nexoraValidateResult = function(valid, name, status, expiresAt) {
 function switchView(view) {
   document.querySelectorAll('.view').forEach(function(v){ v.classList.remove('active'); });
   document.querySelectorAll('.nav-item').forEach(function(n){ n.classList.remove('active'); });
-  document.getElementById('view-' + view).classList.add('active');
+  var el = document.getElementById('view-' + view);
+  el.classList.add('active');
+  el.style.animation = 'none';
+  el.offsetHeight; // reflow
+  el.style.animation = 'viewIn .22s cubic-bezier(.4,0,.2,1)';
   document.getElementById('nav-' + view).classList.add('active');
+}
+
+function setUnlockMode(mode) {
+  _unlockMode = mode;
+  document.querySelectorAll('.unlock-mode-opt').forEach(function(o){ o.classList.remove('active'); });
+  var el = document.getElementById('mode-' + mode);
+  if (el) el.classList.add('active');
+  bridge({ action: 'setUnlockMode', mode: mode });
+  // show/hide compass screen logic
+  if (mode === 'compass') {
+    var cs = document.getElementById('compass-screen');
+    if (cs) cs.classList.remove('hidden');
+  }
 }
 
 function switchGame(game, tabEl) {
@@ -742,18 +799,19 @@ function setAimBone(bone, el) {
 // ═══════════════════════════════════════════
 // SKINS
 // ═══════════════════════════════════════════
+var CDN = 'https://www.freefiremania.com.br/images/personagem/';
 var SKINS = [
-  { id:'iris',    name:'IRIS',       char:'IRIS',    img:'https://i.imgur.com/sYk6Yfe.png' },
-  { id:'maro',    name:'MARO',       char:'MARO',    img:'https://i.imgur.com/HbmBaWU.png' },
-  { id:'dimitri', name:'DIMITRI',    char:'DIMITRI', img:'https://i.imgur.com/4gBz9pI.png' },
-  { id:'kapella', name:'KAPELLA',    char:'KAPELLA', img:'https://i.imgur.com/3bZkxuM.png' },
-  { id:'shirou',  name:'SHIROU',     char:'SHIROU',  img:'https://i.imgur.com/UlPLbQe.png' },
-  { id:'alok',    name:'DJ ALOK',    char:'ALOK',    img:'https://i.imgur.com/0rIZNcK.png' },
-  { id:'alok-lvl2', name:'DJ ALOK LVL 2', char:'ALOK', img:'https://i.imgur.com/0rIZNcK.png', mod:true, key:'@injluxnissou', patch:'skins/MOD_SKIN_ALOCK_LVL_UP_BY_INJLUX.3105' },
-  { id:'skyler',  name:'SKYLER',     char:'SKYLER',  img:'https://i.imgur.com/pJTXhQS.png' },
-  { id:'k',       name:'CHARACTER K','char':'K',      img:'https://i.imgur.com/REoAvVw.png' },
-  { id:'luna',    name:'LUNA',       char:'LUNA',    img:'https://i.imgur.com/Z3fLBOW.png' },
-  { id:'steffie', name:'STEFFIE',    char:'STEFFIE', img:'https://i.imgur.com/7VcMxkB.png' }
+  { id:'iris',      name:'IRIS',         char:'IRIS',    glow:'#c084fc', img:CDN+'iris-grande.png',    fallback:'https://i.imgur.com/sYk6Yfe.png' },
+  { id:'maro',      name:'MARO',         char:'MARO',    glow:'#60a5fa', img:CDN+'maro-grande.png',    fallback:'https://i.imgur.com/HbmBaWU.png' },
+  { id:'dimitri',   name:'DIMITRI',      char:'DIMITRI', glow:'#34d399', img:CDN+'dimitri-grande.png', fallback:'https://i.imgur.com/4gBz9pI.png' },
+  { id:'kapella',   name:'KAPELLA',      char:'KAPELLA', glow:'#f472b6', img:CDN+'kapella-grande.png', fallback:'https://i.imgur.com/3bZkxuM.png' },
+  { id:'shirou',    name:'SHIROU',       char:'SHIROU',  glow:'#22ff66', img:CDN+'shirou-grande.png',  fallback:'https://i.imgur.com/UlPLbQe.png' },
+  { id:'alok',      name:'DJ ALOK',      char:'ALOK',    glow:'#38bdf8', img:CDN+'alok-grande.png',    fallback:'https://i.imgur.com/0rIZNcK.png' },
+  { id:'alok-lvl2', name:'DJ ALOK LVL 2',char:'ALOK',   glow:'#00d4ff', img:CDN+'alok-grande.png',    fallback:'https://i.imgur.com/0rIZNcK.png', mod:true, key:'@injluxnissou', patch:'skins/MOD_SKIN_ALOCK_LVL_UP_BY_INJLUX.3105' },
+  { id:'skyler',    name:'SKYLER',       char:'SKYLER',  glow:'#a3e635', img:CDN+'skyler-grande.png',  fallback:'https://i.imgur.com/pJTXhQS.png' },
+  { id:'k',         name:'CHARACTER K',  char:'K',       glow:'#ef4444', img:CDN+'k-grande.png',       fallback:'https://i.imgur.com/REoAvVw.png' },
+  { id:'luna',      name:'LUNA',         char:'LUNA',    glow:'#818cf8', img:CDN+'luna-grande.png',    fallback:'https://i.imgur.com/Z3fLBOW.png' },
+  { id:'steffie',   name:'STEFFIE',      char:'STEFFIE', glow:'#e879f9', img:CDN+'steffie-grande.png', fallback:'https://i.imgur.com/7VcMxkB.png' }
 ];
 
 function buildSkins() {
@@ -762,18 +820,88 @@ function buildSkins() {
     var div = document.createElement('div');
     div.className = 'skin-card' + (s.mod ? ' mod-skin' : '');
     div.id = 'skin-' + s.id;
-    div.onclick = function(){ selectSkin(s.id); };
-    var badge = s.mod ? '<span class="skin-mod-badge">MOD</span>' : '';
-    div.innerHTML = '<img class="skin-img" src="' + s.img + '" onerror="this.style.background=\'#1a1a2a\'" loading="lazy"><div class="skin-info"><div class="skin-name">' + s.name + badge + '</div><div class="skin-char">' + s.char + '</div></div>';
+    div.onclick = function(){ openDetail(s.id); };
+    // glow layer
+    var glow = document.createElement('div');
+    glow.className = 'skin-card-glow';
+    glow.style.background = 'radial-gradient(circle, ' + (s.glow || '#c084fc') + ' 0%, transparent 70%)';
+    div.appendChild(glow);
+    // character image with CDN fallback
+    var img = document.createElement('img');
+    img.className = 'skin-img';
+    img.loading = 'lazy';
+    img.src = s.img;
+    img.onerror = function(){ if (s.fallback && this.src !== s.fallback) this.src = s.fallback; };
+    div.appendChild(img);
+    // name badge top-right
+    var badge = document.createElement('div');
+    badge.className = 'skin-card-name';
+    badge.textContent = s.name;
+    div.appendChild(badge);
+    // MOD corner top-left
+    if (s.mod) {
+      var corner = document.createElement('div');
+      corner.className = 'skin-mod-corner';
+      corner.textContent = 'MOD';
+      div.appendChild(corner);
+    }
     grid.appendChild(div);
   });
 }
 
-function selectSkin(id) {
-  document.querySelectorAll('.skin-card').forEach(function(c){ c.classList.remove('selected'); });
-  document.getElementById('skin-' + id).classList.add('selected');
+function openDetail(id) {
+  var skin = SKINS.find(function(s){ return s.id === id; });
+  if (!skin) return;
   _selectedSkin = id;
-  document.getElementById('skin-apply-btn').classList.add('visible');
+  // highlight card
+  document.querySelectorAll('.skin-card').forEach(function(c){ c.classList.remove('selected'); });
+  var card = document.getElementById('skin-' + id);
+  if (card) card.classList.add('selected');
+  // fill detail sheet
+  var img = document.getElementById('skin-detail-img');
+  img.src = skin.img;
+  img.onerror = function(){ if (skin.fallback && img.src !== skin.fallback) img.src = skin.fallback; };
+  document.getElementById('skin-detail-name').textContent = skin.name;
+  document.getElementById('skin-detail-char').textContent = skin.char;
+  // show/hide remove button
+  var applyBtn  = document.getElementById('skin-detail-apply');
+  var removeBtn = document.getElementById('skin-detail-remove');
+  if (_appliedSkin === id) {
+    applyBtn.style.display  = 'none';
+    removeBtn.style.display = 'block';
+  } else {
+    applyBtn.style.display  = 'block';
+    removeBtn.style.display = 'none';
+  }
+  // open overlay
+  document.getElementById('skin-detail-overlay').classList.add('open');
+}
+
+function closeDetail() {
+  document.getElementById('skin-detail-overlay').classList.remove('open');
+}
+
+function applyFromDetail() {
+  if (!_selectedSkin) return;
+  var skin = SKINS.find(function(s){ return s.id === _selectedSkin; });
+  if (!skin) return;
+  if (skin.mod && !_unlockedMods[skin.id]) {
+    openKeyModal(skin);
+    return;
+  }
+  _appliedSkin = _selectedSkin;
+  bridge({ action: 'applySkin', skinId: _selectedSkin });
+  // flip buttons
+  document.getElementById('skin-detail-apply').style.display  = 'none';
+  document.getElementById('skin-detail-remove').style.display = 'block';
+}
+
+function removeFromDetail() {
+  _appliedSkin = null;
+  bridge({ action: 'removeSkin' });
+  document.getElementById('skin-detail-apply').style.display  = 'block';
+  document.getElementById('skin-detail-remove').style.display = 'none';
+  closeDetail();
 }
 
 var _unlockedMods = {};
