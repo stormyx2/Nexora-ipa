@@ -30,7 +30,9 @@ jobs:
             CODE_SIGN_IDENTITY="" \
             CODE_SIGNING_REQUIRED=NO \
             CODE_SIGNING_ALLOWED=NO \
-            ONLY_ACTIVE_ARCH=NO
+            ONLY_ACTIVE_ARCH=NO \
+            SUPPORTED_PLATFORMS=iphoneos \
+            SUPPORTS_MACCATALYST=NO
           mkdir -p build/Payload
           cp -r build/NexoraPanel.xcarchive/Products/Applications/NexoraPanel.app build/Payload/
 
