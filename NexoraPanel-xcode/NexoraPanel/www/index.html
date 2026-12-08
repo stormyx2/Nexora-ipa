@@ -22,12 +22,15 @@ html,body{height:100%;background:#111;color:#fff;font-family:-apple-system,'SF P
   --text:#fff;
 }
 
-#app{display:flex;flex-direction:column;height:100vh;max-height:100vh;height:100dvh;max-height:100dvh;}
+#app{display:flex;flex-direction:column;height:100vh;max-height:100vh;height:100dvh;max-height:100dvh;height:calc(var(--real-vh,1vh)*100);max-height:calc(var(--real-vh,1vh)*100);}
 
 /* ── HEADER ── */
-.app-header{padding:14px 18px 10px;background:var(--bg);flex-shrink:0;}
-.app-title{font-size:22px;font-weight:800;color:var(--accent);letter-spacing:-.5px;}
-.app-subtitle{font-size:13px;color:var(--text);font-weight:400;margin-top:1px;}
+.app-header{padding:14px 18px 10px;background:#111;flex-shrink:0;position:relative;overflow:hidden;min-height:64px;}
+.app-header::before{content:'';position:absolute;inset:0;background:url('banner.gif') center/cover no-repeat;opacity:.45;z-index:0;}
+.app-header::after{content:'';position:absolute;inset:0;background:linear-gradient(to bottom,rgba(0,0,0,.25) 0%,rgba(17,17,17,.88) 100%);z-index:1;}
+.app-header .app-title,.app-header .app-subtitle{position:relative;z-index:2;}
+.app-title{font-size:22px;font-weight:800;color:var(--accent);letter-spacing:-.5px;text-shadow:0 0 14px rgba(192,132,252,.7);}
+.app-subtitle{font-size:13px;font-weight:700;margin-top:1px;color:#f0c040;animation:goldGlow 2.5s ease-in-out infinite;}
 
 /* ── COMPASS SCREEN ── */
 #compass-screen{position:fixed;inset:0;background:#000;display:flex;flex-direction:column;align-items:center;justify-content:center;z-index:9999;transition:opacity .4s;}
@@ -38,7 +41,7 @@ html,body{height:100%;background:#111;color:#fff;font-family:-apple-system,'SF P
 #cmp-glow{position:absolute;inset:0;border-radius:50%;background:radial-gradient(circle,rgba(255,200,0,.55) 0%,transparent 70%);opacity:0;pointer-events:none;transition:opacity .1s;}
 .cmp-heading{font-size:48px;font-weight:200;color:#fff;font-variant-numeric:tabular-nums;margin-top:24px;letter-spacing:-1px;}
 .cmp-cardinal{font-size:16px;color:#888;margin-top:4px;letter-spacing:2px;}
-.cmp-hint{font-size:12px;color:#666;margin-top:40px;letter-spacing:1.5px;text-align:center;}
+.cmp-hint{font-size:12px;color:#666;margin-top:40px;letter-spacing:1.5px;text-align:center;opacity:0;pointer-events:none;}
 
 /* ── VIEWS ── */
 .view{display:none;flex-direction:column;flex:1;overflow:hidden;}
@@ -111,7 +114,7 @@ html,body{height:100%;background:#111;color:#fff;font-family:-apple-system,'SF P
 .skin-card:active{transform:scale(.95);}
 .skin-card.selected{border-color:var(--accent);}
 .skin-card.mod-skin{border-color:#c9a227;}
-.skin-card-glow{position:absolute;width:120%;height:120%;left:-10%;top:-10%;border-radius:50%;filter:blur(32px);opacity:.4;pointer-events:none;z-index:0;}
+.skin-card-glow{position:absolute;width:150%;height:150%;left:-25%;top:-25%;border-radius:50%;filter:blur(22px);opacity:.7;pointer-events:none;z-index:0;}
 .skin-img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center top;z-index:1;}
 .skin-card-name{position:absolute;top:8px;right:8px;background:rgba(0,0,0,.72);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);padding:4px 8px;border-radius:6px;font-size:11px;font-weight:800;color:#fff;letter-spacing:.5px;z-index:2;line-height:1.2;max-width:70%;text-align:right;}
 .skin-mod-corner{position:absolute;top:8px;left:8px;background:#c9a227;color:#000;font-size:9px;font-weight:900;padding:3px 6px;border-radius:5px;z-index:2;letter-spacing:.5px;}
@@ -162,6 +165,58 @@ input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:20px;heigh
 #fps-counter{position:fixed;bottom:calc(env(safe-area-inset-bottom,0px) + 58px);left:12px;font-size:11px;color:var(--muted);z-index:999;pointer-events:none;}
 
 .spacer{height:16px;}
+
+/* ── KEY ANIMATIONS ── */
+@keyframes goldGlow{
+  0%,100%{color:#f0c040;text-shadow:0 0 6px rgba(240,192,64,.4);}
+  50%{color:#ffd700;text-shadow:0 0 16px rgba(255,215,0,.95),0 0 28px rgba(255,180,0,.55),0 0 40px rgba(255,160,0,.25);}
+}
+@keyframes appShake{
+  0%,100%{transform:translateX(0);}
+  12%{transform:translateX(-10px);}
+  24%{transform:translateX(10px);}
+  36%{transform:translateX(-8px);}
+  48%{transform:translateX(8px);}
+  60%{transform:translateX(-5px);}
+  72%{transform:translateX(5px);}
+  84%{transform:translateX(-2px);}
+}
+@keyframes keyShakeAnim{
+  0%,100%{transform:translateX(0);}
+  20%{transform:translateX(-7px);}
+  40%{transform:translateX(7px);}
+  60%{transform:translateX(-4px);}
+  80%{transform:translateX(4px);}
+}
+@keyframes slideInLeft{
+  from{opacity:0;transform:translateX(-50px);}
+  to{opacity:1;transform:translateX(0);}
+}
+@keyframes toastIn{
+  from{opacity:0;transform:translateX(-50%) translateY(-12px) scale(.92);}
+  to{opacity:1;transform:translateX(-50%) translateY(0) scale(1);}
+}
+@keyframes toastOut{
+  from{opacity:1;}
+  to{opacity:0;transform:translateX(-50%) translateY(-8px);}
+}
+.app-shake{animation:appShake .5s ease-in-out;}
+.key-modal-input--shake{animation:keyShakeAnim .4s ease-in-out;}
+.slide-in-key{animation:slideInLeft .4s cubic-bezier(.25,.46,.45,.94) forwards;}
+
+/* Toast */
+#key-gate-toast{
+  position:fixed;top:18%;left:50%;transform:translateX(-50%) translateY(-10px);
+  background:linear-gradient(135deg,rgba(239,68,68,.96),rgba(185,28,28,.96));
+  color:#fff;padding:11px 28px;border-radius:14px;
+  font-size:15px;font-weight:900;letter-spacing:2px;
+  z-index:99999;opacity:0;pointer-events:none;
+  box-shadow:0 0 24px rgba(239,68,68,.5),0 4px 20px rgba(0,0,0,.5);
+  white-space:nowrap;text-align:center;
+  border:1px solid rgba(255,100,100,.3);
+}
+#key-gate-toast.show{animation:toastIn .25s ease forwards;}
+#key-gate-toast.hide{animation:toastOut .2s ease forwards;}
 </style>
 </head>
 <body>
@@ -457,6 +512,7 @@ input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:20px;heigh
 </div><!-- end #app -->
 
 <div id="fps-counter">FPS <span id="fps-val">0</span></div>
+<div id="key-gate-toast">🔑 KEY NOT IN</div>
 
 <!-- Key Gate Modal -->
 <div class="key-modal-overlay" id="key-modal-overlay">
@@ -654,8 +710,8 @@ function bridge(msg) {
 // ═══════════════════════════════════════════
 var _key = '', _name = '', _activatePending = false;
 var _hackState = {};
-var _selectedSkin = null;
-var _appliedSkin = null;
+var _selectedSkin = null, _appliedSkin = null;
+var _unlockedMods = {};
 var _aimBone = 'head';
 var _unlockMode = 'compass';
 
@@ -663,18 +719,24 @@ var _unlockMode = 'compass';
 // INIT
 // ═══════════════════════════════════════════
 document.addEventListener('DOMContentLoaded', function() {
+  // ── real-vh fix so panel fills phone screen exactly ──
+  function setRealVh() {
+    var vh = window.innerHeight * 0.01;
+    document.documentElement.style.setProperty('--real-vh', vh + 'px');
+  }
+  setRealVh();
+  window.addEventListener('resize', setRealVh);
+  window.addEventListener('orientationchange', function(){ setTimeout(setRealVh, 150); });
+
   loadSavedKey();
   buildSkins();
   startFPS();
-  // default aimbot bone
   document.getElementById('t-aim-head').classList.add('on');
-  // detect platform, set key placeholder
   var p = /iPhone|iPad|iPod/.test(navigator.userAgent) ? 'iOS' : 'Android';
   var el = document.getElementById('settings-platform');
   if (el) el.textContent = p;
   var inp = document.getElementById('settings-key-input');
   if (inp) inp.placeholder = (p === 'iOS' ? 'IOS' : 'AND') + '-XXXXXXXXXXXX';
-  // close detail overlay when tapping backdrop
   var overlay = document.getElementById('skin-detail-overlay');
   if (overlay) overlay.addEventListener('click', function(e){ if (e.target === overlay) closeDetail(); });
 });
@@ -706,15 +768,78 @@ function updateKeyUI(key, name, exp, active) {
   }
 }
 
+function showKeyGateToast() {
+  var toast = document.getElementById('key-gate-toast');
+  if (!toast) return;
+  toast.classList.remove('hide');
+  toast.classList.add('show');
+  // shake the whole app
+  var app = document.getElementById('app');
+  if (app) {
+    app.classList.remove('app-shake');
+    void app.offsetWidth;
+    app.classList.add('app-shake');
+    app.addEventListener('animationend', function h(){ app.classList.remove('app-shake'); app.removeEventListener('animationend',h); });
+  }
+  clearTimeout(toast._t);
+  toast._t = setTimeout(function(){
+    toast.classList.remove('show');
+    toast.classList.add('hide');
+    setTimeout(function(){ toast.classList.remove('hide'); }, 220);
+  }, 1800);
+}
+
 function doActivate() {
   var key = document.getElementById('settings-key-input').value.trim();
-  if (!key || _activatePending) return;
-  _activatePending = true;
   var btn = document.getElementById('settings-activate-btn');
   var msg = document.getElementById('settings-key-msg');
+  if (!key) {
+    // empty key shake
+    var inp2 = document.getElementById('settings-key-input');
+    if (inp2) {
+      inp2.classList.remove('key-modal-input--shake');
+      void inp2.offsetWidth;
+      inp2.classList.add('key-modal-input--shake');
+      inp2.addEventListener('animationend', function h(){ inp2.classList.remove('key-modal-input--shake'); inp2.removeEventListener('animationend',h); });
+    }
+    if (msg) { msg.className='key-msg err'; msg.textContent='Enter a key first.'; }
+    return;
+  }
+  if (_activatePending) return;
+  _activatePending = true;
   btn.disabled = true; btn.textContent = 'Validating…';
   msg.textContent = ''; msg.className = 'key-msg';
-  bridge({ action: 'validateKey', key: key });
+
+  // HTTP validation first, bridge as fallback
+  var timeout = setTimeout(function(){
+    // native bridge fallback if fetch doesn't resolve
+    bridge({ action: 'validateKey', key: key });
+  }, 6000);
+
+  fetch('https://nexora-api.vercel.app/api/validate', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ key: key }),
+    signal: AbortSignal.timeout ? AbortSignal.timeout(5500) : undefined
+  })
+  .then(function(r){ return r.json(); })
+  .then(function(data){
+    clearTimeout(timeout);
+    window._nexoraValidateResult(!!data.valid, data.name || '', data.status || '', data.expiresAt || '');
+  })
+  .catch(function(){
+    clearTimeout(timeout);
+    // fall through to bridge; bridge will call _nexoraValidateResult
+    bridge({ action: 'validateKey', key: key });
+    // if no native bridge either, show error after delay
+    setTimeout(function(){
+      if (_activatePending) {
+        _activatePending = false;
+        if (btn) { btn.disabled=false; btn.textContent='Activate'; }
+        if (msg) { msg.className='key-msg err'; msg.textContent='Could not reach server. Try again.'; }
+      }
+    }, 7000);
+  });
 }
 
 window._nexoraValidateResult = function(valid, name, status, expiresAt) {
@@ -734,7 +859,16 @@ window._nexoraValidateResult = function(valid, name, status, expiresAt) {
   updateKeyUI(_key, _name, expiresAt, true);
   if (msg) { msg.className = 'key-msg ok'; msg.textContent = '✔ Activated successfully'; }
   bridge({ action: 'heavyVibrate' });
-  document.getElementById('hdr-subtitle').textContent = _name ? _name : 'Premium';
+  var sub = document.getElementById('hdr-subtitle');
+  if (sub) {
+    var newText = _name ? _name : 'Premium';
+    sub.style.animation = 'none';
+    sub.classList.remove('slide-in-key');
+    void sub.offsetWidth;
+    sub.textContent = newText;
+    sub.classList.add('slide-in-key');
+    sub.addEventListener('animationend', function h(){ sub.classList.remove('slide-in-key'); sub.removeEventListener('animationend',h); });
+  }
 };
 
 // ═══════════════════════════════════════════
@@ -757,11 +891,7 @@ function setUnlockMode(mode) {
   var el = document.getElementById('mode-' + mode);
   if (el) el.classList.add('active');
   bridge({ action: 'setUnlockMode', mode: mode });
-  // show/hide compass screen logic
-  if (mode === 'compass') {
-    var cs = document.getElementById('compass-screen');
-    if (cs) cs.classList.remove('hidden');
-  }
+  // compass screen is managed by the IIFE — do NOT touch it here
 }
 
 function switchGame(game, tabEl) {
@@ -775,6 +905,13 @@ function switchGame(game, tabEl) {
 // HACKS
 // ═══════════════════════════════════════════
 function toggleHack(id, el) {
+  if (!_key) {
+    showKeyGateToast();
+    // force off visual if it somehow toggled
+    el.classList.remove('on');
+    _hackState[id] = false;
+    return;
+  }
   var on = !_hackState[id];
   _hackState[id] = on;
   el.classList.toggle('on', on);
@@ -799,19 +936,20 @@ function setAimBone(bone, el) {
 // ═══════════════════════════════════════════
 // SKINS
 // ═══════════════════════════════════════════
+// CDN is portrait-only — imgur links are actual skin preview outfit shots
 var CDN = 'https://www.freefiremania.com.br/images/personagem/';
 var SKINS = [
-  { id:'iris',      name:'IRIS',         char:'IRIS',    glow:'#c084fc', img:CDN+'iris-grande.png',    fallback:'https://i.imgur.com/sYk6Yfe.png' },
-  { id:'maro',      name:'MARO',         char:'MARO',    glow:'#60a5fa', img:CDN+'maro-grande.png',    fallback:'https://i.imgur.com/HbmBaWU.png' },
-  { id:'dimitri',   name:'DIMITRI',      char:'DIMITRI', glow:'#34d399', img:CDN+'dimitri-grande.png', fallback:'https://i.imgur.com/4gBz9pI.png' },
-  { id:'kapella',   name:'KAPELLA',      char:'KAPELLA', glow:'#f472b6', img:CDN+'kapella-grande.png', fallback:'https://i.imgur.com/3bZkxuM.png' },
-  { id:'shirou',    name:'SHIROU',       char:'SHIROU',  glow:'#22ff66', img:CDN+'shirou-grande.png',  fallback:'https://i.imgur.com/UlPLbQe.png' },
-  { id:'alok',      name:'DJ ALOK',      char:'ALOK',    glow:'#38bdf8', img:CDN+'alok-grande.png',    fallback:'https://i.imgur.com/0rIZNcK.png' },
-  { id:'alok-lvl2', name:'DJ ALOK LVL 2',char:'ALOK',   glow:'#00d4ff', img:CDN+'alok-grande.png',    fallback:'https://i.imgur.com/0rIZNcK.png', mod:true, key:'@injluxnissou', patch:'skins/MOD_SKIN_ALOCK_LVL_UP_BY_INJLUX.3105' },
-  { id:'skyler',    name:'SKYLER',       char:'SKYLER',  glow:'#a3e635', img:CDN+'skyler-grande.png',  fallback:'https://i.imgur.com/pJTXhQS.png' },
-  { id:'k',         name:'CHARACTER K',  char:'K',       glow:'#ef4444', img:CDN+'k-grande.png',       fallback:'https://i.imgur.com/REoAvVw.png' },
-  { id:'luna',      name:'LUNA',         char:'LUNA',    glow:'#818cf8', img:CDN+'luna-grande.png',    fallback:'https://i.imgur.com/Z3fLBOW.png' },
-  { id:'steffie',   name:'STEFFIE',      char:'STEFFIE', glow:'#e879f9', img:CDN+'steffie-grande.png', fallback:'https://i.imgur.com/7VcMxkB.png' }
+  { id:'iris',      name:'IRIS',          char:'IRIS',    glow:'#c084fc', img:'https://i.imgur.com/sYk6Yfe.png', fallback:CDN+'iris-grande.png' },
+  { id:'maro',      name:'MARO',          char:'MARO',    glow:'#60a5fa', img:'https://i.imgur.com/HbmBaWU.png', fallback:CDN+'maro-grande.png' },
+  { id:'dimitri',   name:'DIMITRI',       char:'DIMITRI', glow:'#34d399', img:'https://i.imgur.com/4gBz9pI.png', fallback:CDN+'dimitri-grande.png' },
+  { id:'kapella',   name:'KAPELLA',       char:'KAPELLA', glow:'#f472b6', img:'https://i.imgur.com/3bZkxuM.png', fallback:CDN+'kapella-grande.png' },
+  { id:'shirou',    name:'SHIROU',        char:'SHIROU',  glow:'#22ff66', img:'https://i.imgur.com/UlPLbQe.png', fallback:CDN+'shirou-grande.png' },
+  { id:'alok',      name:'DJ ALOK',       char:'ALOK',    glow:'#38bdf8', img:'https://i.imgur.com/0rIZNcK.png', fallback:CDN+'alok-grande.png' },
+  { id:'alok-lvl2', name:'DJ ALOK LVL 2', char:'ALOK',   glow:'#00d4ff', img:'https://i.imgur.com/0rIZNcK.png', fallback:CDN+'alok-grande.png', mod:true, key:'@injluxnissou', patch:'skins/MOD_SKIN_ALOCK_LVL_UP_BY_INJLUX.3105' },
+  { id:'skyler',    name:'SKYLER',        char:'SKYLER',  glow:'#a3e635', img:'https://i.imgur.com/pJTXhQS.png', fallback:CDN+'skyler-grande.png' },
+  { id:'k',         name:'CHARACTER K',   char:'K',       glow:'#ef4444', img:'https://i.imgur.com/REoAvVw.png', fallback:CDN+'k-grande.png' },
+  { id:'luna',      name:'LUNA',          char:'LUNA',    glow:'#818cf8', img:'https://i.imgur.com/Z3fLBOW.png', fallback:CDN+'luna-grande.png' },
+  { id:'steffie',   name:'STEFFIE',       char:'STEFFIE', glow:'#e879f9', img:'https://i.imgur.com/7VcMxkB.png', fallback:CDN+'steffie-grande.png' }
 ];
 
 function buildSkins() {
@@ -903,8 +1041,6 @@ function removeFromDetail() {
   document.getElementById('skin-detail-remove').style.display = 'none';
   closeDetail();
 }
-
-var _unlockedMods = {};
 
 function applySkin() {
   if (!_selectedSkin) return;
