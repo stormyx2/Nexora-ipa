@@ -68,7 +68,7 @@ html,body{height:100%;background:#0a0a0f;color:#fff;font-family:-apple-system,'S
 #cmp-glow{position:absolute;inset:0;border-radius:50%;background:radial-gradient(circle,rgba(255,200,0,.55) 0%,transparent 70%);opacity:0;pointer-events:none;transition:opacity .1s;}
 .cmp-heading{font-size:48px;font-weight:200;color:#fff;font-variant-numeric:tabular-nums;margin-top:24px;letter-spacing:-1px;}
 .cmp-cardinal{font-size:16px;color:#888;margin-top:4px;letter-spacing:2px;}
-.cmp-hint{font-size:12px;color:#666;margin-top:40px;letter-spacing:1.5px;text-align:center;opacity:0;pointer-events:none;}
+.cmp-hint{font-size:12px;color:#aaa;margin-top:40px;letter-spacing:1.5px;text-align:center;opacity:1;pointer-events:none;}
 
 /* ── VIEWS ── */
 .view{display:none;flex-direction:column;flex:1;overflow:hidden;background:transparent;}
@@ -302,7 +302,7 @@ input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:22px;heigh
   </div>
   <div class="cmp-heading" id="cmp-heading">0°</div>
   <div class="cmp-cardinal" id="cmp-cardinal">N</div>
-  <div class="cmp-hint" id="cmp-hint">TAP 3× TO SKIP</div>
+  <div class="cmp-hint" id="cmp-hint">POINT TO 50° AND HOLD 2 SECONDS</div>
 </div>
 
 <!-- ══ CALCULATOR SCREEN ══ -->
@@ -756,7 +756,7 @@ input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:22px;heigh
   var ctx    = canvas.getContext('2d');
   var W=520,H=520,cx=260,cy=260,R=230;
   var currentDeg=0,targetDeg=0,unlocked=false;
-  var unlockDeg=50,unlockTol=8,holdSampleCount=0,holdSamplesRequired=20;
+  var unlockDeg=50,unlockTol=8,holdSampleCount=0,holdSamplesRequired=40;
   var tapCount=0,tapTimer=0;
   var glowEl=document.getElementById('cmp-glow');
 
@@ -796,11 +796,7 @@ input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:22px;heigh
     else{if(holdSampleCount>0){holdSampleCount=Math.max(0,holdSampleCount-2);glowEl.style.opacity=Math.min(holdSampleCount/holdSamplesRequired,1)*0.9;}}
   };
 
-  document.getElementById('compass-screen').addEventListener('click',function(){
-    clearTimeout(tapTimer);tapCount++;
-    if(tapCount>=3){unlock();return;}
-    tapTimer=setTimeout(function(){tapCount=0;},600);
-  });
+  /* triple-tap removed — unlock is hold-at-50° only */
 
   function unlock(){
     if(unlocked||_panelUnlocked)return;unlocked=true;
@@ -808,11 +804,22 @@ input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:22px;heigh
   }
 
   drawRing(0);raf();
-  // auto-spin fallback: rotate 6°/sec when no device orientation events arrive
+  // auto-spin fallback: rotate 6°/sec; pauses at 50° window and feeds hold mechanic
   var _autoSpinActive=true;
   var _autoSpinTimer=setInterval(function(){
     if(unlocked){clearInterval(_autoSpinTimer);return;}
-    if(_autoSpinActive){targetDeg=(targetDeg+0.3)%360;}
+    if(_autoSpinActive){
+      var dist=Math.abs(targetDeg-unlockDeg);if(dist>180)dist=360-dist;
+      if(dist<unlockTol){
+        // within hold window — call updateCompassHeading to increment hold counter
+        window.updateCompassHeading(unlockDeg);
+      } else {
+        // outside window — keep spinning
+        targetDeg=(targetDeg+0.3)%360;
+        document.getElementById('cmp-heading').textContent=Math.round(targetDeg)+'°';
+        document.getElementById('cmp-cardinal').textContent=cardinalFor(targetDeg);
+      }
+    }
   },50);
   window.addEventListener('deviceorientation',function(){_autoSpinActive=false;},true);
 })();
@@ -1283,19 +1290,18 @@ function setAimBone(bone,el){
 // ═══════════════════════════════════════════
 // SKINS
 // ═══════════════════════════════════════════
-var CDN='https://www.freefiremania.com.br/images/personagem/';
 var SKINS=[
-  {id:'iris',name:'IRIS',char:'IRIS',glow:'#c084fc',img:'https://i.imgur.com/sYk6Yfe.png',fallback:CDN+'iris-grande.png'},
-  {id:'maro',name:'MARO',char:'MARO',glow:'#60a5fa',img:'https://i.imgur.com/HbmBaWU.png',fallback:CDN+'maro-grande.png'},
-  {id:'dimitri',name:'DIMITRI',char:'DIMITRI',glow:'#34d399',img:'https://i.imgur.com/4gBz9pI.png',fallback:CDN+'dimitri-grande.png'},
-  {id:'kapella',name:'KAPELLA',char:'KAPELLA',glow:'#f472b6',img:'https://i.imgur.com/3bZkxuM.png',fallback:CDN+'kapella-grande.png'},
-  {id:'shirou',name:'SHIROU',char:'SHIROU',glow:'#22ff66',img:'https://i.imgur.com/UlPLbQe.png',fallback:CDN+'shirou-grande.png'},
-  {id:'alok',name:'DJ ALOK',char:'ALOK',glow:'#38bdf8',img:'https://i.imgur.com/0rIZNcK.png',fallback:CDN+'alok-grande.png'},
-  {id:'alok-lvl2',name:'DJ ALOK LVL 2',char:'ALOK',glow:'#00d4ff',img:'https://i.imgur.com/0rIZNcK.png',fallback:CDN+'alok-grande.png',mod:true,key:'@injluxnissou',patch:'skins/MOD_SKIN_ALOCK_LVL_UP_BY_INJLUX.3105'},
-  {id:'skyler',name:'SKYLER',char:'SKYLER',glow:'#a3e635',img:'https://i.imgur.com/pJTXhQS.png',fallback:CDN+'skyler-grande.png'},
-  {id:'k',name:'CHARACTER K',char:'K',glow:'#ef4444',img:'https://i.imgur.com/REoAvVw.png',fallback:CDN+'k-grande.png'},
-  {id:'luna',name:'LUNA',char:'LUNA',glow:'#818cf8',img:'https://i.imgur.com/Z3fLBOW.png',fallback:CDN+'luna-grande.png'},
-  {id:'steffie',name:'STEFFIE',char:'STEFFIE',glow:'#e879f9',img:'https://i.imgur.com/7VcMxkB.png',fallback:CDN+'steffie-grande.png'}
+  {id:'iris',name:'IRIS',char:'IRIS',glow:'#c084fc',img:'https://media.vandal.net/m/1-2023/20231910433567_2.jpg'},
+  {id:'maro',name:'MARO',char:'MARO',glow:'#60a5fa',img:'https://media.vandal.net/m/8-2021/20218231611498_5.jpg'},
+  {id:'dimitri',name:'DIMITRI',char:'DIMITRI',glow:'#34d399',img:'https://media.vandal.net/m/8-2021/20218231611498_2.jpg'},
+  {id:'kapella',name:'KAPELLA',char:'KAPELLA',glow:'#f472b6',img:'https://media.vandal.net/m/2-2021/202121212321949_12.jpg'},
+  {id:'shirou',name:'SHIROU',char:'SHIROU',glow:'#22ff66',img:'https://media.vandal.net/m/2-2026/4/20262411312233_3.jpg'},
+  {id:'alok',name:'DJ ALOK',char:'ALOK',glow:'#38bdf8',img:'https://media.vandal.net/m/2-2021/202121212321949_15.jpg'},
+  {id:'alok-lvl2',name:'DJ ALOK LVL 2',char:'ALOK',glow:'#00d4ff',img:'https://media.vandal.net/m/2-2021/202121212321949_15.jpg',mod:true,key:'@injluxnissou',patch:'skins/MOD_SKIN_ALOCK_LVL_UP_BY_INJLUX.3105'},
+  {id:'skyler',name:'SKYLER',char:'SKYLER',glow:'#a3e635',img:'https://media.vandal.net/m/2-2026/4/20262411312233_4.jpg'},
+  {id:'k',name:'CHARACTER K',char:'K',glow:'#ef4444',img:'https://media.vandal.net/m/2-2021/202121212302133_3.jpg'},
+  {id:'luna',name:'LUNA',char:'LUNA',glow:'#818cf8',img:'https://media.vandal.net/m/1-2023/20231910433567_4.jpg'},
+  {id:'steffie',name:'STEFFIE',char:'STEFFIE',glow:'#e879f9',img:'https://media.vandal.net/m/2-2021/202121212302133_8.jpg'}
 ];
 
 function buildSkins(){
