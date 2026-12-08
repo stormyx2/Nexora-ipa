@@ -4,6 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <title>FF Panel</title>
+<script>(function(){var vh=window.innerHeight*0.01;document.documentElement.style.setProperty('--real-vh',vh+'px');})()</script>
 <style>
 *,*::before,*::after{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent;touch-action:manipulation;}
 html,body{height:100%;background:#0a0a0f;color:#fff;font-family:-apple-system,'SF Pro Display','Helvetica Neue',sans-serif;overflow:hidden;-webkit-text-size-adjust:100%;}
@@ -618,7 +619,7 @@ input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:22px;heigh
             </div>
             <div class="settings-row">
               <div class="settings-row-label">Server</div>
-              <div class="settings-row-value">nexora-api.vercel.app</div>
+              <div class="settings-row-value">nexora-web-production.railway.app</div>
             </div>
           </div>
         </div>
@@ -770,6 +771,13 @@ input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:22px;heigh
   }
 
   drawRing(0);raf();
+  // auto-spin fallback: rotate 6°/sec when no device orientation events arrive
+  var _autoSpinActive=true;
+  var _autoSpinTimer=setInterval(function(){
+    if(unlocked){clearInterval(_autoSpinTimer);return;}
+    if(_autoSpinActive){targetDeg=(targetDeg+0.3)%360;}
+  },50);
+  window.addEventListener('deviceorientation',function(){_autoSpinActive=false;},true);
 })();
 
 // ═══════════════════════════════════════════
@@ -981,17 +989,60 @@ function doActivate(){
   if(_activatePending)return;
   _activatePending=true;btn.disabled=true;btn.textContent='Validating…';msg.textContent='';msg.className='key-msg';
 
-  var timeout=setTimeout(function(){bridge({action:'validateKey',key:key});},6000);
+  // ── Offline structural validation (FNV-1a checksum, matches server _nxr_hash) ──
+  var NXR_CHARSET='ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+  function nxrHash(s){
+    var h=2166136261;
+    for(var i=0;i<s.length;i++){h=((h^s.charCodeAt(i))*16777619)>>>0;}
+    var out='';for(var j=0;j<4;j++){out+=NXR_CHARSET[h%32];h=Math.floor(h/32);}return out;
+  }
+  function validateKeyOffline(k){
+    var parts=k.toUpperCase().split('-');
+    if(parts.length!==5)return false;
+    var platform=parts[0],s0=parts[1],s1=parts[2],s2=parts[3],chk=parts[4];
+    if(['IOS','AND','PC5','BLS'].indexOf(platform)<0)return false;
+    var validChar=function(seg){if(seg.length!==4)return false;for(var i=0;i<4;i++){if(NXR_CHARSET.indexOf(seg[i])<0)return false;}return true;};
+    if(!validChar(s0)||!validChar(s1)||!validChar(s2)||!validChar(chk))return false;
+    return nxrHash('NXR4FF26'+platform+s0+s1+s2)===chk;
+  }
 
-  fetch('https://nexora-api.vercel.app/api/validate',{
+  // offline check first — instant feedback on structurally invalid keys
+  if(!validateKeyOffline(key)){
+    _activatePending=false;btn.disabled=false;btn.textContent='Activate';
+    if(msg){msg.className='key-msg err';msg.textContent='Invalid key format.';}
+    bridge({action:'vibrate'});return;
+  }
+
+  // key passes structural check — try server for HWID binding & tier info
+  var timeout=setTimeout(function(){
+    // server unreachable after 6s — accept offline-validated key
+    clearTimeout(timeout);
+    window._nexoraValidateResult(true,'','','');
+  },6000);
+
+  // get device id for HWID binding
+  var deviceId='';
+  try{deviceId=localStorage.getItem('_nxr_hwid')||'';}catch(e){}
+  if(!deviceId){deviceId='hwid_'+(Date.now().toString(36))+'_'+(Math.random().toString(36).slice(2,8));try{localStorage.setItem('_nxr_hwid',deviceId);}catch(e){}}
+
+  fetch('https://nexora-web-production.up.railway.app/api/validate',{
     method:'POST',headers:{'Content-Type':'application/json'},
-    body:JSON.stringify({key:key}),
+    body:JSON.stringify({key:key,hwid:deviceId,deviceId:deviceId}),
     signal:AbortSignal.timeout?AbortSignal.timeout(5500):undefined
   }).then(function(r){return r.json();}).then(function(data){
-    clearTimeout(timeout);window._nexoraValidateResult(!!data.valid,data.name||'',data.status||'',data.expiresAt||'');
+    clearTimeout(timeout);
+    if(data.valid){
+      window._nexoraValidateResult(true,data.key_name||'',data.status||'',data.expires_at||data.expiresAt||'');
+    } else {
+      // server rejected (revoked/expired/HWID mismatch) — trust server over offline
+      _activatePending=false;btn.disabled=false;btn.textContent='Activate';
+      var reasons={expired:'Key has expired.',banned:'Key is banned.',kicked:'Session kicked by admin.'};
+      if(msg){msg.className='key-msg err';msg.textContent=data.message||reasons[data.status]||'Key rejected by server.';}
+      bridge({action:'vibrate'});
+    }
   }).catch(function(){
-    clearTimeout(timeout);bridge({action:'validateKey',key:key});
-    setTimeout(function(){if(_activatePending){_activatePending=false;if(btn){btn.disabled=false;btn.textContent='Activate';}if(msg){msg.className='key-msg err';msg.textContent='Could not reach server. Try again.';}}},7000);
+    // network error — offline-validated key accepted
+    clearTimeout(timeout);window._nexoraValidateResult(true,'','','');
   });
 }
 
@@ -1034,7 +1085,7 @@ window._nexoraValidateResult=function(valid,name,status,expiresAt){
 function doAttach(){
   if(!_key){showKeyGateToast();return;}
   showNotif('🔗','ATTACHING…','Connecting to game',99999);
-  fetch('https://nexora-api.vercel.app/api/attach',{
+  fetch('https://nexora-web-production.up.railway.app/api/attach',{
     method:'POST',headers:{'Content-Type':'application/json'},
     body:JSON.stringify({key:_key}),
     signal:AbortSignal.timeout?AbortSignal.timeout(8000):undefined
@@ -1138,15 +1189,16 @@ function buildSkins(){
     var div=document.createElement('div');
     div.className='skin-card'+(s.mod?' mod-skin':'');div.id='skin-'+s.id;
     div.onclick=function(){openDetail(s.id);};
+    // glow background
     var glow=document.createElement('div');glow.className='skin-card-glow';
     glow.style.background='radial-gradient(circle,'+(s.glow||'#c084fc')+' 0%,transparent 70%)';
     div.appendChild(glow);
-    var img=document.createElement('img');img.className='skin-img';img.loading='lazy';img.src=s.img;
-    img.onerror=function(){
-      if(s.fallback&&this.src!==s.fallback){this.src=s.fallback;}
-      else{this.style.display='none';}
-    };
-    div.appendChild(img);
+    // CSS-only avatar — no external image, no broken img tags
+    var avatar=document.createElement('div');avatar.className='skin-avatar';
+    avatar.style.cssText='width:72px;height:72px;border-radius:50%;margin:0 auto 6px;display:flex;align-items:center;justify-content:center;font-size:28px;font-weight:900;color:#fff;text-shadow:0 2px 8px rgba(0,0,0,.7);background:radial-gradient(135deg,'+(s.glow||'#c084fc')+'44 0%,#1a1a2e 100%);border:2px solid '+(s.glow||'#c084fc')+'66;flex-shrink:0;';
+    // first letter of character name as icon
+    avatar.textContent=(s.char||s.name).charAt(0).toUpperCase();
+    div.appendChild(avatar);
     var info=document.createElement('div');info.className='skin-card-info';
     var nameEl=document.createElement('div');nameEl.textContent=s.name;info.appendChild(nameEl);
     var charEl=document.createElement('div');charEl.className='skin-card-char';charEl.textContent=s.char;info.appendChild(charEl);
