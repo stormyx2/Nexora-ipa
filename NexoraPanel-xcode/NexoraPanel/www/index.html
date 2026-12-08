@@ -34,7 +34,7 @@ html,body{height:100%;background:#0a0a0f;color:#fff;font-family:-apple-system,'S
 
 #particle-canvas{position:fixed;inset:0;z-index:0;pointer-events:none;}
 
-#app{display:flex;flex-direction:column;height:100vh;max-height:100vh;height:100dvh;max-height:100dvh;height:calc(var(--real-vh,1vh)*100);max-height:calc(var(--real-vh,1vh)*100);position:relative;z-index:1;}
+#app{display:flex;flex-direction:column;position:fixed;inset:0;z-index:1;overflow:hidden;}
 
 /* ── HEADER ── */
 .app-header{padding:14px 18px 10px;background:rgba(10,10,15,0.65);backdrop-filter:blur(24px) saturate(180%);-webkit-backdrop-filter:blur(24px) saturate(180%);flex-shrink:0;position:relative;overflow:hidden;min-height:68px;border-bottom:1px solid var(--border);}
@@ -48,6 +48,20 @@ html,body{height:100%;background:#0a0a0f;color:#fff;font-family:-apple-system,'S
 /* ── COMPASS ── */
 #compass-screen{position:fixed;inset:0;background:#000;display:flex;flex-direction:column;align-items:center;justify-content:center;z-index:9999;transition:opacity .4s;}
 #compass-screen.hidden{opacity:0;pointer-events:none;}
+
+/* ── CALCULATOR SCREEN ── */
+#calc-screen{position:fixed;inset:0;background:#1c1c1e;display:flex;flex-direction:column;align-items:center;justify-content:center;z-index:9999;transition:opacity .4s;}
+#calc-screen.hidden{opacity:0;pointer-events:none;}
+.calc-display{width:300px;background:#2c2c2e;border-radius:16px;padding:16px 20px 12px;margin-bottom:16px;text-align:right;}
+.calc-display-prev{font-size:14px;color:#666;min-height:20px;margin-bottom:4px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+.calc-display-curr{font-size:38px;color:#fff;font-family:-apple-system,monospace;letter-spacing:-1px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;line-height:1.1;}
+.calc-grid{display:grid;grid-template-columns:repeat(4,70px);gap:10px;}
+.calc-btn{height:70px;width:70px;border-radius:50%;border:none;font-size:20px;font-weight:500;cursor:pointer;transition:filter .08s;user-select:none;-webkit-user-select:none;}
+.calc-btn:active{filter:brightness(1.3);}
+.calc-btn.op{background:#ff9f0a;color:#fff;}
+.calc-btn.fn{background:#636366;color:#fff;}
+.calc-btn.num{background:#3a3a3c;color:#fff;}
+.calc-btn.zero{width:150px;border-radius:35px;text-align:left;padding-left:26px;}
 .cmp-title{font-size:14px;color:#666;letter-spacing:3px;text-transform:uppercase;margin-bottom:32px;}
 .cmp-ring-wrap{position:relative;width:260px;height:260px;}
 #cmp-canvas{width:260px;height:260px;}
@@ -289,6 +303,35 @@ input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:22px;heigh
   <div class="cmp-heading" id="cmp-heading">0°</div>
   <div class="cmp-cardinal" id="cmp-cardinal">N</div>
   <div class="cmp-hint" id="cmp-hint">TAP 3× TO SKIP</div>
+</div>
+
+<!-- ══ CALCULATOR SCREEN ══ -->
+<div id="calc-screen" style="display:none;">
+  <div class="calc-display">
+    <div class="calc-display-prev" id="calc-prev"></div>
+    <div class="calc-display-curr" id="calc-curr">0</div>
+  </div>
+  <div class="calc-grid">
+    <button class="calc-btn fn" onclick="calcAC()">AC</button>
+    <button class="calc-btn fn" onclick="calcSign()">+/−</button>
+    <button class="calc-btn fn" onclick="calcPct()">%</button>
+    <button class="calc-btn op" onclick="calcOp('÷')">÷</button>
+    <button class="calc-btn num" onclick="calcNum('7')">7</button>
+    <button class="calc-btn num" onclick="calcNum('8')">8</button>
+    <button class="calc-btn num" onclick="calcNum('9')">9</button>
+    <button class="calc-btn op" onclick="calcOp('×')">×</button>
+    <button class="calc-btn num" onclick="calcNum('4')">4</button>
+    <button class="calc-btn num" onclick="calcNum('5')">5</button>
+    <button class="calc-btn num" onclick="calcNum('6')">6</button>
+    <button class="calc-btn op" onclick="calcOp('−')">−</button>
+    <button class="calc-btn num" onclick="calcNum('1')">1</button>
+    <button class="calc-btn num" onclick="calcNum('2')">2</button>
+    <button class="calc-btn num" onclick="calcNum('3')">3</button>
+    <button class="calc-btn op" onclick="calcOp('+')">+</button>
+    <button class="calc-btn num zero" onclick="calcNum('0')">0</button>
+    <button class="calc-btn num" onclick="calcDot()">.</button>
+    <button class="calc-btn op" onclick="calcEq()">=</button>
+  </div>
 </div>
 
 <div id="app">
@@ -707,6 +750,8 @@ input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:22px;heigh
 // COMPASS
 // ═══════════════════════════════════════════
 (function(){
+  // if calc unlock mode was saved, skip compass entirely
+  try{if((localStorage.getItem('nxr_unlock_mode')||'compass')==='calc'){document.getElementById('compass-screen').style.display='none';return;}}catch(e){}
   var canvas = document.getElementById('cmp-canvas');
   var ctx    = canvas.getContext('2d');
   var W=520,H=520,cx=260,cy=260,R=230;
@@ -758,16 +803,8 @@ input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:22px;heigh
   });
 
   function unlock(){
-    if(unlocked)return;unlocked=true;
-    var scr=document.getElementById('compass-screen');
-    scr.classList.add('hidden');setTimeout(function(){scr.style.display='none';},450);
-    // trigger title animations after compass hides
-    setTimeout(function(){
-      var title=document.getElementById('app-title');
-      var sub=document.getElementById('hdr-subtitle');
-      if(title){title.style.opacity='0';title.classList.add('title-reveal');}
-      if(sub){setTimeout(function(){sub.style.opacity='0';sub.classList.add('subtitle-reveal');},180);}
-    },200);
+    if(unlocked||_panelUnlocked)return;unlocked=true;
+    unlockPanel('compass-screen');
   }
 
   drawRing(0);raf();
@@ -853,10 +890,64 @@ var _selectedSkin=null,_appliedSkin=null;
 var _unlockedMods={};
 var _aimBone='head';
 var _unlockMode='compass';
+var _panelUnlocked=false;
 var _darkMode=true;
 var _fpsOn=false,_autoAttach=false;
 var _pendingBannerURL=null,_pendingBannerFile=null;
 var _bannerPreviewScale=1,_bannerPreviewRotate=0;
+
+// ═══════════════════════════════════════════
+// UNLOCK PANEL (shared by compass + calc)
+// ═══════════════════════════════════════════
+function unlockPanel(scrId){
+  if(_panelUnlocked)return;_panelUnlocked=true;
+  var scr=document.getElementById(scrId);
+  if(scr){scr.classList.add('hidden');setTimeout(function(){scr.style.display='none';},450);}
+  setTimeout(function(){
+    var title=document.getElementById('app-title');
+    var sub=document.getElementById('hdr-subtitle');
+    if(title){title.style.opacity='0';title.classList.add('title-reveal');}
+    if(sub){setTimeout(function(){sub.style.opacity='0';sub.classList.add('subtitle-reveal');},180);}
+  },200);
+}
+
+// ═══════════════════════════════════════════
+// CALCULATOR LOGIC
+// ═══════════════════════════════════════════
+(function(){
+  var _cStr='',_cPrev='',_cOp=null,_cJustOp=false;
+  function updDisplay(){
+    document.getElementById('calc-curr').textContent=_cStr||'0';
+    document.getElementById('calc-prev').textContent=_cPrev;
+  }
+  window.calcNum=function(n){
+    if(_cStr.replace('-','').replace('.','').length>=9)return;
+    if(_cJustOp){_cStr=n;_cJustOp=false;}
+    else{_cStr=(_cStr==='0'||_cStr==='')?n:_cStr+n;}
+    updDisplay();
+  };
+  window.calcAC=function(){_cStr='';_cPrev='';_cOp=null;_cJustOp=false;updDisplay();};
+  window.calcSign=function(){if(_cStr&&_cStr!=='0')_cStr=_cStr.startsWith('-')?_cStr.slice(1):'-'+_cStr;updDisplay();};
+  window.calcPct=function(){if(_cStr){_cStr=String(parseFloat(_cStr)/100);}updDisplay();};
+  window.calcDot=function(){if(_cJustOp){_cStr='0.';_cJustOp=false;}else if(_cStr.indexOf('.')<0){_cStr=(_cStr||'0')+'.';} updDisplay();};
+  window.calcOp=function(op){
+    if(_cStr)_cPrev=(_cPrev||_cStr)+' '+op;
+    _cOp=op;_cJustOp=true;updDisplay();
+  };
+  window.calcEq=function(){
+    // secret unlock: 1337 = unlocks the panel
+    if(_cStr==='1337'){unlockPanel('calc-screen');return;}
+    var a=parseFloat(_cPrev)||0,b=parseFloat(_cStr)||0,res=b;
+    if(_cOp==='÷')res=b?a/b:0;
+    else if(_cOp==='×')res=a*b;
+    else if(_cOp==='−')res=a-b;
+    else if(_cOp==='+')res=a+b;
+    _cPrev=(_cPrev?_cPrev+' '+_cStr:'')+'=';
+    _cStr=String(parseFloat(res.toFixed(9)));
+    _cOp=null;_cJustOp=true;
+    updDisplay();
+  };
+})();
 
 // ═══════════════════════════════════════════
 // NOTIFICATION SYSTEM
@@ -905,6 +996,17 @@ document.addEventListener('DOMContentLoaded',function(){
   window.addEventListener('orientationchange',function(){setTimeout(setRealVh,150);});
 
   loadSavedKey();buildSkins();
+  // restore unlock mode from localStorage
+  try{
+    var savedMode=localStorage.getItem('nxr_unlock_mode')||'compass';
+    _unlockMode=savedMode;
+    document.querySelectorAll('.unlock-mode-opt').forEach(function(o){o.classList.remove('active');});
+    var mEl=document.getElementById('mode-'+savedMode);if(mEl)mEl.classList.add('active');
+    if(savedMode==='calc'){
+      var calScr=document.getElementById('calc-screen');
+      if(calScr)calScr.style.display='flex';
+    }
+  }catch(e){}
 
   document.getElementById('t-aim-head').classList.add('on');
 
@@ -992,8 +1094,9 @@ function doActivate(){
   // ── Offline structural validation (FNV-1a checksum, matches server _nxr_hash) ──
   var NXR_CHARSET='ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
   function nxrHash(s){
-    var h=2166136261;
-    for(var i=0;i<s.length;i++){h=((h^s.charCodeAt(i))*16777619)>>>0;}
+    var h=BigInt(2166136261);var MASK=BigInt(0xFFFFFFFF);
+    for(var i=0;i<s.length;i++){h=(h^BigInt(s.charCodeAt(i)))*BigInt(16777619)&MASK;}
+    h=Number(h);
     var out='';for(var j=0;j<4;j++){out+=NXR_CHARSET[h%32];h=Math.floor(h/32);}return out;
   }
   function validateKeyOffline(k){
@@ -1129,8 +1232,20 @@ function switchView(view){
 
 function setUnlockMode(mode){
   _unlockMode=mode;
+  try{localStorage.setItem('nxr_unlock_mode',mode);}catch(e){}
   document.querySelectorAll('.unlock-mode-opt').forEach(function(o){o.classList.remove('active');});
   var el=document.getElementById('mode-'+mode);if(el)el.classList.add('active');
+  if(!_panelUnlocked){
+    var cmpScr=document.getElementById('compass-screen');
+    var calScr=document.getElementById('calc-screen');
+    if(mode==='calc'){
+      if(cmpScr){cmpScr.style.display='none';}
+      if(calScr){calScr.style.display='flex';}
+    } else {
+      if(calScr){calScr.style.display='none';}
+      if(cmpScr){cmpScr.style.display='flex';cmpScr.style.opacity='1';}
+    }
+  }
   bridge({action:'setUnlockMode',mode:mode});
 }
 
@@ -1193,11 +1308,21 @@ function buildSkins(){
     var glow=document.createElement('div');glow.className='skin-card-glow';
     glow.style.background='radial-gradient(circle,'+(s.glow||'#c084fc')+' 0%,transparent 70%)';
     div.appendChild(glow);
-    // CSS-only avatar — no external image, no broken img tags
+    // avatar with real character image, fallback chain: imgur → CDN → letter
     var avatar=document.createElement('div');avatar.className='skin-avatar';
-    avatar.style.cssText='width:72px;height:72px;border-radius:50%;margin:0 auto 6px;display:flex;align-items:center;justify-content:center;font-size:28px;font-weight:900;color:#fff;text-shadow:0 2px 8px rgba(0,0,0,.7);background:radial-gradient(135deg,'+(s.glow||'#c084fc')+'44 0%,#1a1a2e 100%);border:2px solid '+(s.glow||'#c084fc')+'66;flex-shrink:0;';
-    // first letter of character name as icon
-    avatar.textContent=(s.char||s.name).charAt(0).toUpperCase();
+    avatar.style.cssText='width:72px;height:72px;border-radius:12px;margin:0 auto 6px;overflow:hidden;position:relative;background:radial-gradient(135deg,'+(s.glow||'#c084fc')+'44 0%,#1a1a2e 100%);border:2px solid '+(s.glow||'#c084fc')+'66;flex-shrink:0;display:flex;align-items:center;justify-content:center;';
+    var img=document.createElement('img');
+    img.style.cssText='width:100%;height:100%;object-fit:cover;position:absolute;inset:0;';
+    img.src=s.img||s.fallback||'';
+    img.onerror=function(){
+      if(s.fallback&&img.src!==s.fallback){img.src=s.fallback;}
+      else{img.style.display='none';}
+    };
+    var fallbackLetter=document.createElement('div');
+    fallbackLetter.style.cssText='font-size:28px;font-weight:900;color:#fff;text-shadow:0 2px 8px rgba(0,0,0,.7);position:relative;z-index:1;';
+    fallbackLetter.textContent=(s.char||s.name).charAt(0).toUpperCase();
+    avatar.appendChild(img);
+    avatar.appendChild(fallbackLetter);
     div.appendChild(avatar);
     var info=document.createElement('div');info.className='skin-card-info';
     var nameEl=document.createElement('div');nameEl.textContent=s.name;info.appendChild(nameEl);
