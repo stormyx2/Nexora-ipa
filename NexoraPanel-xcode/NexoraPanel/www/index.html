@@ -804,24 +804,52 @@ input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:22px;heigh
   }
 
   drawRing(0);raf();
-  // auto-spin fallback: rotate 6°/sec; pauses at 50° window and feeds hold mechanic
-  var _autoSpinActive=true;
-  var _autoSpinTimer=setInterval(function(){
-    if(unlocked){clearInterval(_autoSpinTimer);return;}
-    if(_autoSpinActive){
-      var dist=Math.abs(targetDeg-unlockDeg);if(dist>180)dist=360-dist;
-      if(dist<unlockTol){
-        // within hold window — call updateCompassHeading to increment hold counter
-        window.updateCompassHeading(unlockDeg);
-      } else {
-        // outside window — keep spinning
-        targetDeg=(targetDeg+0.3)%360;
-        document.getElementById('cmp-heading').textContent=Math.round(targetDeg)+'°';
-        document.getElementById('cmp-cardinal').textContent=cardinalFor(targetDeg);
-      }
-    }
-  },50);
-  window.addEventListener('deviceorientation',function(){_autoSpinActive=false;},true);
+
+  // real-device gyro
+  var _hasGyro=false;
+  window.addEventListener('deviceorientation',function(e){
+    if(e.alpha==null&&e.beta==null&&e.gamma==null)return;
+    _hasGyro=true;
+  },{once:true,passive:true});
+
+  // drag-to-rotate: works on BlueStacks (mouse) and real touch devices as fallback
+  var _drag=false,_dragStartAngle=0,_dragStartDeg=0;
+  function _angleFromCenter(ex,ey){
+    var r=canvas.getBoundingClientRect();
+    var dx=(ex-r.left)/(r.right-r.left)*W-cx;
+    var dy=(ey-r.top)/(r.bottom-r.top)*H-cy;
+    return Math.atan2(dx,-dy)*180/Math.PI;
+  }
+  canvas.addEventListener('mousedown',function(e){
+    if(unlocked)return;_drag=true;
+    _dragStartAngle=_angleFromCenter(e.clientX,e.clientY);
+    _dragStartDeg=targetDeg;e.preventDefault();
+  });
+  window.addEventListener('mousemove',function(e){
+    if(!_drag||unlocked)return;
+    var a=_angleFromCenter(e.clientX,e.clientY);
+    var delta=a-_dragStartAngle;
+    var newDeg=((_dragStartDeg+delta)%360+360)%360;
+    targetDeg=newDeg;
+    window.updateCompassHeading(newDeg);
+    e.preventDefault();
+  });
+  window.addEventListener('mouseup',function(){_drag=false;});
+  canvas.addEventListener('touchstart',function(e){
+    if(unlocked)return;_drag=true;
+    var t=e.touches[0];_dragStartAngle=_angleFromCenter(t.clientX,t.clientY);
+    _dragStartDeg=targetDeg;e.preventDefault();
+  },{passive:false});
+  window.addEventListener('touchmove',function(e){
+    if(!_drag||unlocked)return;
+    var t=e.touches[0];var a=_angleFromCenter(t.clientX,t.clientY);
+    var delta=a-_dragStartAngle;
+    var newDeg=((_dragStartDeg+delta)%360+360)%360;
+    targetDeg=newDeg;
+    window.updateCompassHeading(newDeg);
+    e.preventDefault();
+  },{passive:false});
+  window.addEventListener('touchend',function(){_drag=false;});
 })();
 
 // ═══════════════════════════════════════════
