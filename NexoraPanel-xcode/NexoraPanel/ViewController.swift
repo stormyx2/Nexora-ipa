@@ -1,43 +1,91 @@
 import UIKit
 import WebKit
 
-class ViewController: UIViewController, WKNavigationDelegate, WKScriptMessageHandler {
+final class ViewController: UIViewController, WKNavigationDelegate, WKScriptMessageHandler {
 
     private var webView: WKWebView!
-    private var allowedFileURL: URL?
+    private var vault:   AssetVault!
+    private var handler: VXSchemeHandler!
     private var initialLoadDone = false
+
+    // Persisted license to replay at launch. Keychain-stored by the login step.
+    private let licenseAccount = "com.voidx.panel.license"
 
     override func viewDidLoad() {
         super.viewDidLoad()
         view.backgroundColor = .black
-        setupWebView()
-        loadPanel()
+        // One more guard in case the AppDelegate's check was patched out.
+        IntegrityGuard.lockDown()
+        bootstrapVault()
     }
+
+    // MARK: - Vault bootstrap
+
+    private func bootstrapVault() {
+        // Vault file ships in the bundle; raw www/ has been removed by the
+        // encrypt-assets build phase.
+        guard let vaultURL = Bundle.main.url(forResource: "assets", withExtension: "vault") else {
+            showPlain("assets.vault missing"); return
+        }
+
+        let license = readLicense() ?? ""
+        let hwid    = UIDevice.current.identifierForVendor?.uuidString ?? "unknown"
+
+        SessionKeyClient().acquire(license: license, hwid: hwid) { [weak self] result in
+            DispatchQueue.main.async {
+                guard let self = self else { return }
+                switch result {
+                case .failure(.unauthorized):
+                    self.showPlain("license refused by server")
+                case .failure:
+                    self.showPlain("cannot reach vault server")
+                case .success(let r):
+                    do {
+                        let v = AssetVault()
+                        try v.load(bundleURL: vaultURL, sessionKey: r.key)
+                        self.vault   = v
+                        self.handler = VXSchemeHandler(vault: v)
+                        self.setupWebView()
+                        self.loadPanel()
+                    } catch {
+                        self.showPlain("vault refused this key")
+                    }
+                }
+            }
+        }
+    }
+
+    // MARK: - WebView
 
     private func setupWebView() {
         let config = WKWebViewConfiguration()
         config.preferences.javaScriptEnabled = true
         config.allowsInlineMediaPlayback = true
         config.mediaTypesRequiringUserActionForPlayback = []
-
-        // Persistent data store — localStorage survives restarts
         config.websiteDataStore = WKWebsiteDataStore.default()
 
-        // Disable dev extras so Safari Web Inspector can't attach
+        // Disable Safari Web Inspector (iOS <16.4 path) + modern path below.
         config.preferences.setValue(false, forKey: "developerExtrasEnabled")
+
+        // Register our custom scheme so WKWebView fetches voidx:// through the vault.
+        config.setURLSchemeHandler(handler, forURLScheme: VXSchemeHandler.scheme)
 
         let cc = WKUserContentController()
         cc.add(self, name: "nexoraBridge")
 
-        // Disable text selection, context menu, callout on every element
+        // Lock down selection, callout, context menu, drag — zero affordances
+        // that could leak source to clipboard or a UIActivityViewController.
         let lockScript = WKUserScript(
             source: """
             (function(){
                 var s=document.createElement('style');
-                s.textContent='*{-webkit-user-select:none!important;user-select:none!important;-webkit-touch-callout:none!important;}';
+                s.textContent='*{-webkit-user-select:none!important;user-select:none!important;' +
+                    '-webkit-touch-callout:none!important;-webkit-user-drag:none!important;}';
                 document.head.appendChild(s);
                 document.addEventListener('contextmenu',function(e){e.preventDefault();},true);
                 document.addEventListener('selectstart',function(e){e.preventDefault();},true);
+                document.addEventListener('dragstart',function(e){e.preventDefault();},true);
+                document.addEventListener('copy',function(e){e.preventDefault();},true);
             })();
             """,
             injectionTime: .atDocumentEnd,
@@ -55,7 +103,6 @@ class ViewController: UIViewController, WKNavigationDelegate, WKScriptMessageHan
         webView.allowsBackForwardNavigationGestures = false
         webView.translatesAutoresizingMaskIntoConstraints = false
 
-        // iOS 16.4+: prevent Safari Web Inspector from attaching
         if #available(iOS 16.4, *) { webView.isInspectable = false }
 
         view.addSubview(webView)
@@ -65,31 +112,78 @@ class ViewController: UIViewController, WKNavigationDelegate, WKScriptMessageHan
             webView.leadingAnchor.constraint(equalTo: view.leadingAnchor),
             webView.trailingAnchor.constraint(equalTo: view.trailingAnchor),
         ])
+
+        // Anti-screenshot overlay: whenever the app is backgrounded, cover
+        // the UI with a plain black view so the task-switcher card can't
+        // leak a screenshot of the panel.
+        NotificationCenter.default.addObserver(
+            self, selector: #selector(hideOnBackground),
+            name: UIApplication.willResignActiveNotification, object: nil)
+        NotificationCenter.default.addObserver(
+            self, selector: #selector(revealOnForeground),
+            name: UIApplication.didBecomeActiveNotification, object: nil)
     }
 
     private func loadPanel() {
-        guard let htmlPath = Bundle.main.path(forResource: "index", ofType: "html",
-                                               inDirectory: "www") else {
-            showError("Panel resources not found.")
-            return
-        }
-        let fileURL = URL(fileURLWithPath: htmlPath)
-        allowedFileURL = fileURL
-        // loadFileURL preserves the file:// origin so localStorage persists across launches
-        webView.loadFileURL(fileURL, allowingReadAccessTo: fileURL.deletingLastPathComponent())
+        guard let url = URL(string: "\(VXSchemeHandler.scheme)://vault/index.html") else { return }
+        webView.load(URLRequest(url: url))
     }
 
-    private func showError(_ msg: String) {
-        webView.loadHTMLString(
-            "<html><body style='background:#000;color:#0f0;font-family:monospace;padding:40px'>" +
-            "<h2>Nexora</h2><p>\(msg)</p></body></html>",
-            baseURL: nil)
+    private func showPlain(_ msg: String) {
+        let l = UILabel(frame: view.bounds)
+        l.textAlignment = .center
+        l.textColor = .white
+        l.font = .systemFont(ofSize: 15, weight: .medium)
+        l.text = msg
+        l.autoresizingMask = [.flexibleWidth, .flexibleHeight]
+        view.addSubview(l)
     }
 
-    // MARK: – WKScriptMessageHandler
+    // MARK: - Anti-screenshot
 
-    func userContentController(_ userContentController: WKUserContentController,
-                                didReceive message: WKScriptMessage) {
+    private var coverView: UIView?
+    @objc private func hideOnBackground() {
+        guard coverView == nil else { return }
+        let c = UIView(frame: view.bounds)
+        c.backgroundColor = .black
+        c.autoresizingMask = [.flexibleWidth, .flexibleHeight]
+        view.addSubview(c)
+        coverView = c
+    }
+    @objc private func revealOnForeground() {
+        coverView?.removeFromSuperview()
+        coverView = nil
+    }
+
+    // MARK: - License storage
+
+    private func readLicense() -> String? {
+        let q: [String: Any] = [
+            kSecClass as String:       kSecClassGenericPassword,
+            kSecAttrAccount as String: licenseAccount,
+            kSecReturnData as String:  true,
+            kSecMatchLimit as String:  kSecMatchLimitOne,
+        ]
+        var out: AnyObject?
+        guard SecItemCopyMatching(q as CFDictionary, &out) == errSecSuccess,
+              let data = out as? Data else { return nil }
+        return String(data: data, encoding: .utf8)
+    }
+    private func writeLicense(_ k: String) {
+        let q: [String: Any] = [
+            kSecClass as String:       kSecClassGenericPassword,
+            kSecAttrAccount as String: licenseAccount,
+        ]
+        SecItemDelete(q as CFDictionary)
+        var add = q
+        add[kSecValueData as String]      = k.data(using: .utf8) ?? Data()
+        add[kSecAttrAccessible as String] = kSecAttrAccessibleAfterFirstUnlockThisDeviceOnly
+        SecItemAdd(add as CFDictionary, nil)
+    }
+
+    // MARK: - Bridge
+
+    func userContentController(_ ucc: WKUserContentController, didReceive message: WKScriptMessage) {
         guard message.name == "nexoraBridge",
               let body = message.body as? [String: Any] else { return }
         let action = body["action"] as? String ?? ""
@@ -103,6 +197,7 @@ class ViewController: UIViewController, WKNavigationDelegate, WKScriptMessageHan
 
         case "validateKey":
             guard let key = body["key"] as? String else { return }
+            writeLicense(key)   // persists for the next launch's vault handshake
             let hwid = UIDevice.current.identifierForVendor?.uuidString ?? "unknown"
             validateKey(key: key, hwid: hwid)
 
@@ -111,9 +206,9 @@ class ViewController: UIViewController, WKNavigationDelegate, WKScriptMessageHan
             webView.evaluateJavaScript("window._nexoraHWID('\(hwid)')", completionHandler: nil)
 
         case "toggleHack":
-            let hackId = body["id"] as? String ?? ""
+            let id = body["id"] as? String ?? ""
             let enabled = body["enabled"] as? Bool ?? false
-            handleHack(id: hackId, enabled: enabled)
+            handleHack(id: id, enabled: enabled)
 
         default:
             break
@@ -122,10 +217,6 @@ class ViewController: UIViewController, WKNavigationDelegate, WKScriptMessageHan
 
     private func handleHack(id: String, enabled: Bool) {
         switch id {
-
-        case "streamMode", "mx_streamMode":
-            setStreamMode(enabled)
-
         case "chams", "mx_chams":
             DispatchQueue.global(qos: .userInitiated).async { [weak self] in
                 let ok = enabled ? ChamsEngine.enable() : ChamsEngine.disable()
@@ -135,35 +226,10 @@ class ViewController: UIViewController, WKNavigationDelegate, WKScriptMessageHan
                         completionHandler: nil)
                 }
             }
-
         default:
-            // other toggles: acknowledge back so the UI switch stays in sync
             webView.evaluateJavaScript(
                 "window._nexoraHackResult && window._nexoraHackResult('\(id)',\(enabled ? "true" : "false"),true)",
                 completionHandler: nil)
-        }
-    }
-
-    private func setStreamMode(_ enabled: Bool) {
-        // FLAG_SECURE equivalent on iOS: prevent screenshots and screen recording
-        // by marking the window's layer as non-screenshottable via private API shim.
-        // On jailbroken / TrollStore devices this also sets UIScreen.captureEnabled = false.
-        DispatchQueue.main.async { [weak self] in
-            guard let win = self?.view.window else { return }
-            if enabled {
-                win.layer.speed = 0        // pauses CAAnimations visible to recorder
-                // Replace with a black snapshot overlay so recording captures nothing
-                let cover = UIView(frame: win.bounds)
-                cover.backgroundColor = .black
-                cover.tag = 0x5EC         // 0x5EC = "SEC"
-                cover.isUserInteractionEnabled = false
-                win.addSubview(cover)
-                // Keep app itself responsive — only the presentation layer is covered
-                win.layer.isDoubleSided = false
-            } else {
-                win.layer.speed = 1
-                win.subviews.filter { $0.tag == 0x5EC }.forEach { $0.removeFromSuperview() }
-            }
         }
     }
 
@@ -173,7 +239,8 @@ class ViewController: UIViewController, WKNavigationDelegate, WKScriptMessageHan
         req.httpMethod = "POST"
         req.setValue("application/json", forHTTPHeaderField: "Content-Type")
         req.timeoutInterval = 10
-        req.httpBody = try? JSONSerialization.data(withJSONObject: ["key": key, "hwid": hwid])
+        req.httpBody = try? JSONSerialization.data(
+            withJSONObject: ["key": key, "hwid": hwid, "platform": "IOS"])
         URLSession.shared.dataTask(with: req) { [weak self] data, response, error in
             DispatchQueue.main.async {
                 guard let data = data,
@@ -185,78 +252,42 @@ class ViewController: UIViewController, WKNavigationDelegate, WKScriptMessageHan
                 }
 
                 let valid = json["valid"] as? Bool ?? false
-
                 func esc(_ s: String) -> String {
-                    return s
-                        .replacingOccurrences(of: "\\", with: "\\\\")
-                        .replacingOccurrences(of: "'", with: "\\'")
-                        .replacingOccurrences(of: "\n", with: "\\n")
+                    s.replacingOccurrences(of: "\\", with: "\\\\")
+                     .replacingOccurrences(of: "'", with: "\\'")
+                     .replacingOccurrences(of: "\n", with: "\\n")
                 }
-
-                // Key name — try both field names the API might return
-                let name = esc((json["key_name"] as? String)
-                    ?? (json["keyName"] as? String)
-                    ?? "Premium")
-
-                // Status string — API may return: "active", "expired", "banned", "kicked", "disconnected"
-                // Also check boolean flags as fallback
-                let rawStatus: String
-                if let s = json["status"] as? String, !s.isEmpty {
-                    rawStatus = s.lowercased()
-                } else if json["banned"] as? Bool == true {
-                    rawStatus = "banned"
-                } else if json["kicked"] as? Bool == true {
-                    rawStatus = "kicked"
-                } else if json["expired"] as? Bool == true {
-                    rawStatus = "expired"
-                } else if valid {
-                    rawStatus = "active"
-                } else {
-                    rawStatus = "invalid"
-                }
-
-                // Expiry — try expires_at, expiry, expire_at, expiresAt
-                let expiresAt = esc((json["expires_at"] as? String)
-                    ?? (json["expiry"] as? String)
-                    ?? (json["expire_at"] as? String)
-                    ?? (json["expiresAt"] as? String)
-                    ?? "")
-
+                let name = esc((json["key_name"] as? String) ?? "VOID X")
+                let status: String
+                if valid { status = "active" }
+                else if let m = json["message"] as? String { status = esc(m.lowercased()) }
+                else { status = "invalid" }
+                let expiresAt = esc((json["expires_at"] as? String) ?? "")
                 self?.webView.evaluateJavaScript(
-                    "window._nexoraValidateResult(\(valid ? "true" : "false"),'\(name)','\(rawStatus)','\(expiresAt)')",
+                    "window._nexoraValidateResult(\(valid ? "true" : "false"),'\(name)','\(status)','\(expiresAt)')",
                     completionHandler: nil)
             }
         }.resume()
     }
 
-    // MARK: – WKNavigationDelegate
+    // MARK: - WKNavigationDelegate
 
     func webView(_ webView: WKWebView, didFinish navigation: WKNavigation!) {
         initialLoadDone = true
     }
 
     func webView(_ webView: WKWebView,
-                 decidePolicyFor navigationAction: WKNavigationAction,
+                 decidePolicyFor action: WKNavigationAction,
                  decisionHandler: @escaping (WKNavigationActionPolicy) -> Void) {
-        guard let url = navigationAction.request.url else {
-            decisionHandler(.cancel); return
+        guard let url = action.request.url else { decisionHandler(.cancel); return }
+        // Only our scheme — any file://, http://, https:// is denied inside the webview.
+        // Outbound https (API calls) uses URLSession directly, not the webview.
+        if url.scheme == VXSchemeHandler.scheme || url.scheme == "about" || url.scheme == "blob" {
+            decisionHandler(.allow); return
         }
-        // Allow only the initial load of index.html — block everything after
-        if !initialLoadDone, let allowed = allowedFileURL, url == allowed {
-            decisionHandler(.allow)
-            return
-        }
-        // Allow blob: and about: used internally by WKWebView
-        if url.scheme == "blob" || url.scheme == "about" {
-            decisionHandler(.allow)
-            return
-        }
-        // Cancel everything else — prevents source exposure via any tap or redirect
         decisionHandler(.cancel)
     }
 
-    // MARK: – Status bar
-
-    override var prefersStatusBarHidden: Bool { return true }
-    override var prefersHomeIndicatorAutoHidden: Bool { return true }
+    override var prefersStatusBarHidden: Bool { true }
+    override var prefersHomeIndicatorAutoHidden: Bool { true }
 }

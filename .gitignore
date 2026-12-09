@@ -1,0 +1,13 @@
+# Xcode
+build/
+DerivedData/
+*.xcuserdatad/
+*.xcworkspace/xcuserdata/
+xcuserdata/
+
+# the raw www/ is still committed as source, but the built .vault is not:
+# it's generated per-build from VOIDX_BUILD_KEY
+*.vault
+
+# the build-time secret lives in your user settings, never in the repo
+.voidx_build_key
