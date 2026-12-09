@@ -1,42 +1,45 @@
-# CI build — one-time secret setup
+# CI build — zero Apple setup, zero repo secrets
 
-The `build-ipa.yml` workflow produces a signed `.ipa` on every push to
-`main`. You need to upload 7 repo secrets ONCE. After that, every merge
-creates a Release with the `.ipa` attached.
-
-Go to **Settings → Secrets and variables → Actions → New repository secret**
-and add these names:
-
-| secret | what it is | how to generate |
-|---|---|---|
-| `APPLE_CERT_P12_BASE64` | your iOS signing cert | `security export -k login.keychain -t certs -f pkcs12 -P 'pw' -o cert.p12 && base64 -i cert.p12 \| pbcopy` |
-| `APPLE_CERT_PASSWORD` | passphrase for the `.p12` above | the `pw` you chose during export |
-| `APPLE_PROVISIONING_PROFILE_BASE64` | your `.mobileprovision` | `base64 -i Nexora.mobileprovision \| pbcopy` |
-| `APPLE_PROVISION_UUID` | the UUID inside the profile | `security cms -D -i Nexora.mobileprovision \| grep -A1 UUID` |
-| `APPLE_TEAM_ID` | your 10-char Apple team id | developer.apple.com → Membership |
-| `APPLE_BUNDLE_ID` | matches the profile | default: `com.nexora.panel` |
-| `KEYCHAIN_PASSWORD` | throwaway scope for the CI keychain | any random string, `openssl rand -hex 16` |
-| `VOIDX_BUILD_KEY` | asset-vault build secret | `openssl rand -hex 32` — **do not rotate** or old ipas can't decrypt |
-
-Optional:
-| secret | default | notes |
-|---|---|---|
-| `EXPORT_METHOD` | `ad-hoc` | set to `development` for a dev build, `app-store` for TestFlight/App Store |
+The `build-ipa.yml` workflow produces an **unsigned** VOID X `.ipa` on
+every push to `main`. You don't need an Apple Developer account. You
+don't need to upload anything in Settings. The pipeline just runs.
 
 ## What triggers a build
 
 - every push to `main` (including merges from feature PRs)
-- or manually from **Actions → build ipa → Run workflow** on the `main` branch
+- or manually from **Actions → build ipa → Run workflow**
 
 ## Where the .ipa lands
 
 - **Releases tab** — tagged `build-<run_number>`, newest at the top
 - **workflow run artifact** — under the Actions tab, named `VoidX-ipa-<sha>`
-  (kept for 90 days by default)
 
-## What the pipeline verifies before publishing
+## How your buyers install it (unsigned path)
 
-- the `.ipa` contains **no `www/`** folder (closed-source check)
-- the `.ipa` contains `assets.vault` (asset-encryption step ran)
+Pick any one, all free, all on-device:
 
-If either check fails the workflow fails and no release is published.
+| installer   | iOS  | notes |
+|---|---|---|
+| **TrollStore** | 14.0 – 17.0 | permanent install, zero re-sign needed. Best option if the phone supports it. |
+| **Scarlet**    | any         | on-device re-sign with a shared enterprise cert. |
+| **Esign**      | any         | same as Scarlet, slightly different UI. |
+| **Feather**    | any         | newer alternative, cleaner UI. |
+| **Sideloadly** | any         | needs a Mac/Windows + USB cable; signs with the buyer's free Apple ID, re-sign every 7 days. |
+
+For Morocco testers with no PC: Scarlet, Esign or Feather. Share the
+Releases download URL, they open it in Safari, tap "install with
+<installer>", done.
+
+## What's in the repo
+
+`.voidx_build_key` — the stable asset-vault build key. **Do not rotate
+or delete this file.** The vault in old `.ipa` builds is decrypted with
+HKDF(this key || server-key-from-/api/attest). If you ever regenerate
+it, every existing installed .ipa will fail to decrypt its vault on
+next launch and users will see "vault refused this key".
+
+## Verifying the closed-source guarantee
+
+The pipeline fails the build if `www/` leaks into the shipped `.ipa`
+or if `assets.vault` is missing. Check the **Verify closed-source**
+step in a run log to confirm.

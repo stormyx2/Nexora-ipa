@@ -9,5 +9,8 @@ xcuserdata/
 # it's generated per-build from VOIDX_BUILD_KEY
 *.vault
 
-# the build-time secret lives in your user settings, never in the repo
-.voidx_build_key
+# The build-time key WAS kept out of the repo for a signed build.
+# With no Apple cert we ship unsigned .ipa + rely on buyers re-signing,
+# so the build-key secrecy buys nothing — the real wall is the backend
+# that gates the server-side half of the vault key at /api/attest.
+# .voidx_build_key is now committed so old .ipas keep decrypting.
