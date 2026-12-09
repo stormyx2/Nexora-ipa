@@ -1,5 +1,6 @@
 import UIKit
 import WebKit
+import CryptoKit
 
 final class ViewController: UIViewController, WKNavigationDelegate, WKScriptMessageHandler {
 
@@ -31,28 +32,19 @@ final class ViewController: UIViewController, WKNavigationDelegate, WKScriptMess
         let license = readLicense() ?? ""
         let hwid    = UIDevice.current.identifierForVendor?.uuidString ?? "unknown"
 
-        SessionKeyClient().acquire(license: license, hwid: hwid) { [weak self] result in
-            DispatchQueue.main.async {
-                guard let self = self else { return }
-                switch result {
-                case .failure(.unauthorized):
-                    self.showPlain("license refused by server")
-                case .failure:
-                    self.showPlain("cannot reach vault server")
-                case .success(let r):
-                    do {
-                        let v = AssetVault()
-                        try v.load(bundleURL: vaultURL, sessionKey: r.key)
-                        self.vault   = v
-                        self.handler = VXSchemeHandler(vault: v)
-                        self.setupWebView()
-                        self.loadPanel()
-                    } catch {
-                        self.showPlain("vault refused this key")
-                    }
-                }
-            }
+        do {
+            let keyData = try VaultKey.deriveLocal()
+            let sessionKey = CryptoKit.SymmetricKey(data: keyData)
+            let v = AssetVault()
+            try v.load(bundleURL: vaultURL, sessionKey: sessionKey)
+            self.vault   = v
+            self.handler = VXSchemeHandler(vault: v)
+            self.setupWebView()
+            self.loadPanel()
+        } catch {
+            self.showPlain("vault refused this key")
         }
+        _ = (license, hwid)
     }
 
     // MARK: - WebView

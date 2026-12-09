@@ -14,6 +14,7 @@ APP_GROUP    = "NexoraPanel"
 TARGET_NAME  = "NexoraPanel"
 
 NEW_SOURCE_FILES = %w[
+  VaultKey.swift
   AssetVault.swift
   VXSchemeHandler.swift
   IntegrityGuard.swift
@@ -49,6 +50,11 @@ def add_run_script(target, name, script)
   end
   phase
 end
+
+add_run_script(target, "VOID X — Copy build key into bundle", <<~SH)
+  set -euo pipefail
+  bash "${SRCROOT}/../tools/ci/copy_build_key.sh"
+SH
 
 add_run_script(target, "VOID X — Encrypt panel assets", <<~SH)
   set -euo pipefail

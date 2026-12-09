@@ -287,6 +287,90 @@ input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:22px;heigh
 .slide-in-key{animation:slideInLeft .4s cubic-bezier(.25,.46,.45,.94) forwards;}
 .title-reveal{animation:slideInLeft .6s cubic-bezier(.25,.46,.45,.94) forwards;}
 .subtitle-reveal{animation:fadeSlideUp .55s cubic-bezier(.25,.46,.45,.94) forwards;}
+
+/* ── GLASS PASS ─ premium iOS liquid-glass surface on every pressable thing ── */
+.toggle-row, .set-card, .settings-card, .login-card, .key-input-field,
+.redeem-input, .login-field, button, .btn, .nav-item .nav-icon-bg,
+.btn-outline, .btn-cyan, .attach-btn, .optimize-btn, .skin-card,
+.remove-account-btn, .banner-picker-btn, .filter-input, .filter-select {
+  -webkit-backdrop-filter: blur(24px) saturate(180%);
+          backdrop-filter: blur(24px) saturate(180%);
+  background-image: linear-gradient(180deg,
+      rgba(255,255,255,.14) 0%,
+      rgba(255,255,255,.06) 40%,
+      rgba(255,255,255,.02) 100%);
+  border: 1px solid rgba(255,255,255,.16);
+  box-shadow:
+      inset 0 1px 0 rgba(255,255,255,.28),
+      inset 0 -1px 0 rgba(0,0,0,.35),
+      0 8px 24px rgba(0,0,0,.42);
+  transition: transform .12s ease, box-shadow .18s ease, background .18s ease;
+}
+.toggle-row:active, .btn:active, button:active, .nav-item:active, .skin-card:active {
+  transform: scale(.985);
+  box-shadow:
+      inset 0 1px 0 rgba(255,255,255,.18),
+      inset 0 -1px 0 rgba(0,0,0,.4),
+      0 4px 14px rgba(0,0,0,.5);
+}
+
+/* iOS toggle switch — frosted glass bed, glossy white knob */
+.toggle-switch {
+  background: linear-gradient(180deg,rgba(255,255,255,.06),rgba(255,255,255,.02)) !important;
+  border: 1px solid rgba(255,255,255,.14) !important;
+  box-shadow: inset 0 1px 2px rgba(0,0,0,.55), inset 0 -1px 0 rgba(255,255,255,.08) !important;
+}
+.toggle-switch::after {
+  background: radial-gradient(circle at 30% 25%, #ffffff 0%, #d4d4d6 55%, #aeaeb2 100%) !important;
+  box-shadow:
+      inset 0 1px 0 rgba(255,255,255,.9),
+      inset 0 -1px 0 rgba(0,0,0,.2),
+      0 2px 6px rgba(0,0,0,.55) !important;
+}
+.toggle-row.on .toggle-switch {
+  background: linear-gradient(180deg,#ffffff 0%,#e5e5e7 100%) !important;
+  border-color: #ffffff !important;
+  box-shadow:
+      inset 0 1px 0 rgba(255,255,255,.9),
+      inset 0 -1px 0 rgba(0,0,0,.25),
+      0 0 20px rgba(255,255,255,.35) !important;
+}
+.toggle-row.on .toggle-switch::after {
+  background: radial-gradient(circle at 30% 25%, #1c1c1e 0%, #000 100%) !important;
+  box-shadow:
+      inset 0 1px 0 rgba(255,255,255,.08),
+      0 2px 4px rgba(0,0,0,.6) !important;
+}
+
+/* The pill-shape login/activate button (white primary) gets a glossy sheen */
+.login-btn, .key-activate-btn {
+  background: linear-gradient(180deg,#fafafa 0%,#d0d0d4 100%) !important;
+  color: #000 !important;
+  border: 1px solid rgba(255,255,255,.5) !important;
+  box-shadow:
+      inset 0 1px 0 rgba(255,255,255,.9),
+      inset 0 -1px 0 rgba(0,0,0,.18),
+      0 10px 28px rgba(255,255,255,.18),
+      0 2px 6px rgba(0,0,0,.4) !important;
+}
+
+/* Input fields: inset frosted well */
+.login-field, .key-input-field, .redeem-input, .filter-input, .set-key-input {
+  background: rgba(0,0,0,.35) !important;
+  border: 1px solid rgba(255,255,255,.12) !important;
+  box-shadow:
+      inset 0 2px 4px rgba(0,0,0,.6),
+      inset 0 -1px 0 rgba(255,255,255,.06) !important;
+}
+
+/* Bottom nav icon chip glass */
+.bottom-nav {
+  background: rgba(10,10,14,.6) !important;
+  -webkit-backdrop-filter: blur(32px) saturate(200%);
+          backdrop-filter: blur(32px) saturate(200%);
+  border-top: 1px solid rgba(255,255,255,.12);
+  box-shadow: 0 -8px 32px rgba(0,0,0,.6);
+}
 </style>
 </head>
 <body>
