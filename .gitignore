@@ -10,4 +10,5 @@ xcuserdata/
 *.vault
 
 # the build-time secret lives in your user settings, never in the repo
-.voidx_build_key
+# .voidx_build_key is now committed — rotating it would break decryption
+# on every already-installed .ipa.
