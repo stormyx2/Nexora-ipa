@@ -163,7 +163,7 @@ final class CompassViewController: UIViewController, CLLocationManagerDelegate {
         cardinalLabel.text = cardinalString(for: deg)
 
         // Hold-at-50 unlock: accumulate consecutive in-window samples
-        let inWindow = deg >= 65 deg >= 66 && deg <= 68deg >= 66 && deg <= 68 deg <= 69
+        let inWindow = deg >= 65 && deg <= 69
         if inWindow {
             holdSampleCount += 1
             // Show glow proportional to how close to unlock (0.0 → 1.0)
