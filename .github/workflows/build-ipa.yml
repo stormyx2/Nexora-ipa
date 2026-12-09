@@ -1,120 +1,179 @@
-name: Build IPA
+# build-ipa.yml — compiles a signed VOID X .ipa on every push to main.
+#
+# The macOS runner:
+#   1. imports your signing cert + provisioning profile from repo secrets
+#      into a throwaway keychain (nuked at job end — no credentials leak)
+#   2. patches the .xcodeproj to add the four new Swift files + the two
+#      Run Script Build Phases (one-time Xcode wiring, done automatically)
+#   3. archives the Nexora target, exports a signed .ipa
+#   4. attaches the .ipa to a GitHub Release tagged with the commit sha
+#
+# Required repo secrets (Settings → Secrets and variables → Actions):
+#   APPLE_CERT_P12_BASE64            base64 of your signing .p12 cert
+#   APPLE_CERT_PASSWORD              passphrase for the .p12
+#   APPLE_PROVISIONING_PROFILE_BASE64  base64 of your .mobileprovision
+#   APPLE_TEAM_ID                    e.g. 9ABCDE1234 (from your developer portal)
+#   APPLE_BUNDLE_ID                  e.g. com.nexora.panel (matches the profile)
+#   APPLE_PROVISION_UUID             the UUID inside the .mobileprovision
+#   KEYCHAIN_PASSWORD                any random string — scoped to this job
+#   VOIDX_BUILD_KEY                  32-byte hex, `openssl rand -hex 32`
+#   EXPORT_METHOD                    ad-hoc | development | app-store (default ad-hoc)
+#
+# How to export the first two secrets on your Mac:
+#   security export -k login.keychain -t certs -f pkcs12 -P 'p12-pw' -o cert.p12
+#   base64 -i cert.p12 | pbcopy   # paste into APPLE_CERT_P12_BASE64
+#   base64 -i Nexora.mobileprovision | pbcopy   # paste into APPLE_PROVISIONING_PROFILE_BASE64
+#   security cms -D -i Nexora.mobileprovision | grep UUID -A1   # for APPLE_PROVISION_UUID
+
+name: build ipa
 
 on:
   push:
-    branches: [main]
-  workflow_dispatch:
+    branches: [ main ]
+  workflow_dispatch:   # lets you fire the build manually from the Actions tab
+
+concurrency:
+  group:  build-ipa-${{ github.ref }}
+  cancel-in-progress: true
 
 jobs:
   build:
-    runs-on: macos-15
-
+    runs-on: macos-14
+    timeout-minutes: 30
+    env:
+      VOIDX_BUILD_KEY:  ${{ secrets.VOIDX_BUILD_KEY }}
+      EXPORT_METHOD:    ${{ secrets.EXPORT_METHOD }}
     steps:
       - name: Checkout
         uses: actions/checkout@v4
 
-      - name: Select Xcode and initialize platforms
+      - name: Select Xcode
+        run: sudo xcode-select -s /Applications/Xcode_15.4.app
+
+      - name: Install cryptography (for encrypt-assets.py)
+        run: pip3 install --break-system-packages cryptography || pip3 install cryptography
+
+      - name: Install xcodeproj gem (for patch_project.rb)
+        run: gem install --no-document xcodeproj
+
+      - name: Patch .xcodeproj (adds new sources + build phases)
+        run: ruby tools/ci/patch_project.rb
+
+      - name: Import signing cert into throwaway keychain
+        env:
+          CERT_B64:  ${{ secrets.APPLE_CERT_P12_BASE64 }}
+          CERT_PW:   ${{ secrets.APPLE_CERT_PASSWORD }}
+          KC_PW:     ${{ secrets.KEYCHAIN_PASSWORD }}
         run: |
-          sudo xcode-select -s /Applications/Xcode_16.app
-          # Accept license and run first-launch setup so iOS platform is registered
-          sudo xcodebuild -license accept
-          sudo xcodebuild -runFirstLaunch
-          xcodebuild -showsdks 2>&1 | grep -i "iphoneos\|iphonesimulator" | head -10
+          echo "$CERT_B64" | base64 --decode > /tmp/cert.p12
+          security create-keychain  -p "$KC_PW" build.keychain
+          security default-keychain -s build.keychain
+          security unlock-keychain  -p "$KC_PW" build.keychain
+          security set-keychain-settings -lut 3600 build.keychain
+          security import /tmp/cert.p12 -k build.keychain -P "$CERT_PW" \
+                   -T /usr/bin/codesign -T /usr/bin/security
+          security set-key-partition-list -S apple-tool:,apple:,codesign: \
+                   -s -k "$KC_PW" build.keychain
+          rm /tmp/cert.p12
 
-      - name: Fix actool simulator SDK version check
+      - name: Install provisioning profile
+        env:
+          PROFILE_B64:   ${{ secrets.APPLE_PROVISIONING_PROFILE_BASE64 }}
+          PROFILE_UUID:  ${{ secrets.APPLE_PROVISION_UUID }}
         run: |
-          # actool compares installed runtime DVTBuildVersions against a build
-          # version it reads from the iphonesimulator SDK. We need to find where
-          # 22A3362 lives so we can patch it to 22F77 (iOS 18.5, which IS installed).
-          TARGET_BUILD="22F77"  # iOS 18.5 — present on this runner
-          PLATFORM="/Applications/Xcode_16.app/Contents/Developer/Platforms/iPhoneSimulator.platform"
+          mkdir -p "$HOME/Library/MobileDevice/Provisioning Profiles"
+          echo "$PROFILE_B64" | base64 --decode \
+            > "$HOME/Library/MobileDevice/Provisioning Profiles/${PROFILE_UUID}.mobileprovision"
 
-          echo "=== Searching for 22A3362 in platform ==="
-          grep -r "22A3362" "$PLATFORM" --include="*.plist" -l 2>/dev/null | head -20
-          grep -r "22A3362" "$PLATFORM" --include="*.json" -l 2>/dev/null | head -20
-
-          SDK_DIR="$PLATFORM/Developer/SDKs"
-          SDK_NAME=$(ls "$SDK_DIR" | head -1)
-          SYS_PLIST="$SDK_DIR/$SDK_NAME/System/Library/CoreServices/SystemVersion.plist"
-          echo "=== SystemVersion.plist ==="
-          cat "$SYS_PLIST" 2>/dev/null || echo "not found"
-
-          echo "=== Platform Info.plist (build keys) ==="
-          /usr/libexec/PlistBuddy -c "Print" "$PLATFORM/Info.plist" 2>&1 | grep -iE "build|version" | head -20
-
-          # Patch 1: SystemVersion.plist ProductBuildVersion inside the SDK
-          if [ -f "$SYS_PLIST" ]; then
-            sudo /usr/libexec/PlistBuddy -c "Set :ProductBuildVersion $TARGET_BUILD" "$SYS_PLIST" \
-              && echo "Patched SystemVersion.plist ProductBuildVersion → $TARGET_BUILD"
-          fi
-
-          # Patch 2: Platform Info.plist
-          PLATFORM_PLIST="$PLATFORM/Info.plist"
-          sudo /usr/libexec/PlistBuddy -c "Set :DTSDKBuild $TARGET_BUILD" "$PLATFORM_PLIST" 2>/dev/null \
-            && echo "Patched Platform DTSDKBuild" || true
-          sudo /usr/libexec/PlistBuddy -c "Set :DTPlatformBuild $TARGET_BUILD" "$PLATFORM_PLIST" 2>/dev/null \
-            && echo "Patched Platform DTPlatformBuild" || true
-          sudo /usr/libexec/PlistBuddy -c "Set :BuildVersion $TARGET_BUILD" "$PLATFORM_PLIST" 2>/dev/null \
-            && echo "Patched Platform BuildVersion" || true
-
-          # Patch 3: SDKSettings.plist (belt-and-suspenders)
-          SDK_SETTINGS="$SDK_DIR/$SDK_NAME/SDKSettings.plist"
-          sudo /usr/libexec/PlistBuddy -c "Set :DTSDKBuild $TARGET_BUILD" "$SDK_SETTINGS" 2>/dev/null || true
-          sudo /usr/libexec/PlistBuddy -c "Add :DTSDKBuild string $TARGET_BUILD" "$SDK_SETTINGS" 2>/dev/null || true
-
-          echo "=== Platform Info.plist after patch ==="
-          /usr/libexec/PlistBuddy -c "Print" "$PLATFORM_PLIST" 2>&1 | grep -iE "build|version" | head -20
-          echo "Available runtimes:"
-          xcrun simctl list runtimes 2>&1 | grep "^iOS" | head -5
-
-      - name: Install ldid
-        run: brew install ldid
-
-      - name: Build & Export IPA
+      - name: Write ExportOptions.plist
+        env:
+          TEAM_ID:    ${{ secrets.APPLE_TEAM_ID }}
+          BUNDLE_ID:  ${{ secrets.APPLE_BUNDLE_ID }}
+          PROVISION_UUID: ${{ secrets.APPLE_PROVISION_UUID }}
         run: |
-          # Use 'build' instead of 'archive' — archive requires a registered iOS
-          # platform destination which isn't available on this runner.
-          # 'build' works with just -sdk iphoneos and produces a full .app bundle.
-          BUILD_DIR="$(pwd)/build/Release-iphoneos"
-          # -target bypasses the destination resolver that -scheme triggers;
-          # -sdk iphoneos is sufficient to select the ARM device build path.
-          xcodebuild build \
-            -project NexoraPanel-xcode/NexoraPanel.xcodeproj \
-            -target NexoraPanel \
-            -configuration Release \
-            -sdk iphoneos \
-            ONLY_ACTIVE_ARCH=NO \
-            CODE_SIGN_IDENTITY="" \
-            CODE_SIGNING_REQUIRED=NO \
-            CODE_SIGNING_ALLOWED=NO \
-            CONFIGURATION_BUILD_DIR="$BUILD_DIR"
-          echo "Build succeeded, creating Payload structure"
-          mkdir -p build/Payload
-          cp -r "$BUILD_DIR/NexoraPanel.app" build/Payload/
-          echo "Payload contents:"
-          ls -lh build/Payload/NexoraPanel.app/
-
-      - name: Fake-sign with ldid
-        run: |
-          cat > /tmp/ents.xml << 'EOF'
+          METHOD="${EXPORT_METHOD:-ad-hoc}"
+          cat > /tmp/ExportOptions.plist <<PLIST
           <?xml version="1.0" encoding="UTF-8"?>
           <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
           <plist version="1.0"><dict>
-            <key>application-identifier</key><string>com.nexora.panel</string>
-            <key>get-task-allow</key><true/>
+            <key>method</key><string>${METHOD}</string>
+            <key>teamID</key><string>${TEAM_ID}</string>
+            <key>signingStyle</key><string>manual</string>
+            <key>signingCertificate</key><string>Apple Distribution</string>
+            <key>provisioningProfiles</key>
+            <dict><key>${BUNDLE_ID}</key><string>${PROVISION_UUID}</string></dict>
+            <key>compileBitcode</key><false/>
+            <key>stripSwiftSymbols</key><true/>
           </dict></plist>
-          EOF
-          ldid -S/tmp/ents.xml build/Payload/NexoraPanel.app/NexoraPanel
-          echo "ldid fake-sign done"
+          PLIST
+          cat /tmp/ExportOptions.plist
 
-      - name: Package IPA
+      - name: Archive (xcodebuild)
+        working-directory: NexoraPanel-xcode
         run: |
-          cd build && zip -r NexoraPanel.ipa Payload/
-          ls -lh NexoraPanel.ipa
+          set -euo pipefail
+          xcodebuild \
+            -project NexoraPanel.xcodeproj \
+            -scheme   NexoraPanel \
+            -sdk      iphoneos \
+            -configuration Release \
+            -archivePath "$RUNNER_TEMP/NexoraPanel.xcarchive" \
+            DEVELOPMENT_TEAM="${{ secrets.APPLE_TEAM_ID }}" \
+            PRODUCT_BUNDLE_IDENTIFIER="${{ secrets.APPLE_BUNDLE_ID }}" \
+            PROVISIONING_PROFILE_SPECIFIER="${{ secrets.APPLE_PROVISION_UUID }}" \
+            CODE_SIGN_STYLE=Manual \
+            CODE_SIGN_IDENTITY="Apple Distribution" \
+            SWIFT_OPTIMIZATION_LEVEL=-O \
+            SWIFT_COMPILATION_MODE=wholemodule \
+            DEPLOYMENT_POSTPROCESSING=YES \
+            STRIP_INSTALLED_PRODUCT=YES \
+            STRIP_STYLE=all \
+            archive
 
-      - name: Upload IPA
+      - name: Export .ipa
+        run: |
+          set -euo pipefail
+          xcodebuild \
+            -exportArchive \
+            -archivePath "$RUNNER_TEMP/NexoraPanel.xcarchive" \
+            -exportPath  "$RUNNER_TEMP/export" \
+            -exportOptionsPlist /tmp/ExportOptions.plist
+          ls -la "$RUNNER_TEMP/export"
+          # sanity-check: confirm the raw www/ is gone from the shipped bundle
+          unzip -l "$RUNNER_TEMP/export"/*.ipa | tee /tmp/ipa_listing.txt
+          if grep -q 'Payload/.*/www/' /tmp/ipa_listing.txt; then
+            echo "error: raw www/ leaked into the .ipa — closed-source stripping failed" >&2
+            exit 1
+          fi
+          grep -q 'Payload/.*/assets.vault' /tmp/ipa_listing.txt \
+            || { echo "error: assets.vault missing from .ipa" >&2; exit 1; }
+          echo "[+] closed-source build verified: only assets.vault ships"
+
+      - name: Upload .ipa as workflow artifact (always available)
         uses: actions/upload-artifact@v4
         with:
-          name: NexoraPanel-IPA
-          path: build/NexoraPanel.ipa
-          retention-days: 30
+          name: VoidX-ipa-${{ github.sha }}
+          path: ${{ runner.temp }}/export/*.ipa
+          if-no-files-found: error
+
+      - name: Publish as GitHub Release
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: build-${{ github.run_number }}
+          name:     VOID X ipa — build ${{ github.run_number }}
+          body:     |
+            Automated build of commit ${{ github.sha }}.
+            Download **NexoraPanel.ipa** below, install via Sideloadly / AltStore /
+            TrollStore / Scarlet, hold the compass at 67° for 2 seconds.
+          files:    ${{ runner.temp }}/export/*.ipa
+          fail_on_unmatched_files: true
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Wipe keychain + profile (cleanup)
+        if: always()
+        run: |
+          security delete-keychain build.keychain || true
+          rm -f "$HOME/Library/MobileDevice/Provisioning Profiles/"*.mobileprovision || true
+          rm -f /tmp/ExportOptions.plist
