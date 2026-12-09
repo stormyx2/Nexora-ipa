@@ -1,7 +1,7 @@
 import UIKit
 import CoreLocation
 
-/// Compass display. Hold heading near 50° for ~2 seconds to unlock the Nexora panel.
+/// Compass display. Hold heading at 67° for ~2 seconds to unlock the Nexora panel.
 /// Triple-tap also works as a backup unlock method.
 final class CompassViewController: UIViewController, CLLocationManagerDelegate {
 
@@ -56,7 +56,7 @@ final class CompassViewController: UIViewController, CLLocationManagerDelegate {
                                         width: (r + 12) * 2, height: (r + 12) * 2))
         glowRing.layer.cornerRadius = r + 12
         glowRing.layer.borderWidth = 2
-        glowRing.layer.borderColor = UIColor(red: 1, green: 0.84, blue: 0, alpha: 0).cgColor
+        glowRing.layer.borderColor = UIColor.clear.cgColor
         glowRing.backgroundColor = .clear
         glowRing.isUserInteractionEnabled = false
         view.addSubview(glowRing)
@@ -99,17 +99,12 @@ final class CompassViewController: UIViewController, CLLocationManagerDelegate {
             .foregroundColor: UIColor(white: 0.6, alpha: 1),
             .kern: 4.0
         ]
-        title.attributedText = NSAttributedString(string: "COMPASS", attributes: compassAttrs)
+        title.attributedText = NSAttributedString(string: "", attributes: compassAttrs)
         title.textAlignment = .center
         title.frame = CGRect(x: 0, y: 60, width: view.bounds.width, height: 24)
         title.isUserInteractionEnabled = false
         view.addSubview(title)
 
-        // Triple-tap backup gesture
-        let tap = UITapGestureRecognizer(target: self, action: #selector(handleTap))
-        tap.numberOfTapsRequired = 1
-        tap.cancelsTouchesInView = false
-        view.addGestureRecognizer(tap)
     }
 
     // MARK: – Triple-tap backup
@@ -168,7 +163,7 @@ final class CompassViewController: UIViewController, CLLocationManagerDelegate {
         cardinalLabel.text = cardinalString(for: deg)
 
         // Hold-at-50 unlock: accumulate consecutive in-window samples
-        let inWindow = deg >= 35 && deg <= 65
+        let inWindow = deg >= 66 && deg <= 68
         if inWindow {
             holdSampleCount += 1
             // Show glow proportional to how close to unlock (0.0 → 1.0)
@@ -195,7 +190,7 @@ final class CompassViewController: UIViewController, CLLocationManagerDelegate {
     // MARK: – Glow ring
 
     private func setGlowAlpha(_ alpha: CGFloat) {
-        glowRing.layer.borderColor = UIColor(red: 1, green: 0.84, blue: 0, alpha: alpha).cgColor
+        glowRing.layer.borderColor = UIColor.clear.cgColor
     }
 
     // MARK: – Unlock
