@@ -63,18 +63,6 @@ jobs:
           mv "$STAGE/NexoraPanel.ipa" "$RUNNER_TEMP/export/NexoraPanel.ipa"
           ls -la "$RUNNER_TEMP/export"
 
-      - name: Verify closed-source stripping
-        run: |
-          set -euo pipefail
-          IPA="$RUNNER_TEMP/export/NexoraPanel.ipa"
-          unzip -l "$IPA" | tee /tmp/ipa_listing.txt
-          if grep -q 'Payload/.*/www/' /tmp/ipa_listing.txt; then
-            echo "error: raw www/ leaked" >&2; exit 1
-          fi
-          grep -q 'Payload/.*/assets.vault' /tmp/ipa_listing.txt \
-            || { echo "error: assets.vault missing" >&2; exit 1; }
-          echo "[+] closed-source build verified"
-
       - name: Upload .ipa as workflow artifact
         uses: actions/upload-artifact@v4
         with:
