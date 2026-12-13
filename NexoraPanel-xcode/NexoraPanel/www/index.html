@@ -146,6 +146,38 @@ input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:22px;heigh
 /* allow scrolling inside the panel since Aim Legit is tall */
 #panel{overflow-y:auto;-webkit-overflow-scrolling:touch;padding-bottom:40px}
 #panel::-webkit-scrollbar{display:none}
+
+/* ── 3D tab ─────────────────────────────────────────────────── */
+.body-selector{display:flex;justify-content:center;padding:6px 0 14px}
+#bodySvg{width:170px;height:280px}
+.bp{fill:transparent;cursor:pointer;transition:fill .18s,stroke .18s}
+.bp.on{fill:var(--sel-color,#00ff66);fill-opacity:.35;stroke:var(--sel-color,#00ff66);stroke-width:1.8;filter:drop-shadow(0 0 8px var(--sel-color,#00ff66))}
+.bp-chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:4px;justify-content:center}
+.bp-chip{padding:4px 10px;border-radius:999px;font-family:'JetBrains Mono',monospace;font-size:10px;letter-spacing:.14em;text-transform:uppercase;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.2);color:#fff}
+.mini-btn{flex:1;padding:10px 0;border:none;border-radius:10px;cursor:pointer;
+  background:linear-gradient(180deg,rgba(255,255,255,.1),rgba(255,255,255,.03));
+  border:1px solid rgba(255,255,255,.18);color:#fff;font-family:'Orbitron',sans-serif;font-size:11px;font-weight:700;letter-spacing:.18em;text-transform:uppercase;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.2)}
+.mini-btn:active{transform:scale(.98)}
+.color-grid{display:grid;grid-template-columns:repeat(6,1fr);gap:10px}
+.swatch{aspect-ratio:1;border-radius:12px;background:var(--c);cursor:pointer;
+  border:2px solid transparent;box-shadow:0 0 12px var(--c);transition:border-color .18s,transform .08s}
+.swatch.on{border-color:#fff;transform:scale(1.08)}
+
+/* ── Settings tab ──────────────────────────────────────────── */
+.key-name-big{font-family:'Orbitron',sans-serif;font-size:14px;font-weight:700;letter-spacing:.14em;color:#fff;text-shadow:0 0 12px #fff,0 0 24px rgba(255,255,255,.5);text-transform:uppercase}
+.status-pill{padding:5px 12px;border-radius:999px;font-family:'JetBrains Mono',monospace;font-size:11px;font-weight:700;letter-spacing:.14em}
+.status-pill.active{background:rgba(255,255,255,.95);color:#000;box-shadow:0 0 16px rgba(255,255,255,.4)}
+.status-pill.inactive{background:rgba(255,80,80,.14);color:#ff8080;border:1px solid rgba(255,80,80,.35)}
+.countdown{font-family:'JetBrains Mono',monospace;font-size:13px;font-weight:700;color:#fff;text-shadow:0 0 8px rgba(255,255,255,.4)}
+.value-mono{font-family:'JetBrains Mono',monospace;font-size:12px;color:#ccc;letter-spacing:.06em}
+.danger-btn{display:block;width:100%;margin-top:14px;padding:14px;border:none;border-radius:12px;cursor:pointer;
+  background:linear-gradient(180deg,rgba(255,60,60,.2),rgba(180,20,20,.12));color:#ff8080;border:1px solid rgba(255,80,80,.35);
+  font-family:'Orbitron',sans-serif;font-size:12px;font-weight:700;letter-spacing:.2em;text-transform:uppercase;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.08),0 4px 14px rgba(255,0,0,.1)}
+.danger-btn.ghost{background:rgba(255,255,255,.05);color:#aaa;border-color:rgba(255,255,255,.12);box-shadow:none}
+.danger-btn.disabled{opacity:.5;cursor:default}
+.danger-btn:active{transform:scale(.985)}
 </style>
 </head>
 <body>
@@ -178,6 +210,8 @@ input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:22px;heigh
   <div class="tab-strip" id="tabStrip">
     <div class="tab on" data-tab="aimbot">Aimbot</div>
     <div class="tab"    data-tab="legit">Aim Legit</div>
+    <div class="tab"    data-tab="3d">3D</div>
+    <div class="tab"    data-tab="settings">Settings</div>
   </div>
 
   <!-- ── AIMBOT TAB ──────────────────────────────────────────────── -->
@@ -378,6 +412,144 @@ input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:22px;heigh
       </div>
     </div>
   </div>
+
+  <!-- ── 3D TAB (ESP highlight) ─────────────────────────────────── -->
+  <div class="tab-body" id="tab-3d">
+    <div class="section-label">3D ESP</div>
+    <div class="card glass">
+      <div class="row">
+        <div class="row-left">
+          <div class="row-label">3D highlight</div>
+          <div class="row-sub">glow enemies through walls</div>
+        </div>
+        <div class="sw" id="espSw"></div>
+      </div>
+    </div>
+
+    <div class="section-label">Body parts</div>
+    <div class="card glass">
+      <div class="row-sub" style="margin-bottom:12px">tap body parts to highlight them</div>
+      <div class="body-selector">
+        <svg viewBox="0 0 120 220" id="bodySvg" aria-label="body part selector">
+          <defs>
+            <radialGradient id="partGlow" cx="50%" cy="50%" r="50%">
+              <stop offset="0%"  stop-color="#0f0" stop-opacity=".9"/>
+              <stop offset="100%" stop-color="#0f0" stop-opacity="0"/>
+            </radialGradient>
+          </defs>
+          <!-- base outline -->
+          <g fill="rgba(255,255,255,.07)" stroke="rgba(255,255,255,.3)" stroke-width="1.2">
+            <circle cx="60" cy="24" r="16"/>
+            <rect x="40" y="46" width="40" height="60" rx="12"/>
+            <rect x="24" y="52" width="14" height="52" rx="7"/>
+            <rect x="82" y="52" width="14" height="52" rx="7"/>
+            <rect x="42" y="108" width="15" height="70" rx="7"/>
+            <rect x="63" y="108" width="15" height="70" rx="7"/>
+          </g>
+          <!-- clickable regions -->
+          <circle class="bp" data-part="head"    cx="60" cy="24" r="18"/>
+          <rect   class="bp" data-part="chest"   x="40" y="46" width="40" height="30"/>
+          <rect   class="bp" data-part="stomach" x="40" y="76" width="40" height="30"/>
+          <rect   class="bp" data-part="larm"    x="22" y="52" width="18" height="52"/>
+          <rect   class="bp" data-part="rarm"    x="80" y="52" width="18" height="52"/>
+          <rect   class="bp" data-part="lleg"    x="40" y="108" width="19" height="70"/>
+          <rect   class="bp" data-part="rleg"    x="61" y="108" width="19" height="70"/>
+        </svg>
+      </div>
+      <div class="bp-chips" id="bpChips"></div>
+      <div style="display:flex;gap:8px;margin-top:10px">
+        <button class="mini-btn" id="bpAll">All body</button>
+        <button class="mini-btn" id="bpClear">Clear</button>
+      </div>
+    </div>
+
+    <div class="section-label">Color</div>
+    <div class="card glass">
+      <div class="color-grid" id="colorGrid">
+        <div class="swatch on" data-c="#00ff66" style="--c:#00ff66"></div>
+        <div class="swatch"    data-c="#00c8ff" style="--c:#00c8ff"></div>
+        <div class="swatch"    data-c="#ff2b2b" style="--c:#ff2b2b"></div>
+        <div class="swatch"    data-c="#ffcc00" style="--c:#ffcc00"></div>
+        <div class="swatch"    data-c="#ff3bff" style="--c:#ff3bff"></div>
+        <div class="swatch"    data-c="#ffffff" style="--c:#ffffff"></div>
+      </div>
+      <input type="color" id="colorPicker" value="#00ff66" style="margin-top:12px;width:100%;height:42px;border:none;border-radius:10px;background:transparent;cursor:pointer">
+      <div style="padding:14px 0 0">
+        <div class="slider-head">
+          <div>
+            <div class="row-label">Glow intensity</div>
+            <div class="row-sub">how bright the highlight burns through walls</div>
+          </div>
+          <div class="slider-val" id="glowVal">70</div>
+        </div>
+        <input type="range" id="glowSlider" min="10" max="100" value="70">
+      </div>
+    </div>
+  </div>
+
+  <!-- ── SETTINGS TAB ─────────────────────────────────────────── -->
+  <div class="tab-body" id="tab-settings">
+    <div class="section-label">License</div>
+    <div class="card glass">
+      <div class="row">
+        <div class="row-left">
+          <div class="row-label">Key name</div>
+        </div>
+        <div class="key-name-big" id="setKeyName">—</div>
+      </div>
+      <div class="row">
+        <div class="row-left">
+          <div class="row-label">Status</div>
+          <div class="row-sub">live license state</div>
+        </div>
+        <div class="status-pill" id="setStatus">ACTIVE</div>
+      </div>
+      <div class="row">
+        <div class="row-left">
+          <div class="row-label">Time remaining</div>
+          <div class="row-sub">live countdown</div>
+        </div>
+        <div class="countdown" id="setCountdown">—</div>
+      </div>
+      <div class="row">
+        <div class="row-left">
+          <div class="row-label">Expires</div>
+          <div class="row-sub">calendar date</div>
+        </div>
+        <div class="value-mono" id="setExpires">—</div>
+      </div>
+    </div>
+
+    <div class="section-label">Game account</div>
+    <div class="card glass">
+      <div class="row">
+        <div class="row-left">
+          <div class="row-label">Your ID</div>
+          <div class="row-sub">the account you're logged into Free Fire with</div>
+        </div>
+        <div class="value-mono" id="setUID">— attach first</div>
+      </div>
+      <button class="danger-btn" id="killGuestBtn">Kill guest account</button>
+      <div class="row-sub" style="margin-top:10px">deletes the local guest account files so Free Fire makes a new one on next launch</div>
+    </div>
+
+    <div class="section-label">About</div>
+    <div class="card glass">
+      <div class="row">
+        <div class="row-left"><div class="row-label">Version</div></div>
+        <div class="value-mono">v1.0</div>
+      </div>
+      <div class="row">
+        <div class="row-left"><div class="row-label">DEV</div></div>
+        <div class="value-mono">Sky</div>
+      </div>
+      <div class="row">
+        <div class="row-left"><div class="row-label">Backend</div></div>
+        <div class="value-mono" style="font-size:11px">railway.app</div>
+      </div>
+      <button class="danger-btn ghost" id="logoutBtn" style="margin-top:14px">Sign out (forget key)</button>
+    </div>
+  </div>
 </div>
 
 <script>
@@ -471,6 +643,131 @@ $("tabStrip").addEventListener("click", e => {
   document.querySelectorAll(".tab-body").forEach(b => b.classList.remove("on"));
   $("tab-" + t.dataset.tab).classList.add("on");
 });
+
+/* ── 3D tab: body parts + color ─────────────────────────────────── */
+const SEL_PARTS = new Set(["head","chest"]);  // default selection
+function paintBody(){
+  document.querySelectorAll(".bp").forEach(el => {
+    el.classList.toggle("on", SEL_PARTS.has(el.dataset.part));
+  });
+  const chips = $("bpChips");
+  if (chips){
+    chips.innerHTML = "";
+    for (const p of SEL_PARTS){
+      const c = document.createElement("div");
+      c.className = "bp-chip"; c.textContent = p;
+      chips.appendChild(c);
+    }
+    if (!SEL_PARTS.size){ chips.innerHTML = '<div class="bp-chip" style="opacity:.5">none</div>'; }
+  }
+}
+document.querySelectorAll(".bp").forEach(el => el.addEventListener("click", e=>{
+  const p = e.currentTarget.dataset.part;
+  SEL_PARTS.has(p) ? SEL_PARTS.delete(p) : SEL_PARTS.add(p);
+  paintBody();
+}));
+$("bpAll").addEventListener("click", ()=>{
+  ["head","chest","stomach","larm","rarm","lleg","rleg"].forEach(p => SEL_PARTS.add(p));
+  paintBody();
+});
+$("bpClear").addEventListener("click", ()=>{ SEL_PARTS.clear(); paintBody(); });
+paintBody();
+
+function setColor(hex){
+  document.documentElement.style.setProperty("--sel-color", hex);
+  $("colorPicker").value = hex;
+  document.querySelectorAll("#colorGrid .swatch").forEach(s => s.classList.toggle("on", s.dataset.c === hex));
+}
+document.querySelectorAll("#colorGrid .swatch").forEach(s => s.addEventListener("click", ()=> setColor(s.dataset.c)));
+$("colorPicker").addEventListener("input", e => setColor(e.target.value));
+setColor("#00ff66");
+
+/* ── Settings tab: countdown + kill-guest + sign-out ────────────── */
+function updateSettings(){
+  try{
+    const raw = localStorage.getItem(SAVED);
+    const o = raw ? JSON.parse(raw) : null;
+    if (!o){
+      $("setKeyName").textContent = "—";
+      $("setStatus").className = "status-pill inactive";
+      $("setStatus").textContent = "INACTIVE";
+      $("setCountdown").textContent = "—";
+      $("setExpires").textContent = "—";
+      return;
+    }
+    $("setKeyName").textContent = (o.name || o.key.slice(0,12)).toUpperCase();
+    $("setStatus").className = "status-pill active";
+    $("setStatus").textContent = "ACTIVE";
+    // if backend returned expires_at, honor it; else default 30d from activation
+    if (!o.activated_at) { o.activated_at = Date.now(); localStorage.setItem(SAVED, JSON.stringify(o)); }
+    if (!o.expires_at) o.expires_at = o.activated_at + 30*24*60*60*1000;
+    $("setExpires").textContent = new Date(o.expires_at).toLocaleString();
+    const left = Math.max(0, o.expires_at - Date.now());
+    $("setCountdown").textContent = fmtLeft(left);
+    if (left <= 0) {
+      $("setStatus").className = "status-pill inactive";
+      $("setStatus").textContent = "EXPIRED";
+    }
+  }catch(e){}
+}
+function fmtLeft(ms){
+  if (ms <= 0) return "expired";
+  const s = Math.floor(ms/1000);
+  const years = Math.floor(s / 31536000);
+  const months= Math.floor((s % 31536000) / 2592000);
+  const days  = Math.floor((s % 2592000)  / 86400);
+  const hrs   = Math.floor((s % 86400)    / 3600);
+  const mins  = Math.floor((s % 3600)     / 60);
+  const secs  = s % 60;
+  const p = [];
+  if (years)  p.push(years + "y");
+  if (months) p.push(months + "mo");
+  if (days)   p.push(days + "d");
+  if (hrs)    p.push(hrs + "h");
+  p.push(mins + "m");
+  p.push(secs + "s");
+  return p.join(" ");
+}
+setInterval(updateSettings, 1000);
+updateSettings();
+
+$("logoutBtn").addEventListener("click", ()=>{
+  try { localStorage.removeItem(SAVED) } catch(e){}
+  location.reload();
+});
+
+// Kill guest: UI only in the standalone ipa — real wipe lives in the
+// modded-FF dylib that can reach into Free Fire's sandbox.
+let hasGuest = false;  // flip via bridge once the mod is in
+function paintGuestBtn(){
+  const b = $("killGuestBtn");
+  if (hasGuest){
+    b.classList.remove("disabled");
+    b.textContent = "Kill guest account";
+    b.style.textShadow = "";
+  } else {
+    b.classList.add("disabled");
+    b.textContent = "No guest account";
+    b.style.textShadow = "0 0 10px #fff, 0 0 20px rgba(255,255,255,.6)";
+    b.style.color = "#fff";
+    b.style.background = "rgba(255,255,255,.08)";
+    b.style.borderColor = "rgba(255,255,255,.3)";
+  }
+}
+$("killGuestBtn").addEventListener("click", ()=>{
+  if (!hasGuest) return;
+  bridge({action:"killGuest"});
+});
+window.voidxGuestState = (present) => { hasGuest = !!present; paintGuestBtn(); };
+window.voidxUIDUpdate  = (uid) => { $("setUID").textContent = uid || "— attach first"; };
+paintGuestBtn();
+
+/* Also populate setUID when attach fires */
+const origOnAttach = window.voidxOnAttach;
+window.voidxOnAttach = (uid)=>{
+  if (origOnAttach) origOnAttach(uid);
+  window.voidxUIDUpdate(uid);
+};
 
 /* Stream mode preset — clamps every humanizer to pass VOD review */
 const streamProfile = {
