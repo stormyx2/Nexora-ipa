@@ -178,6 +178,17 @@ input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:22px;heigh
 .danger-btn.ghost{background:rgba(255,255,255,.05);color:#aaa;border-color:rgba(255,255,255,.12);box-shadow:none}
 .danger-btn.disabled{opacity:.5;cursor:default}
 .danger-btn:active{transform:scale(.985)}
+
+/* ── overlay trigger preview ──────────────────────────────── */
+.trigger-stage{position:relative;height:160px;border-radius:14px;background:
+  linear-gradient(180deg,rgba(0,0,0,.6),rgba(0,0,0,.4));
+  border:1px dashed rgba(255,255,255,.18);overflow:hidden;cursor:grab}
+.trigger-stage:active{cursor:grabbing}
+.trigger-hint{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);font-family:'JetBrains Mono',monospace;font-size:10px;letter-spacing:.3em;color:rgba(255,255,255,.3);text-transform:uppercase;pointer-events:none}
+.trigger-btn{position:absolute;top:40px;left:40px;width:var(--ts);height:var(--ts);border-radius:50%;background:var(--tc);
+  border:2px solid rgba(255,255,255,.4);box-shadow:0 0 20px rgba(0,0,0,.6),0 4px 12px rgba(0,0,0,.5);
+  cursor:grab;touch-action:none}
+.trigger-btn:active{cursor:grabbing}
 </style>
 </head>
 <body>
@@ -520,7 +531,125 @@ input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:22px;heigh
         <input type="range" id="awmShootSlider" min="10" max="200" value="40">
       </div>
       <div class="row-sub" style="margin-top:12px;color:#888">
-        requires at least 2 snipers in the loadout (AWM / M82B / Kar98). loop stops the moment the fire button is released.
+        requires at least 2 snipers in the loadout. loop stops the moment the fire button is released.
+      </div>
+    </div>
+
+    <!-- AWM Scope Macro -->
+    <div class="section-label">AWM scope macro</div>
+    <div class="card glass">
+      <div class="row">
+        <div class="row-left">
+          <div class="row-label">Scope macro</div>
+          <div class="row-sub">hold trigger → scope → hit → swap → scope → hit → loop</div>
+        </div>
+        <div class="sw" id="scopeSw"></div>
+      </div>
+      <div style="padding:14px 0 0">
+        <div class="slider-head">
+          <div>
+            <div class="row-label">Scope hold time</div>
+            <div class="row-sub">ms scope stays open before firing</div>
+          </div>
+          <div class="slider-val" id="scopeHoldVal">120</div>
+        </div>
+        <input type="range" id="scopeHoldSlider" min="20" max="600" value="120">
+      </div>
+      <div class="row">
+        <div class="row-left">
+          <div class="row-label">Smart shoot</div>
+          <div class="row-sub">1st press: scope opens, aim free. 2nd press: fire + swap + re-scope.</div>
+        </div>
+        <div class="sw" id="smartShootSw"></div>
+      </div>
+    </div>
+
+    <!-- Floating trigger button customization -->
+    <div class="section-label">Overlay trigger button</div>
+    <div class="card glass">
+      <div class="row-sub" style="margin-bottom:12px">this is the button that fires the macro in-game. drag it here to move, close the panel to lock it in place.</div>
+
+      <div class="trigger-stage" id="triggerStage">
+        <div class="trigger-btn" id="triggerBtn" style="--tc:#000;--ts:48px"></div>
+        <div class="trigger-hint">drag me</div>
+      </div>
+
+      <div style="padding:14px 0 0">
+        <div class="slider-head">
+          <div>
+            <div class="row-label">Size</div>
+            <div class="row-sub">button diameter (px)</div>
+          </div>
+          <div class="slider-val" id="trigSizeVal">48</div>
+        </div>
+        <input type="range" id="trigSizeSlider" min="28" max="90" value="48">
+      </div>
+
+      <div style="padding:14px 0 0">
+        <div class="row-label" style="margin-bottom:8px">Color</div>
+        <div class="color-grid" id="trigColorGrid">
+          <div class="swatch on" data-c="#000000" style="--c:#000"></div>
+          <div class="swatch"    data-c="#ffffff" style="--c:#fff"></div>
+          <div class="swatch"    data-c="#ff2b2b" style="--c:#ff2b2b"></div>
+          <div class="swatch"    data-c="#00ff66" style="--c:#00ff66"></div>
+          <div class="swatch"    data-c="#00c8ff" style="--c:#00c8ff"></div>
+          <div class="swatch"    data-c="#ffcc00" style="--c:#ffcc00"></div>
+        </div>
+        <input type="color" id="trigColorPicker" value="#000000" style="margin-top:12px;width:100%;height:42px;border:none;border-radius:10px;background:transparent;cursor:pointer">
+      </div>
+    </div>
+
+    <!-- Smart AWM Pro -->
+    <div class="section-label">Smart AWM Pro</div>
+    <div class="card glass">
+      <div class="row">
+        <div class="row-left">
+          <div class="row-label">Smart AWM Pro</div>
+          <div class="row-sub">scope open · center dot turns red on enemy · fires + swaps · repeats while red</div>
+        </div>
+        <div class="sw" id="smartAwmSw"></div>
+      </div>
+      <div style="padding:14px 0 0">
+        <div class="slider-head">
+          <div>
+            <div class="row-label">Detection sensitivity</div>
+            <div class="row-sub">lower = fewer false positives, slower lock</div>
+          </div>
+          <div class="slider-val" id="awmSensVal">70</div>
+        </div>
+        <input type="range" id="awmSensSlider" min="20" max="100" value="70">
+      </div>
+    </div>
+
+    <!-- M590 section -->
+    <div class="section-label">M590 — Fast shoot</div>
+    <div class="card glass">
+      <div class="row">
+        <div class="row-left">
+          <div class="row-label">Fast shoot</div>
+          <div class="row-sub">shot → reload → shot — max rate</div>
+        </div>
+        <div class="sw" id="m590Sw"></div>
+      </div>
+      <div style="padding:14px 0 0">
+        <div class="slider-head">
+          <div>
+            <div class="row-label">FOV size</div>
+            <div class="row-sub">ring drawn in-game (deg)</div>
+          </div>
+          <div class="slider-val" id="m590FovVal">35</div>
+        </div>
+        <input type="range" id="m590FovSlider" min="5" max="90" value="35">
+      </div>
+      <div style="padding:14px 0 4px">
+        <div class="row-label">Snap target</div>
+        <div class="row-sub">part the M590 snaps to when enemy enters the ring</div>
+        <div class="seg" id="m590Seg">
+          <div class="seg-item"    data-v="head">Head</div>
+          <div class="seg-item"    data-v="neck">Neck</div>
+          <div class="seg-item on" data-v="chest">Chest</div>
+          <div class="seg-item"    data-v="feet">Feet</div>
+        </div>
       </div>
     </div>
 
@@ -807,6 +936,48 @@ window.voidxOnAttach = (uid)=>{
   if (origOnAttach) origOnAttach(uid);
   window.voidxUIDUpdate(uid);
 };
+
+/* ── Overlay trigger button: draggable in the preview stage ─────── */
+(function(){
+  const btn = $("triggerBtn"); const stage = $("triggerStage");
+  if (!btn || !stage) return;
+  let dragging = false, ox=0, oy=0;
+  const sz = () => parseInt(getComputedStyle(btn).width, 10) || 48;
+  btn.addEventListener("pointerdown", e=>{
+    dragging = true;
+    const rect = btn.getBoundingClientRect();
+    ox = e.clientX - rect.left; oy = e.clientY - rect.top;
+    btn.setPointerCapture(e.pointerId);
+    e.preventDefault();
+  });
+  btn.addEventListener("pointermove", e=>{
+    if (!dragging) return;
+    const s = stage.getBoundingClientRect();
+    let x = e.clientX - s.left - ox;
+    let y = e.clientY - s.top  - oy;
+    const S = sz();
+    x = Math.max(0, Math.min(s.width  - S, x));
+    y = Math.max(0, Math.min(s.height - S, y));
+    btn.style.left = x + "px"; btn.style.top = y + "px";
+  });
+  btn.addEventListener("pointerup",   ()=>{ dragging = false; });
+  btn.addEventListener("pointercancel",()=>{ dragging = false; });
+
+  // Size slider → --ts
+  $("trigSizeSlider").addEventListener("input", e=>{
+    btn.style.setProperty("--ts", e.target.value + "px");
+  });
+  // Color grid + picker → --tc
+  function setTrigColor(hex){
+    btn.style.setProperty("--tc", hex);
+    $("trigColorPicker").value = hex;
+    document.querySelectorAll("#trigColorGrid .swatch").forEach(s =>
+      s.classList.toggle("on", s.dataset.c.toLowerCase() === hex.toLowerCase()));
+  }
+  document.querySelectorAll("#trigColorGrid .swatch").forEach(s =>
+    s.addEventListener("click", ()=> setTrigColor(s.dataset.c)));
+  $("trigColorPicker").addEventListener("input", e => setTrigColor(e.target.value));
+})();
 
 /* Stream mode preset — clamps every humanizer to pass VOD review */
 const streamProfile = {
