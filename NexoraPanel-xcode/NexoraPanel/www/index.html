@@ -131,6 +131,21 @@ input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:22px;heigh
 .uid-row.show{display:block}
 .uid-label{font-family:'JetBrains Mono',monospace;font-size:10px;letter-spacing:.3em;color:#888;text-transform:uppercase;margin-bottom:4px}
 .uid-val{font-family:'JetBrains Mono',monospace;font-size:18px;color:#fff;font-weight:700;letter-spacing:.06em;text-shadow:0 0 10px rgba(255,255,255,.4)}
+
+/* ── tabs ──────────────────────────────────────────────────────────── */
+.tab-strip{display:flex;width:100%;max-width:420px;gap:6px;padding:3px;margin-bottom:14px;
+  background:rgba(0,0,0,.5);border:1px solid rgba(255,255,255,.1);border-radius:12px;
+  box-shadow:inset 0 2px 4px rgba(0,0,0,.6)}
+.tab{flex:1;padding:10px 0;text-align:center;font-family:'Orbitron',sans-serif;font-size:12px;font-weight:700;letter-spacing:.2em;color:#888;cursor:pointer;border-radius:9px;transition:background .18s,color .18s,box-shadow .18s;text-transform:uppercase}
+.tab.on{background:linear-gradient(180deg,#fff,#dcdcdc);color:#000;box-shadow:inset 0 1px 0 rgba(255,255,255,.9),0 2px 8px rgba(255,255,255,.2)}
+
+.tab-body{display:none;width:100%;max-width:420px}
+.tab-body.on{display:block;animation:tabIn .25s ease}
+@keyframes tabIn{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:translateY(0)}}
+
+/* allow scrolling inside the panel since Aim Legit is tall */
+#panel{overflow-y:auto;-webkit-overflow-scrolling:touch;padding-bottom:40px}
+#panel::-webkit-scrollbar{display:none}
 </style>
 </head>
 <body>
@@ -159,41 +174,208 @@ input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:22px;heigh
     <div class="key-tag" id="keyTag">—</div>
   </div>
 
-  <div class="section-label">Aimbot</div>
-  <div class="card glass">
-    <div class="row">
-      <div class="row-left">
-        <div class="row-label">Aimbot</div>
-        <div class="row-sub">master on / off</div>
-      </div>
-      <div class="sw" id="aimSw"></div>
-    </div>
-    <div style="padding:14px 0 4px">
-      <div class="row-label">Hit box</div>
-      <div class="row-sub">where aim snaps</div>
-      <div class="seg" id="hitSeg">
-        <div class="seg-item on" data-v="head">Head</div>
-        <div class="seg-item"    data-v="neck">Neck</div>
-      </div>
-    </div>
-    <div style="padding:14px 0 0">
-      <div class="slider-head">
-        <div>
-          <div class="row-label">FOV size</div>
-          <div class="row-sub">aimbot field of view (deg)</div>
+  <!-- Tab strip -->
+  <div class="tab-strip" id="tabStrip">
+    <div class="tab on" data-tab="aimbot">Aimbot</div>
+    <div class="tab"    data-tab="legit">Aim Legit</div>
+  </div>
+
+  <!-- ── AIMBOT TAB ──────────────────────────────────────────────── -->
+  <div class="tab-body on" id="tab-aimbot">
+    <div class="section-label">Aimbot</div>
+    <div class="card glass">
+      <div class="row">
+        <div class="row-left">
+          <div class="row-label">Aimbot</div>
+          <div class="row-sub">master on / off</div>
         </div>
-        <div class="slider-val" id="fovVal">30</div>
+        <div class="sw" id="aimSw"></div>
       </div>
-      <input type="range" id="fovSlider" min="5" max="90" value="30">
+      <div class="row">
+        <div class="row-left">
+          <div class="row-label">Lock while firing</div>
+          <div class="row-sub">snap only when the trigger is held</div>
+        </div>
+        <div class="sw on" id="lockFire"></div>
+      </div>
+      <div style="padding:14px 0 4px">
+        <div class="row-label">Hit box</div>
+        <div class="row-sub">where aim snaps</div>
+        <div class="seg" id="hitSeg">
+          <div class="seg-item on" data-v="head">Head</div>
+          <div class="seg-item"    data-v="neck">Neck</div>
+          <div class="seg-item"    data-v="chest">Chest</div>
+        </div>
+      </div>
+      <div style="padding:14px 0 0">
+        <div class="slider-head">
+          <div>
+            <div class="row-label">FOV size</div>
+            <div class="row-sub">aimbot field of view (deg)</div>
+          </div>
+          <div class="slider-val" id="fovVal">30</div>
+        </div>
+        <input type="range" id="fovSlider" min="5" max="90" value="30">
+      </div>
+      <div style="padding:14px 0 0">
+        <div class="slider-head">
+          <div>
+            <div class="row-label">Aim strength</div>
+            <div class="row-sub">how hard it pulls to target</div>
+          </div>
+          <div class="slider-val" id="pullVal">100</div>
+        </div>
+        <input type="range" id="pullSlider" min="10" max="100" value="100">
+      </div>
+    </div>
+
+    <div class="section-label">Game</div>
+    <div class="card glass">
+      <button class="attach-btn" id="attachBtn">Attach</button>
+      <div class="uid-row" id="uidRow">
+        <div class="uid-label">Player UID</div>
+        <div class="uid-val" id="uidVal">—</div>
+      </div>
     </div>
   </div>
 
-  <div class="section-label">Game</div>
-  <div class="card glass">
-    <button class="attach-btn" id="attachBtn">Attach</button>
-    <div class="uid-row" id="uidRow">
-      <div class="uid-label">Player UID</div>
-      <div class="uid-val" id="uidVal">—</div>
+  <!-- ── LEGIT TAB (stream-safe humanized) ───────────────────────── -->
+  <div class="tab-body" id="tab-legit">
+    <div class="section-label">Stream profile</div>
+    <div class="card glass">
+      <div class="row">
+        <div class="row-left">
+          <div class="row-label">Stream mode</div>
+          <div class="row-sub">presets every humanizer below to pass VOD review</div>
+        </div>
+        <div class="sw" id="streamSw"></div>
+      </div>
+      <div class="row">
+        <div class="row-left">
+          <div class="row-label">Clutch-only activation</div>
+          <div class="row-sub">assist only when ≤ 3 enemies remain</div>
+        </div>
+        <div class="sw" id="clutchSw"></div>
+      </div>
+    </div>
+
+    <div class="section-label">Humanization</div>
+    <div class="card glass">
+      <div style="padding:6px 0 0">
+        <div class="slider-head">
+          <div>
+            <div class="row-label">Smoothing</div>
+            <div class="row-sub">ms to interpolate from crosshair to target</div>
+          </div>
+          <div class="slider-val" id="smoothVal">140</div>
+        </div>
+        <input type="range" id="smoothSlider" min="40" max="320" value="140">
+      </div>
+      <div style="padding:14px 0 0">
+        <div class="slider-head">
+          <div>
+            <div class="row-label">Reaction delay</div>
+            <div class="row-sub">ms before tracking a new target</div>
+          </div>
+          <div class="slider-val" id="reactVal">160</div>
+        </div>
+        <input type="range" id="reactSlider" min="0" max="400" value="160">
+      </div>
+      <div style="padding:14px 0 0">
+        <div class="slider-head">
+          <div>
+            <div class="row-label">Max turn speed</div>
+            <div class="row-sub">°/sec cap — human thumb limit ≈ 1400</div>
+          </div>
+          <div class="slider-val" id="turnVal">1400</div>
+        </div>
+        <input type="range" id="turnSlider" min="400" max="3000" value="1400">
+      </div>
+      <div style="padding:14px 0 0">
+        <div class="slider-head">
+          <div>
+            <div class="row-label">Hitbox jitter</div>
+            <div class="row-sub">% radius inside head to randomize each shot</div>
+          </div>
+          <div class="slider-val" id="jitterVal">35</div>
+        </div>
+        <input type="range" id="jitterSlider" min="0" max="80" value="35">
+      </div>
+      <div style="padding:14px 0 0">
+        <div class="slider-head">
+          <div>
+            <div class="row-label">Overshoot</div>
+            <div class="row-sub">% past target then correct back</div>
+          </div>
+          <div class="slider-val" id="overVal">12</div>
+        </div>
+        <input type="range" id="overSlider" min="0" max="40" value="12">
+      </div>
+      <div style="padding:14px 0 0">
+        <div class="slider-head">
+          <div>
+            <div class="row-label">Trigger delay</div>
+            <div class="row-sub">ms after lock before shots count</div>
+          </div>
+          <div class="slider-val" id="trigVal">90</div>
+        </div>
+        <input type="range" id="trigSlider" min="0" max="220" value="90">
+      </div>
+      <div style="padding:14px 0 0">
+        <div class="slider-head">
+          <div>
+            <div class="row-label">Target stickiness</div>
+            <div class="row-sub">ms to tunnel-vision one target</div>
+          </div>
+          <div class="slider-val" id="stickVal">450</div>
+        </div>
+        <input type="range" id="stickSlider" min="0" max="900" value="450">
+      </div>
+      <div style="padding:14px 0 0">
+        <div class="slider-head">
+          <div>
+            <div class="row-label">Recoil compensation</div>
+            <div class="row-sub">% of spray to cancel — never 100 on stream</div>
+          </div>
+          <div class="slider-val" id="recoilVal">80</div>
+        </div>
+        <input type="range" id="recoilSlider" min="0" max="100" value="80">
+      </div>
+      <div style="padding:14px 0 0">
+        <div class="slider-head">
+          <div>
+            <div class="row-label">Range miss</div>
+            <div class="row-sub">px jitter beyond 60m (lets you miss sometimes)</div>
+          </div>
+          <div class="slider-val" id="missVal">4</div>
+        </div>
+        <input type="range" id="missSlider" min="0" max="12" value="4">
+      </div>
+    </div>
+
+    <div class="section-label">Stream tells</div>
+    <div class="card glass">
+      <div class="row">
+        <div class="row-left">
+          <div class="row-label">Block wall / smoke shots</div>
+          <div class="row-sub">no aim-through-solid on camera</div>
+        </div>
+        <div class="sw on" id="wallSw"></div>
+      </div>
+      <div class="row">
+        <div class="row-left">
+          <div class="row-label">Hide ESP on stream</div>
+          <div class="row-sub">boxes + names off while recording</div>
+        </div>
+        <div class="sw on" id="espHideSw"></div>
+      </div>
+      <div class="row">
+        <div class="row-left">
+          <div class="row-label">Cap angular velocity</div>
+          <div class="row-sub">refuse 180° insta-flicks</div>
+        </div>
+        <div class="sw on" id="capAngSw"></div>
+      </div>
     </div>
   </div>
 </div>
@@ -268,12 +450,52 @@ $("keyInput").addEventListener("keydown", e=>{ if(e.key==="Enter") $("unlockBtn"
 })();
 
 /* ── Panel widgets ──────────────────────────────────────────────────── */
-$("aimSw").addEventListener("click", e => e.currentTarget.classList.toggle("on"));
-$("hitSeg").addEventListener("click", e => {
+// All switches: generic click-toggle
+document.querySelectorAll(".sw").forEach(s => s.addEventListener("click", e => e.currentTarget.classList.toggle("on")));
+// Segmented controls
+document.querySelectorAll(".seg").forEach(seg => seg.addEventListener("click", e => {
   const t = e.target.closest(".seg-item"); if(!t) return;
-  [...$("hitSeg").children].forEach(c=>c.classList.remove("on")); t.classList.add("on");
+  [...seg.children].forEach(c => c.classList.remove("on")); t.classList.add("on");
+}));
+// Every slider live-updates its paired .slider-val (same prefix, "Val" suffix)
+document.querySelectorAll("input[type=range]").forEach(sl => sl.addEventListener("input", e=>{
+  const id = e.target.id.replace("Slider","Val");
+  const el = document.getElementById(id); if(el) el.textContent = e.target.value;
+}));
+
+/* Tab strip */
+$("tabStrip").addEventListener("click", e => {
+  const t = e.target.closest(".tab"); if(!t) return;
+  [...$("tabStrip").children].forEach(c => c.classList.remove("on"));
+  t.classList.add("on");
+  document.querySelectorAll(".tab-body").forEach(b => b.classList.remove("on"));
+  $("tab-" + t.dataset.tab).classList.add("on");
 });
-$("fovSlider").addEventListener("input", e => $("fovVal").textContent = e.target.value);
+
+/* Stream mode preset — clamps every humanizer to pass VOD review */
+const streamProfile = {
+  smoothSlider: 190,
+  reactSlider:  220,
+  turnSlider:   1400,
+  jitterSlider: 55,
+  overSlider:   18,
+  trigSlider:   110,
+  stickSlider:  600,
+  recoilSlider: 78,
+  missSlider:   6,
+};
+$("streamSw").addEventListener("click", () => {
+  const on = $("streamSw").classList.contains("on");
+  if (on) {
+    for (const [id,v] of Object.entries(streamProfile)) {
+      const sl = document.getElementById(id); if(!sl) continue;
+      sl.value = v;
+      sl.dispatchEvent(new Event("input"));
+    }
+    // force the three stream-safe guards on
+    ["wallSw","espHideSw","capAngSw"].forEach(id => $(id).classList.add("on"));
+  }
+});
 
 window.voidxOnAttach = uid => {
   $("attachBtn").classList.add("attached");
